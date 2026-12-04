@@ -2,6 +2,7 @@
 import json
 import os
 import sys
+import traceback
 from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 
@@ -48,8 +49,11 @@ class handler(BaseHTTPRequestHandler):
                 f"({stats['funding']} funding signals, {stats['hiring']} hidden/remote jobs)"
             )
             self._send_json(200, {"ok": True, "summary": summary, "rows": rows})
-        except Exception as e:
-            self._send_json(500, {"ok": False, "summary": f"Search error: {e}", "rows": []})
+        except BaseException as e:
+            self._send_json(
+                500,
+                {"ok": False, "summary": f"Search error: {e}", "trace": traceback.format_exc(), "rows": []},
+            )
 
     def _send_json(self, status, payload):
         raw = json.dumps(payload).encode("utf-8")

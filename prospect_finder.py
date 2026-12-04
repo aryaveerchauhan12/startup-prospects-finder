@@ -192,8 +192,9 @@ def compile_keywords(words, exact_short=True):
 
 def fetch(url):
     req = urllib.request.Request(url, headers={"User-Agent": "prospect-finder/2.0"})
+    timeout_s = 4 if os.environ.get("VERCEL") else 8
     try:
-        with urllib.request.urlopen(req, timeout=8) as r:
+        with urllib.request.urlopen(req, timeout=timeout_s) as r:
             return r.read().decode("utf-8", errors="replace")
     except Exception as e:
         print(f"WARNING: could not fetch {url}: {e}", file=sys.stderr)
@@ -699,7 +700,8 @@ def search_prospects(cfg=None, enrich=False):
         if sources.get("arbeitnow"):
             tasks.append(("hiring", pool.submit(lambda: fetch_arbeitnow(role_rx, geo_rx, bad_geo_rx, None))))
 
-        done, _ = concurrent.futures.wait([f for _, f in tasks], timeout=5.5)
+        wait_budget = 3.8 if os.environ.get("VERCEL") else 5.5
+        done, _ = concurrent.futures.wait([f for _, f in tasks], timeout=wait_budget)
         for kind, fut in tasks:
             if fut not in done:
                 continue
