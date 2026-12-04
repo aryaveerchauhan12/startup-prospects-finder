@@ -1,0 +1,43 @@
+{
+  "name": "Startup Prospect Finder (Daily Sync)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [{ "field": "hours", "hoursInterval": 24 }]
+        }
+      },
+      "name": "Daily Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.1,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "url": "https://raw.githubusercontent.com/aryaveerchauhan12/startup-prospects-finder/main/prospects.csv",
+        "options": {}
+      },
+      "name": "Fetch Prospects CSV",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "name": "Parse CSV",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [680, 300]
+    }
+  ],
+  "connections": {
+    "Daily Schedule": {
+      "main": [[{ "node": "Fetch Prospects CSV", "type": "main", "index": 0 }]]
+    },
+    "Fetch Prospects CSV": {
+      "main": [[{ "node": "Parse CSV", "type": "main", "index": 0 }]]
+    }
+  }
+}

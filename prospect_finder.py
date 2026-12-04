@@ -5,15 +5,18 @@ Free, no-API-key sources:
   - Funding & startup news RSS: TechCrunch Venture, EU-Startups, Inc42 (customizable)
   - Direct startup ATS portals: AshbyHQ & Greenhouse job boards (funded startups)
   - Remote & founder-led boards: Hacker News "Who is hiring", Remotive, RemoteOK
+  - Optional local enrichment via Agent Reach (web/github/linkedin) when enabled
 
-Customize filters and sources in config.json (or via GitHub Actions workflow inputs).
-New leads scoring >= min_score are appended to prospects.csv (and optionally Google Sheets).
+Customize filters and sources in config.json (or via GitHub Actions / Web UI).
 """
+import argparse
 import csv
 import html
 import json
 import os
 import re
+import shutil
+import subprocess
 import sys
 import urllib.parse
 import urllib.request
@@ -60,12 +63,14 @@ DEFAULT_CONFIG = {
 
 COLUMNS = [
     "score", "type", "source", "company", "headline",
-    "link", "email", "date", "signals", "found_on",
+    "contact_target", "email", "website", "linkedin_search",
+    "link", "date", "signals", "found_on",
 ]
 
 FUNDED_RX = re.compile(r"(seed|series [a-d]|raised|funded|y combinator|\byc\b)", re.I)
 PAY_RX = re.compile(r"(\$\s?\d|\u20b9|usd|eur|salary)", re.I)
 EMAIL_RX = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+URL_RX = re.compile(r"https?://[^\s<>\"')]+", re.I)
 SEEKER_RX = re.compile(
     r"(^\s*location:\s*.*\bremote:\s*yes\b|\bseeking\s+(contract\s+)?work\b|\bwilling to relocate\b)",
     re.I,
@@ -75,7 +80,15 @@ FUNDING_TITLE_RX = re.compile(
     re.I,
 )
 COMPANY_SPLIT_RX = re.compile(
-    r"^(.+?)\s+(raises|raised|secures|lands|closes|bags|nabs|gets|snags)\b",
+    r"^(.+?)\s+(?:announces?|files\s+to\s+raise|raises|raised|secures|lands|closes|bags|nabs|gets|snags)\b",
+    re.I,
+)
+COMPANY_PREFIX_RX = re.compile(
+    r"^(?:.*?:|"
+    r"(?:(?:ai|b2b|saas|fintech|consumer|dutch|french|german|british|indian|uk|us|european|"
+    r"spend management|healthtech|edtech|climate|crypto|web3|robotics|biotech|rollup|new|"
+    r"[a-z]+(?:'s|’s))\s+)*?"
+    r"(?:startup|platform|company|firm|maker|app|backer|ventures?|studio)\s+)",
     re.I,
 )
 
@@ -127,7 +140,7 @@ def compile_keywords(words, exact_short=True):
         else:
             parts.append(re.escape(w))
     if not parts:
-        return re.compile(r"(?!)")  # never matches
+        return re.compile(r"(?!)")
     return re.compile("(" + "|".join(parts) + ")", re.I)
 
 
@@ -157,6 +170,26 @@ def clean(text):
     return re.sub(r"\s+", " ", html.unescape(text)).strip()
 
 
+def clean_company_name(raw_name):
+    """Strip descriptive prefixes like 'AI rollup startup ' to get a clear startup name."""
+    name = clean(raw_name)
+    name = COMPANY_PREFIX_RX.sub("", name).strip(" :-–—")
+    name = re.sub(r"^(?:the|a|an)\s+", "", name, flags=re.I).strip()
+    return name or clean(raw_name)
+
+
+def linkedin_people_url(company, role_hint="Founder OR CEO OR Growth"):
+    q = f"{company} {role_hint}".strip()
+    return "https://www.linkedin.com/search/results/people/?keywords=" + urllib.parse.quote(q)
+
+
+def extract_website(text, fallback=""):
+    for u in URL_RX.findall(text or ""):
+        if not any(bad in u.lower() for bad in ("news.ycombinator.com", "linkedin.com", "twitter.com", "x.com")):
+            return u.rstrip(".,;)")
+    return fallback
+
+
 def parse_funding(xml_text, source_name, topic_rx=None):
     """Parse an RSS feed for startup funding announcements (filtered by topics if set)."""
     out = []
@@ -175,13 +208,19 @@ def parse_funding(xml_text, source_name, topic_rx=None):
         if topic_rx and not topic_rx.search(f"{title} {desc}"):
             continue
         m = COMPANY_SPLIT_RX.match(title)
+        raw_comp = m.group(1).strip() if m else " ".join(title.split()[:3])
+        company = clean_company_name(raw_comp)
+        email_m = EMAIL_RX.search(desc)
         out.append({
             "type": "funding",
             "source": source_name,
-            "company": m.group(1).strip() if m else " ".join(title.split()[:3]),
+            "company": company,
             "headline": title,
+            "contact_target": "Founder / CEO / Head of Growth",
+            "email": email_m.group(0) if email_m else "",
+            "website": "",
+            "linkedin_search": linkedin_people_url(company, "Founder OR CEO"),
             "link": (item.findtext("link") or "").strip(),
-            "email": "",
             "date": (item.findtext("pubDate") or "").strip(),
             "signals": "recent funding",
             "ats_funded": False,
@@ -237,13 +276,17 @@ def parse_hn_hiring(hits, role_rx, geo_rx, bad_geo_rx, topic_rx=None):
         if topic_rx and not topic_rx.search(text):
             continue
         m = EMAIL_RX.search(text)
+        company = clean_company_name(text.split("|")[0][:60])
         out.append({
             "type": "hiring",
             "source": "hn",
-            "company": text.split("|")[0][:60].strip(),
+            "company": company,
             "headline": text[:280],
-            "link": "https://news.ycombinator.com/item?id=" + str(h.get("objectID", "")),
+            "contact_target": "Founder / Hiring Manager (HN)",
             "email": m.group(0) if m else "",
+            "website": extract_website(text),
+            "linkedin_search": linkedin_people_url(company, "Founder OR Hiring"),
+            "link": "https://news.ycombinator.com/item?id=" + str(h.get("objectID", "")),
             "date": h.get("created_at", ""),
             "signals": "hiring post",
             "ats_funded": False,
@@ -266,6 +309,7 @@ def fetch_ashby(slugs, role_rx, geo_rx, bad_geo_rx, topic_rx=None):
     out = []
     for slug in slugs:
         data = fetch_json(f"https://api.ashbyhq.com/posting-api/job-board/{urllib.parse.quote(slug)}")
+        company = slug.capitalize()
         for j in (data or {}).get("jobs", []):
             title = clean(j.get("title"))
             loc = clean(j.get("location"))
@@ -273,16 +317,20 @@ def fetch_ashby(slugs, role_rx, geo_rx, bad_geo_rx, topic_rx=None):
                 continue
             if not location_ok(loc, bool(j.get("isRemote")), geo_rx, bad_geo_rx):
                 continue
-            desc = clean(j.get("descriptionPlain"))[:500]
+            desc = clean(j.get("descriptionPlain"))[:600]
             if topic_rx and not topic_rx.search(f"{title} {slug} {desc}"):
                 continue
+            email_m = EMAIL_RX.search(desc)
             out.append({
                 "type": "hiring",
                 "source": f"ashby:{slug}",
-                "company": slug.capitalize(),
+                "company": company,
                 "headline": f"{title} | {loc}" if loc else title,
+                "contact_target": f"Recruiter / Hiring Lead ({j.get('department') or 'Team'})",
+                "email": email_m.group(0) if email_m else "",
+                "website": f"https://jobs.ashbyhq.com/{slug}",
+                "linkedin_search": linkedin_people_url(company, "Recruiter OR Growth OR Founder"),
                 "link": (j.get("jobUrl") or "").strip(),
-                "email": "",
                 "date": (j.get("publishedAt") or "")[:10],
                 "signals": "ashby ats",
                 "ats_funded": True,
@@ -303,13 +351,17 @@ def fetch_greenhouse(slugs, role_rx, geo_rx, bad_geo_rx, topic_rx=None):
                 continue
             if topic_rx and not topic_rx.search(f"{title} {slug}"):
                 continue
+            company = clean(j.get("company_name")) or slug.capitalize()
             out.append({
                 "type": "hiring",
                 "source": f"greenhouse:{slug}",
-                "company": clean(j.get("company_name")) or slug.capitalize(),
+                "company": company,
                 "headline": f"{title} | {loc}" if loc else title,
-                "link": (j.get("absolute_url") or "").strip(),
+                "contact_target": "Recruiter / Hiring Manager",
                 "email": "",
+                "website": f"https://boards.greenhouse.io/{slug}",
+                "linkedin_search": linkedin_people_url(company, "Recruiter OR Growth OR Head"),
+                "link": (j.get("absolute_url") or "").strip(),
                 "date": (j.get("updated_at") or "")[:10],
                 "signals": "greenhouse ats",
                 "ats_funded": True,
@@ -329,14 +381,18 @@ def fetch_remotive(role_rx, geo_rx, bad_geo_rx, topic_rx=None):
             continue
         if topic_rx and not topic_rx.search(f"{title} {j.get('category', '')}"):
             continue
+        company = clean(j.get("company_name"))
         salary = clean(j.get("salary"))
         out.append({
             "type": "hiring",
             "source": "remotive",
-            "company": clean(j.get("company_name")),
+            "company": company,
             "headline": f"{title} | {loc}" + (f" | {salary}" if salary else ""),
-            "link": (j.get("url") or "").strip(),
+            "contact_target": "Hiring Manager / People Ops",
             "email": "",
+            "website": "",
+            "linkedin_search": linkedin_people_url(company, "Founder OR Recruiter"),
+            "link": (j.get("url") or "").strip(),
             "date": (j.get("publication_date") or "")[:10],
             "signals": "remotive",
             "ats_funded": False,
@@ -349,7 +405,7 @@ def fetch_remoteok(role_rx, geo_rx, bad_geo_rx, topic_rx=None):
     data = fetch_json("https://remoteok.com/api")
     if not isinstance(data, list):
         return out
-    for j in data[1:]:  # first element is legal/meta notice
+    for j in data[1:]:
         if not isinstance(j, dict):
             continue
         title = clean(j.get("position"))
@@ -361,18 +417,62 @@ def fetch_remoteok(role_rx, geo_rx, bad_geo_rx, topic_rx=None):
         tags = " ".join(j.get("tags") or [])
         if topic_rx and not topic_rx.search(f"{title} {tags}"):
             continue
+        company = clean(j.get("company"))
         out.append({
             "type": "hiring",
             "source": "remoteok",
-            "company": clean(j.get("company")),
+            "company": company,
             "headline": f"{title} | {loc or 'Remote'}",
-            "link": (j.get("url") or "").strip(),
+            "contact_target": "Founder / Hiring Manager",
             "email": "",
+            "website": "",
+            "linkedin_search": linkedin_people_url(company, "Founder OR Recruiter"),
+            "link": (j.get("url") or "").strip(),
             "date": (j.get("date") or "")[:10],
             "signals": "remoteok",
             "ats_funded": False,
         })
     return out
+
+
+def find_agent_reach_bin():
+    exe = shutil.which("agent-reach")
+    if exe:
+        return exe
+    candidate = os.path.expanduser(r"~\.local\bin\agent-reach.exe")
+    return candidate if os.path.exists(candidate) else None
+
+
+def enrich_with_agent_reach(rows, limit=8):
+    """Optionally enrich top leads missing email/website using local Agent Reach web search."""
+    ar_bin = find_agent_reach_bin()
+    if not ar_bin:
+        return
+    enriched = 0
+    for r in rows:
+        if enriched >= limit:
+            break
+        if r.get("email") and r.get("website"):
+            continue
+        query = f"{r['company']} official website founder contact"
+        try:
+            proc = subprocess.run(
+                [ar_bin, "web", "search", query],
+                capture_output=True, text=True, timeout=15,
+            )
+            if proc.returncode != 0 or not proc.stdout:
+                continue
+            if not r.get("email"):
+                em = EMAIL_RX.search(proc.stdout)
+                if em:
+                    r["email"] = em.group(0)
+            if not r.get("website"):
+                site = extract_website(proc.stdout)
+                if site:
+                    r["website"] = site
+            enriched += 1
+        except Exception:
+            continue
 
 
 def score(rec, strong_role_rx, geo_rx, entry_rx):
@@ -457,6 +557,10 @@ def push_to_sheets(rows):
 
 
 def main():
+    parser = argparse.ArgumentParser(description="Find startup funding & hidden hiring leads.")
+    parser.add_argument("--enrich", action="store_true", help="Use local Agent Reach to enrich contacts.")
+    args = parser.parse_args()
+
     cfg = load_config()
     role_rx = compile_keywords(cfg["roles"])
     strong_role_rx = compile_keywords(cfg["strong_roles"])
@@ -488,6 +592,9 @@ def main():
     known = existing_links(CSV_PATH)
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     fresh = [dict(r, found_on=today) for r in ranked if r["link"] and r["link"] not in known]
+
+    if fresh and (args.enrich or os.environ.get("USE_AGENT_REACH") == "1"):
+        enrich_with_agent_reach(fresh)
 
     if fresh:
         append_csv(CSV_PATH, fresh)

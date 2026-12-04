@@ -1,39 +1,29 @@
 # Startup Prospect Finder
 
-Free, zero-API-key automation that runs daily on GitHub Actions and saves high-signal startup leads to [`prospects.csv`](prospects.csv).
+Free, zero-API-key automation & Web UI that finds **recently funded startups** and **hidden/direct startup jobs** (AshbyHQ, Greenhouse, Hacker News, Remotive, RemoteOK) and presents them with clear startup names, who to contact, emails, and 1-click LinkedIn founder search links.
 
-## What It Tracks
-1. **Funding & Startup News Signals** (customizable by topic/industry):
-   - **TechCrunch Venture** (Global/US funding & venture news)
-   - **EU-Startups** (European startup funding)
-   - **Inc42** (Indian startup funding & ecosystem news)
-2. **Hidden & Direct Startup Job Portals** (roles often not promoted on LinkedIn):
-   - **AshbyHQ** direct ATS boards (Linear, Ramp, Perplexity, Supabase, PostHog, ElevenLabs, LangChain, Vercel, Modal, Vanta, Deel, Raycast)
-   - **Greenhouse** direct ATS boards (Figma, Stripe, Anthropic, Databricks, Scale AI, Airtable, Brex, Coinbase)
-   - **Hacker News** `"Ask HN: Who is hiring?"` & remote founder posts
-   - **Remotive** & **RemoteOK** remote job feeds
+## 3 Ways Anyone Can Use This
 
-Higher score = stronger lead (`min_score: 3` by default).
+### 1. Click-to-Start Local Web UI (Recommended for Custom Searches)
+Run locally with zero extra setup:
+```bash
+python server.py
+```
+Opens `http://localhost:8765` in your browser. Type your own **Roles**, **Industry Topics**, and **Locations**, then click **▶ Start Finding Leads** to search live and view presentable startup cards with contacts, LinkedIn founder search buttons, and 1-click cold outreach templates.
 
-## 3-Minute Setup (For Anyone)
-1. **Fork this repo** (click **Fork** in the top-right).
-2. *(Optional)* Edit [`config.json`](config.json) right on GitHub to set your own:
-   - `roles` (e.g. `["product", "ai engineer", "growth", "founder's office"]`)
-   - `topics` (e.g. `["ai", "fintech", "saas"]` — leave `[]` for all startups)
-   - `locations` (e.g. `["worldwide", "anywhere", "global", "india"]`)
-   - `sources.ashby` / `sources.greenhouse` (add or remove company board slugs)
-3. Open the **Actions** tab → enable workflows if asked → click **Find prospects** → **Run workflow**.
-4. Open [`prospects.csv`](prospects.csv) in your repo—GitHub renders it as a searchable table!
+### 2. Free Daily GitHub Automation + Web Dashboard
+1. **Fork this repo**.
+2. *(Optional)* Edit [`config.json`](config.json) right on GitHub to set your `roles`, `topics`, `locations`, and `sources.ashby` / `sources.greenhouse` company slugs.
+3. Open **Actions** → enable workflows → click **Find prospects** → **Run workflow**.
+4. View results in [`prospects.csv`](prospects.csv) or enable **GitHub Pages** (`Settings → Pages → Deploy from branch main /docs`) to get a live searchable web dashboard!
 
-It runs automatically every day at **08:00 IST** (`30 2 * * *` UTC). You can also test custom `roles`, `topics`, or `locations` on demand from **Run workflow**.
+### 3. n8n Automation
+Import [`n8n_workflow.json`](n8n_workflow.json) into n8n to automatically pull and parse the daily updated `prospects.csv` into Slack, Notion, Airtable, or Gmail.
+
+## Optional: Agent Reach Enrichment
+If you have [Agent Reach](https://github.com/Panniantong/agent-reach) installed locally (`agent-reach`), `server.py` automatically runs `prospect_finder.py --enrich` to look up missing startup websites and contact emails.
 
 ## Optional: Sync to Google Sheets
-1. In Google Cloud, create a service account with the **Google Sheets API** enabled and download its JSON key.
+1. Create a Google Cloud service account with **Google Sheets API** enabled and download its JSON key.
 2. Share your Google Sheet with the service account email as **Editor**.
-3. In your repo go to **Settings → Secrets and variables → Actions** and add:
-   - `GOOGLE_SHEET_ID`: the ID from your sheet's URL
-   - `GOOGLE_CREDENTIALS_JSON`: the full JSON key contents
-
-## Notes
-- Funding leads have no contact email—find the founder on LinkedIn and verify an email before reaching out.
-- GitHub may pause scheduled workflows on inactive repos after 60 days; re-enable in the **Actions** tab if paused.
+3. Add `GOOGLE_SHEET_ID` and `GOOGLE_CREDENTIALS_JSON` under **Settings → Secrets and variables → Actions**.

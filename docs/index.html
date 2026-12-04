@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Startup Prospect Finder — Hidden Jobs &amp; Funded Startups</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card: #131926;
+      --border: #232d42;
+      --text: #e6edf7;
+      --muted: #93a4bf;
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --blue: #38bdf8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container { max-width: 1180px; margin: 0 auto; padding: 28px 20px 60px; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 16px; margin-bottom: 24px; border-bottom: 1px solid var(--border); padding-bottom: 20px;
+    }
+    h1 { margin: 0; font-size: 1.65rem; letter-spacing: -0.02em; }
+    .subtitle { margin: 4px 0 0; color: var(--muted); font-size: 0.95rem; }
+    .stats { display: flex; gap: 12px; flex-wrap: wrap; }
+    .stat {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 8px 14px; font-size: 0.85rem; color: var(--muted);
+    }
+    .stat strong { color: var(--text); font-size: 1.05rem; margin-right: 4px; }
+
+    .panel {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 18px; margin-bottom: 20px;
+    }
+    .panel-title {
+      font-size: 0.9rem; font-weight: 600; color: var(--muted);
+      text-transform: uppercase; letter-spacing: 0.05em; margin: 0 0 12px;
+    }
+    .grid-inputs {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px;
+    }
+    label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 5px; }
+    input, select {
+      width: 100%; padding: 9px 12px; border-radius: 8px;
+      border: 1px solid var(--border); background: #0d121d; color: var(--text);
+      font-size: 0.9rem;
+    }
+    input:focus, select:focus { outline: none; border-color: var(--accent); }
+    .actions-row {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 14px;
+    }
+    button, .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 9px 15px; border-radius: 8px; border: 1px solid var(--border);
+      background: #1a2234; color: var(--text); font-size: 0.86rem; font-weight: 500;
+      cursor: pointer; text-decoration: none; transition: 0.15s;
+    }
+    button:hover, .btn:hover { background: #232e46; }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-linkedin { background: #0a66c2; border-color: #0a66c2; color: #fff; }
+    .btn-linkedin:hover { background: #09529b; }
+    .btn-sm { padding: 6px 11px; font-size: 0.8rem; }
+    .status-msg { font-size: 0.85rem; color: var(--blue); margin-left: auto; }
+
+    .cards {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px;
+    }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 18px; display: flex; flex-direction: column; gap: 10px;
+      transition: border-color 0.15s;
+    }
+    .card:hover { border-color: #3b4b6b; }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .company { font-size: 1.12rem; font-weight: 700; margin: 0; color: #fff; }
+    .badge {
+      padding: 3px 9px; border-radius: 999px; font-size: 0.75rem; font-weight: 600;
+      white-space: nowrap;
+    }
+    .badge-score { background: rgba(99, 102, 241, 0.2); color: #a5b4fc; border: 1px solid rgba(99, 102, 241, 0.4); }
+    .badge-hiring { background: rgba(16, 185, 129, 0.15); color: #6ee7b7; }
+    .badge-funding { background: rgba(245, 158, 11, 0.15); color: #fcd34d; }
+    .badge-source { background: #1c2436; color: var(--muted); }
+    .pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .headline { font-size: 0.92rem; color: #cbd5e1; margin: 0; }
+    .contact-box {
+      background: #0d121d; border: 1px solid var(--border); border-radius: 9px;
+      padding: 10px 12px; font-size: 0.82rem; color: var(--muted);
+    }
+    .contact-box strong { color: var(--text); }
+    .card-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 6px; }
+    .empty { text-align: center; color: var(--muted); padding: 48px 20px; }
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; background: var(--green); color: #052e16;
+      padding: 10px 16px; border-radius: 8px; font-weight: 600; font-size: 0.86rem;
+      display: none; z-index: 99;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Startup Prospect Finder</h1>
+        <p class="subtitle">Hidden ATS jobs (Ashby, Greenhouse), HN founder posts &amp; global startup funding signals</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><strong id="stat-total">0</strong>Leads</div>
+        <div class="stat"><strong id="stat-hiring">0</strong>Hidden Jobs</div>
+        <div class="stat"><strong id="stat-funding">0</strong>Funding Signals</div>
+      </div>
+    </header>
+
+    <section class="panel" id="runner-panel">
+      <p class="panel-title">Run Custom Search (Local Mode) / Filter Leads</p>
+      <div class="grid-inputs">
+        <div>
+          <label for="in-roles">Roles (comma-separated)</label>
+          <input id="in-roles" placeholder="growth, partnerships, founder's office, ai" />
+        </div>
+        <div>
+          <label for="in-topics">Industry / News Topics (optional)</label>
+          <input id="in-topics" placeholder="ai, fintech, saas, devtool" />
+        </div>
+        <div>
+          <label for="in-locations">Locations</label>
+          <input id="in-locations" placeholder="worldwide, anywhere, global, india" />
+        </div>
+        <div>
+          <label for="f-search">Instant Search</label>
+          <input id="f-search" placeholder="Search company, role, email..." />
+        </div>
+      </div>
+      <div class="actions-row">
+        <button class="btn-primary" id="btn-run" onclick="runLiveSearch()">&#9654; Start Finding Leads</button>
+        <select id="f-type" style="width:auto">
+          <option value="all">All Types</option>
+          <option value="hiring">Hidden Jobs Only</option>
+          <option value="funding">Funding Signals Only</option>
+        </select>
+        <select id="f-source" style="width:auto">
+          <option value="all">All Sources</option>
+        </select>
+        <select id="f-score" style="width:auto">
+          <option value="0">Any Score</option>
+          <option value="4">Score 4+</option>
+          <option value="6">Score 6+</option>
+        </select>
+        <button onclick="downloadFilteredCsv()">Download CSV</button>
+        <span class="status-msg" id="status-msg"></span>
+      </div>
+    </section>
+
+    <section class="cards" id="cards"></section>
+  </div>
+  <div class="toast" id="toast">Copied outreach template!</div>
+
+  <script>
+    let allRows = [];
+    let filteredRows = [];
+    let isLocalServer = false;
+
+    function parseCsv(text) {
+      const rows = [];
+      let row = [], val = "", inQuotes = false;
+      for (let i = 0; i < text.length; i++) {
+        const c = text[i], next = text[i + 1];
+        if (c === '"' && inQuotes && next === '"') { val += '"'; i++; }
+        else if (c === '"') { inQuotes = !inQuotes; }
+        else if (c === ',' && !inQuotes) { row.push(val); val = ""; }
+        else if ((c === '\n' || c === '\r') && !inQuotes) {
+          if (c === '\r' && next === '\n') i++;
+          if (val !== "" || row.length) { row.push(val); rows.push(row); }
+          row = []; val = "";
+        } else { val += c; }
+      }
+      if (val !== "" || row.length) { row.push(val); rows.push(row); }
+      if (!rows.length) return [];
+      const headers = rows[0].map(h => h.trim());
+      return rows.slice(1).map(r => {
+        const obj = {};
+        headers.forEach((h, idx) => obj[h] = (r[idx] || "").trim());
+        return obj;
+      });
+    }
+
+    async function loadCsv() {
+      const candidates = ["./prospects.csv", "../prospects.csv",
+        "https://raw.githubusercontent.com/aryaveerchauhan12/startup-prospects-finder/main/prospects.csv"];
+      for (const url of candidates) {
+        try {
+          const res = await fetch(url + "?t=" + Date.now());
+          if (res.ok) {
+            const text = await res.text();
+            allRows = parseCsv(text);
+            populateSourceFilter();
+            applyFilters();
+            return;
+          }
+        } catch (_) {}
+      }
+      document.getElementById("cards").innerHTML = '<div class="empty">No prospects.csv found yet. Click Start or run the GitHub Action.</div>';
+    }
+
+    async function checkLocalServer() {
+      try {
+        const res = await fetch("/api/health");
+        if (res.ok) {
+          isLocalServer = true;
+          document.getElementById("status-msg").textContent = "Local live runner connected";
+        }
+      } catch (_) {
+        const btn = document.getElementById("btn-run");
+        btn.title = "Run 'python server.py' locally for 1-click live search, or use GitHub Actions";
+      }
+    }
+
+    async function runLiveSearch() {
+      if (!isLocalServer) {
+        window.open("https://github.com/aryaveerchauhan12/startup-prospects-finder/actions/workflows/prospects.yml", "_blank");
+        return;
+      }
+      const btn = document.getElementById("btn-run");
+      const msg = document.getElementById("status-msg");
+      btn.disabled = true;
+      msg.textContent = "Searching Ashby, Greenhouse, HN, TechCrunch, EU-Startups, Inc42...";
+      try {
+        const res = await fetch("/api/run", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            roles: document.getElementById("in-roles").value,
+            topics: document.getElementById("in-topics").value,
+            locations: document.getElementById("in-locations").value
+          })
+        });
+        const data = await res.json();
+        msg.textContent = data.summary || "Done!";
+        await loadCsv();
+      } catch (e) {
+        msg.textContent = "Error: " + e.message;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function populateSourceFilter() {
+      const sel = document.getElementById("f-source");
+      const current = sel.value;
+      const sources = [...new Set(allRows.map(r => (r.source || "").split(":")[0]).filter(Boolean))].sort();
+      sel.innerHTML = '<option value="all">All Sources</option>' +
+        sources.map(s => `<option value="${s}">${s}</option>`).join("");
+      if (sources.includes(current)) sel.value = current;
+    }
+
+    function applyFilters() {
+      const q = document.getElementById("f-search").value.toLowerCase();
+      const t = document.getElementById("f-type").value;
+      const src = document.getElementById("f-source").value;
+      const minScore = parseInt(document.getElementById("f-score").value || "0", 10);
+
+      filteredRows = allRows.filter(r => {
+        if (t !== "all" && r.type !== t) return false;
+        if (src !== "all" && !(r.source || "").startsWith(src)) return false;
+        if (parseInt(r.score || "0", 10) < minScore) return false;
+        if (q) {
+          const hay = `${r.company} ${r.headline} ${r.source} ${r.email} ${r.signals}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById("stat-total").textContent = filteredRows.length;
+      document.getElementById("stat-hiring").textContent = filteredRows.filter(r => r.type === "hiring").length;
+      document.getElementById("stat-funding").textContent = filteredRows.filter(r => r.type === "funding").length;
+      renderCards();
+    }
+
+    function esc(s) {
+      return (s || "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+    }
+
+    function copyOutreach(idx) {
+      const r = filteredRows[idx];
+      const msg = r.type === "funding"
+        ? `Hi — congrats to the ${r.company} team on the recent funding news! I'd love to contribute on growth / partnerships / founder's office as you scale. Open to a quick 10-min chat?`
+        : `Hi — saw the "${r.headline.split("|")[0].trim()}" role at ${r.company}. I have hands-on experience in growth & partnerships and would love to share how I can help right away.`;
+      navigator.clipboard.writeText(msg);
+      const toast = document.getElementById("toast");
+      toast.style.display = "block";
+      setTimeout(() => toast.style.display = "none", 2200);
+    }
+
+    function renderCards() {
+      const el = document.getElementById("cards");
+      if (!filteredRows.length) {
+        el.innerHTML = '<div class="empty">No matching leads for these filters.</div>';
+        return;
+      }
+      el.innerHTML = filteredRows.map((r, idx) => `
+        <article class="card">
+          <div class="card-top">
+            <h2 class="company">${esc(r.company || "Startup")}</h2>
+            <span class="badge badge-score">Score ${esc(r.score)}</span>
+          </div>
+          <div class="pills">
+            <span class="badge ${r.type === "funding" ? "badge-funding" : "badge-hiring"}">${r.type === "funding" ? "Funding Signal" : "Hidden / Remote Job"}</span>
+            <span class="badge badge-source">${esc(r.source)}</span>
+          </div>
+          <p class="headline">${esc(r.headline)}</p>
+          <div class="contact-box">
+            <div><strong>Who to contact:</strong> ${esc(r.contact_target || "Founder / Hiring Manager")}</div>
+            ${r.email ? `<div><strong>Email:</strong> <a href="mailto:${esc(r.email)}" style="color:#6ee7b7">${esc(r.email)}</a></div>` : ""}
+            ${r.website ? `<div><strong>Portal / Site:</strong> <a href="${esc(r.website)}" target="_blank" style="color:#93c5fd">${esc(r.website)}</a></div>` : ""}
+          </div>
+          <div class="card-actions">
+            <a class="btn btn-primary btn-sm" href="${esc(r.link)}" target="_blank">${r.type === "funding" ? "Read News" : "Open Role"}</a>
+            <a class="btn btn-linkedin btn-sm" href="${esc(r.linkedin_search)}" target="_blank">Find Contact on LinkedIn</a>
+            <button class="btn-sm" onclick="copyOutreach(${idx})">Copy Outreach</button>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function downloadFilteredCsv() {
+      if (!filteredRows.length) return;
+      const cols = Object.keys(filteredRows[0]);
+      const lines = [cols.join(",")].concat(
+        filteredRows.map(r => cols.map(c => `"${(r[c] || "").replace(/"/g, '""')}"`).join(","))
+      );
+      const blob = new Blob([lines.join("\n")], { type: "text/csv" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "filtered_prospects.csv";
+      a.click();
+    }
+
+    ["f-search", "f-type", "f-source", "f-score"].forEach(id => {
+      document.getElementById(id).addEventListener("input", applyFilters);
+      document.getElementById(id).addEventListener("change", applyFilters);
+    });
+
+    checkLocalServer();
+    loadCsv();
+  </script>
+</body>
+</html>
