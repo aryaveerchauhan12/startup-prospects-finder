@@ -662,7 +662,8 @@ def search_prospects(cfg=None, enrich=False):
 
     funding, hiring = [], []
     tasks = []
-    with concurrent.futures.ThreadPoolExecutor(max_workers=12) as pool:
+    pool = concurrent.futures.ThreadPoolExecutor(max_workers=14)
+    try:
         for feed in sources.get("funding_feeds", []):
             tasks.append(("funding", pool.submit(lambda f=feed: parse_funding(fetch(f["url"]), f["name"], topic_rx))))
         if sources.get("hn_hiring"):
@@ -678,7 +679,7 @@ def search_prospects(cfg=None, enrich=False):
         if sources.get("arbeitnow"):
             tasks.append(("hiring", pool.submit(lambda: fetch_arbeitnow(role_rx, geo_rx, bad_geo_rx, topic_rx))))
 
-        done, _ = concurrent.futures.wait([f for _, f in tasks], timeout=6.5)
+        done, _ = concurrent.futures.wait([f for _, f in tasks], timeout=5.5)
         for kind, fut in tasks:
             if fut not in done:
                 continue
@@ -690,6 +691,8 @@ def search_prospects(cfg=None, enrich=False):
                     hiring.extend(res)
             except Exception as e:
                 print(f"WARNING: source task failed: {e}", file=sys.stderr)
+    finally:
+        pool.shutdown(wait=False, cancel_futures=True)
 
     ranked = rank(funding + hiring, cfg, strong_role_rx, geo_rx, entry_rx)
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")

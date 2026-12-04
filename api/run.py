@@ -21,28 +21,34 @@ class handler(BaseHTTPRequestHandler):
         self._send_json(200, {"ok": True, "runtime": "vercel"})
 
     def do_POST(self):
-        length = int(self.headers.get("Content-Length", "0"))
-        body = json.loads(self.rfile.read(length) or b"{}")
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+            body = json.loads(self.rfile.read(length) or b"{}")
 
-        os.environ["CONFIG_PATH"] = str(ROOT / "config.json")
-        cfg = pf.load_config()
-        roles = _split_csv(body.get("roles"))
-        topics = _split_csv(body.get("topics"))
-        locations = _split_csv(body.get("locations"))
-        if roles:
-            cfg["roles"] = roles
-            cfg["strong_roles"] = roles
-        if topics:
-            cfg["topics"] = topics
-        cfg["locations"] = locations or ["worldwide", "anywhere", "global", "india", "remote"]
-        cfg["sources"]["arbeitnow"] = True
+            cfg_file = ROOT / "config.json"
+            if cfg_file.exists():
+                os.environ["CONFIG_PATH"] = str(cfg_file)
+            cfg = pf.load_config()
 
-        rows, stats = pf.search_prospects(cfg, enrich=False)
-        summary = (
-            f"Found {stats['matches']} matching leads "
-            f"({stats['funding']} funding signals, {stats['hiring']} hidden/remote jobs)"
-        )
-        self._send_json(200, {"ok": True, "summary": summary, "rows": rows})
+            roles = _split_csv(body.get("roles"))
+            topics = _split_csv(body.get("topics"))
+            locations = _split_csv(body.get("locations"))
+            if roles:
+                cfg["roles"] = roles
+                cfg["strong_roles"] = roles
+            if topics:
+                cfg["topics"] = topics
+            cfg["locations"] = locations or ["worldwide", "anywhere", "global", "india", "remote"]
+            cfg["sources"]["arbeitnow"] = True
+
+            rows, stats = pf.search_prospects(cfg, enrich=False)
+            summary = (
+                f"Found {stats['matches']} matching leads "
+                f"({stats['funding']} funding signals, {stats['hiring']} hidden/remote jobs)"
+            )
+            self._send_json(200, {"ok": True, "summary": summary, "rows": rows})
+        except Exception as e:
+            self._send_json(500, {"ok": False, "summary": f"Search error: {e}", "rows": []})
 
     def _send_json(self, status, payload):
         raw = json.dumps(payload).encode("utf-8")
