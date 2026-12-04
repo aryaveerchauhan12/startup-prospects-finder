@@ -1,9 +1,7 @@
 name: Find prospects
 
 on:
-  schedule:
-    - cron: "30 2 * * *"   # 02:30 UTC = 08:00 IST, every day
-  workflow_dispatch:        # lets you run it manually from the Actions tab
+  workflow_dispatch:        # runs only when a user triggers it manually
     inputs:
       roles:
         description: "Comma-separated role keywords (leave blank to use config.json)"

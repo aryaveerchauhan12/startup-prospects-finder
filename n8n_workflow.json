@@ -1,15 +1,11 @@
 {
-  "name": "Startup Prospect Finder (Daily Sync)",
+  "name": "Startup Prospect Finder (On-Demand)",
   "nodes": [
     {
-      "parameters": {
-        "rule": {
-          "interval": [{ "field": "hours", "hoursInterval": 24 }]
-        }
-      },
-      "name": "Daily Schedule",
-      "type": "n8n-nodes-base.scheduleTrigger",
-      "typeVersion": 1.1,
+      "parameters": {},
+      "name": "When clicking Execute Workflow",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
       "position": [240, 300]
     },
     {
@@ -33,7 +29,7 @@
     }
   ],
   "connections": {
-    "Daily Schedule": {
+    "When clicking Execute Workflow": {
       "main": [[{ "node": "Fetch Prospects CSV", "type": "main", "index": 0 }]]
     },
     "Fetch Prospects CSV": {
