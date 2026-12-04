@@ -84,6 +84,21 @@ COMPANY_DOMAINS = {
     "airtable": "https://airtable.com",
     "brex": "https://brex.com",
     "coinbase": "https://coinbase.com",
+    "replit": "https://replit.com",
+    "cohere": "https://cohere.com",
+    "notion": "https://notion.so",
+    "loom": "https://loom.com",
+    "resend": "https://resend.com",
+    "render": "https://render.com",
+    "harvey": "https://harvey.ai",
+    "decagon": "https://decagon.ai",
+    "mercor": "https://mercor.com",
+    "suno": "https://suno.com",
+    "webflow": "https://webflow.com",
+    "gusto": "https://gusto.com",
+    "discord": "https://discord.com",
+    "reddit": "https://redditinc.com",
+    "cloudflare": "https://cloudflare.com",
 }
 
 FOUNDER_RX = re.compile(
@@ -283,37 +298,39 @@ def parse_funding(xml_text, source_name, topic_rx=None):
 
 
 def fetch_hn_hits(since):
-    """Fetch recent HN 'Who is hiring?' comments and remote-hiring matches."""
+    """Fetch recent HN 'Who is hiring?' comments and remote-hiring matches in parallel."""
     hits_by_id = {}
     stories = fetch_json(
-        "https://hn.algolia.com/api/v1/search_by_date?tags=story,author_whoishiring&hitsPerPage=6"
+        "https://hn.algolia.com/api/v1/search_by_date?tags=story,author_whoishiring&hitsPerPage=4"
     ) or {}
+    urls = []
     for s in stories.get("hits", []):
-        if "who is hiring" not in (s.get("title") or "").lower():
-            continue
-        sid = str(s.get("objectID", ""))
-        if not sid:
-            continue
-        comments = fetch_json(
-            f"https://hn.algolia.com/api/v1/search_by_date?tags=comment,story_{sid}&hitsPerPage=500"
-        ) or {}
-        for h in comments.get("hits", []):
-            if str(h.get("parent_id")) == sid and h.get("created_at_i", 0) > since:
-                hits_by_id[h["objectID"]] = h
+        if "who is hiring" in (s.get("title") or "").lower():
+            sid = str(s.get("objectID", ""))
+            if sid:
+                urls.append(("story", sid, f"https://hn.algolia.com/api/v1/search_by_date?tags=comment,story_{sid}&hitsPerPage=500"))
+    for q in ("remote worldwide", "remote anywhere"):
+        urls.append(("query", "", f"https://hn.algolia.com/api/v1/search_by_date?tags=comment&hitsPerPage=100&query={urllib.parse.quote(q)}&numericFilters=created_at_i%3E{since}"))
 
-    for q in ("remote worldwide", "remote anywhere", "remote global", "remote india"):
-        hn_url = (
-            "https://hn.algolia.com/api/v1/search_by_date?tags=comment&hitsPerPage=100"
-            f"&query={urllib.parse.quote(q)}&numericFilters=created_at_i%3E{since}"
-        )
-        data = fetch_json(hn_url) or {}
-        for h in data.get("hits", []):
-            if str(h.get("parent_id")) != str(h.get("story_id")):
+    pool = concurrent.futures.ThreadPoolExecutor(max_workers=len(urls) or 1)
+    try:
+        futs = [(kind, sid, pool.submit(fetch_json, u)) for kind, sid, u in urls]
+        done, _ = concurrent.futures.wait([f for _, _, f in futs], timeout=4.0)
+        for kind, sid, fut in futs:
+            if fut not in done:
                 continue
-            if "|" not in (h.get("comment_text") or "") and "who is hiring" not in (h.get("story_title") or "").lower():
-                continue
-            hits_by_id.setdefault(h["objectID"], h)
-
+            data = fut.result() or {}
+            for h in data.get("hits", []):
+                if kind == "story":
+                    if str(h.get("parent_id")) == sid and h.get("created_at_i", 0) > since:
+                        hits_by_id[h["objectID"]] = h
+                else:
+                    if str(h.get("parent_id")) == str(h.get("story_id")) and (
+                        "|" in (h.get("comment_text") or "") or "who is hiring" in (h.get("story_title") or "").lower()
+                    ):
+                        hits_by_id.setdefault(h["objectID"], h)
+    finally:
+        pool.shutdown(wait=False, cancel_futures=True)
     return list(hits_by_id.values())
 
 
@@ -566,8 +583,8 @@ def enrich_with_agent_reach(rows, limit=8):
             continue
 
 
-def score(rec, strong_role_rx, geo_rx, entry_rx):
-    text = f"{rec['headline']} {rec['signals']}"
+def score(rec, strong_role_rx, geo_rx, entry_rx, topic_rx=None):
+    text = f"{rec['headline']} {rec['signals']} {rec['company']}"
     s, sig = 0, []
     if rec["type"] == "funding":
         s += 3
@@ -575,6 +592,9 @@ def score(rec, strong_role_rx, geo_rx, entry_rx):
     if strong_role_rx.search(text):
         s += 3
         sig.append("role fit")
+    if topic_rx and topic_rx.search(text):
+        s += 3
+        sig.append("topic match")
     if rec["type"] == "hiring" and (geo_rx.search(text) or rec.get("ats_funded")):
         s += 2
         sig.append("remote/global")
@@ -595,7 +615,7 @@ def score(rec, strong_role_rx, geo_rx, entry_rx):
     return rec
 
 
-def rank(records, cfg, strong_role_rx, geo_rx, entry_rx):
+def rank(records, cfg, strong_role_rx, geo_rx, entry_rx, topic_rx=None):
     seen, out = set(), []
     min_score = cfg["min_score"]
     for r in records:
@@ -605,7 +625,7 @@ def rank(records, cfg, strong_role_rx, geo_rx, entry_rx):
         if not comp_key or key in seen:
             continue
         seen.add(key)
-        r = score(r, strong_role_rx, geo_rx, entry_rx)
+        r = score(r, strong_role_rx, geo_rx, entry_rx, topic_rx)
         if r["score"] >= min_score:
             out.append(r)
     out.sort(key=lambda r: r["score"], reverse=True)
@@ -662,22 +682,22 @@ def search_prospects(cfg=None, enrich=False):
 
     funding, hiring = [], []
     tasks = []
-    pool = concurrent.futures.ThreadPoolExecutor(max_workers=14)
+    pool = concurrent.futures.ThreadPoolExecutor(max_workers=24)
     try:
         for feed in sources.get("funding_feeds", []):
             tasks.append(("funding", pool.submit(lambda f=feed: parse_funding(fetch(f["url"]), f["name"], topic_rx))))
         if sources.get("hn_hiring"):
-            tasks.append(("hiring", pool.submit(lambda: parse_hn_hiring(fetch_hn_hits(since), role_rx, geo_rx, bad_geo_rx, topic_rx))))
+            tasks.append(("hiring", pool.submit(lambda: parse_hn_hiring(fetch_hn_hits(since), role_rx, geo_rx, bad_geo_rx, None))))
         for slug in sources.get("ashby", []):
-            tasks.append(("hiring", pool.submit(lambda s=slug: fetch_ashby([s], role_rx, geo_rx, bad_geo_rx, topic_rx))))
+            tasks.append(("hiring", pool.submit(lambda s=slug: fetch_ashby([s], role_rx, geo_rx, bad_geo_rx, None))))
         for slug in sources.get("greenhouse", []):
-            tasks.append(("hiring", pool.submit(lambda s=slug: fetch_greenhouse([s], role_rx, geo_rx, bad_geo_rx, topic_rx))))
+            tasks.append(("hiring", pool.submit(lambda s=slug: fetch_greenhouse([s], role_rx, geo_rx, bad_geo_rx, None))))
         if sources.get("remotive"):
-            tasks.append(("hiring", pool.submit(lambda: fetch_remotive(role_rx, geo_rx, bad_geo_rx, topic_rx))))
+            tasks.append(("hiring", pool.submit(lambda: fetch_remotive(role_rx, geo_rx, bad_geo_rx, None))))
         if sources.get("remoteok"):
-            tasks.append(("hiring", pool.submit(lambda: fetch_remoteok(role_rx, geo_rx, bad_geo_rx, topic_rx))))
+            tasks.append(("hiring", pool.submit(lambda: fetch_remoteok(role_rx, geo_rx, bad_geo_rx, None))))
         if sources.get("arbeitnow"):
-            tasks.append(("hiring", pool.submit(lambda: fetch_arbeitnow(role_rx, geo_rx, bad_geo_rx, topic_rx))))
+            tasks.append(("hiring", pool.submit(lambda: fetch_arbeitnow(role_rx, geo_rx, bad_geo_rx, None))))
 
         done, _ = concurrent.futures.wait([f for _, f in tasks], timeout=5.5)
         for kind, fut in tasks:
@@ -694,7 +714,7 @@ def search_prospects(cfg=None, enrich=False):
     finally:
         pool.shutdown(wait=False, cancel_futures=True)
 
-    ranked = rank(funding + hiring, cfg, strong_role_rx, geo_rx, entry_rx)
+    ranked = rank(funding + hiring, cfg, strong_role_rx, geo_rx, entry_rx, topic_rx)
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     for r in ranked:
         r["found_on"] = today

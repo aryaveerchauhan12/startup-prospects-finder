@@ -39,6 +39,7 @@ class handler(BaseHTTPRequestHandler):
             if topics:
                 cfg["topics"] = topics
             cfg["locations"] = locations or ["worldwide", "anywhere", "global", "india", "remote"]
+            cfg["min_score"] = 2
             cfg["sources"]["arbeitnow"] = True
 
             rows, stats = pf.search_prospects(cfg, enrich=False)

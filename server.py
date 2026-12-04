@@ -54,6 +54,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if topics:
             cfg["topics"] = topics
         cfg["locations"] = locations or ["worldwide", "anywhere", "global", "india", "remote"]
+        cfg["min_score"] = 2
 
         rows, stats = pf.search_prospects(cfg, enrich=True)
         known = pf.existing_links(str(ROOT / "prospects.csv"))
