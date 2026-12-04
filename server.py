@@ -8,13 +8,17 @@ click 'Start Finding Leads', and view presentable startup cards with contacts.
 import http.server
 import json
 import os
-import subprocess
-import sys
 import webbrowser
 from pathlib import Path
 
+import prospect_finder as pf
+
 ROOT = Path(__file__).resolve().parent
 PORT = int(os.environ.get("PORT", "8765"))
+
+
+def _split_csv(val):
+    return [x.strip() for x in (val or "").split(",") if x.strip()]
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
@@ -38,17 +42,30 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return
         length = int(self.headers.get("Content-Length", "0"))
         body = json.loads(self.rfile.read(length) or b"{}")
-        env = os.environ.copy()
-        for key, env_name in (("roles", "ROLES"), ("topics", "TOPICS"), ("locations", "LOCATIONS")):
-            if body.get(key, "").strip():
-                env[env_name] = body[key].strip()
-        env["USE_AGENT_REACH"] = "1"
-        proc = subprocess.run(
-            [sys.executable, str(ROOT / "prospect_finder.py"), "--enrich"],
-            cwd=str(ROOT), env=env, capture_output=True, text=True, timeout=120,
+
+        os.environ["CONFIG_PATH"] = str(ROOT / "config.json")
+        cfg = pf.load_config()
+        roles = _split_csv(body.get("roles"))
+        topics = _split_csv(body.get("topics"))
+        locations = _split_csv(body.get("locations"))
+        if roles:
+            cfg["roles"] = roles
+            cfg["strong_roles"] = roles
+        if topics:
+            cfg["topics"] = topics
+        cfg["locations"] = locations or ["worldwide", "anywhere", "global", "india", "remote"]
+
+        rows, stats = pf.search_prospects(cfg, enrich=True)
+        known = pf.existing_links(str(ROOT / "prospects.csv"))
+        fresh = [r for r in rows if r.get("link") and r["link"] not in known]
+        if fresh:
+            pf.append_csv(str(ROOT / "prospects.csv"), fresh)
+
+        summary = (
+            f"Found {stats['matches']} matching leads ({len(fresh)} new saved) — "
+            f"{stats['funding']} funding signals, {stats['hiring']} hidden/remote jobs"
         )
-        summary = (proc.stdout or proc.stderr or "").strip().splitlines()[-1:] or ["Completed"]
-        self._send_json({"ok": proc.returncode == 0, "summary": summary[0]})
+        self._send_json({"ok": True, "summary": summary, "rows": rows})
 
     def _send_json(self, payload):
         raw = json.dumps(payload).encode("utf-8")

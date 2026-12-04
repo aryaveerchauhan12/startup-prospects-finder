@@ -57,10 +57,40 @@ DEFAULT_CONFIG = {
         "hn_hiring": True,
         "remotive": True,
         "remoteok": True,
+        "arbeitnow": True,
         "ashby": [],
         "greenhouse": [],
     },
 }
+
+COMPANY_DOMAINS = {
+    "linear": "https://linear.app",
+    "ramp": "https://ramp.com",
+    "perplexity": "https://perplexity.ai",
+    "supabase": "https://supabase.com",
+    "posthog": "https://posthog.com",
+    "raycast": "https://raycast.com",
+    "elevenlabs": "https://elevenlabs.io",
+    "langchain": "https://langchain.com",
+    "vercel": "https://vercel.com",
+    "modal": "https://modal.com",
+    "vanta": "https://vanta.com",
+    "deel": "https://deel.com",
+    "figma": "https://figma.com",
+    "stripe": "https://stripe.com",
+    "anthropic": "https://anthropic.com",
+    "databricks": "https://databricks.com",
+    "scaleai": "https://scale.com",
+    "airtable": "https://airtable.com",
+    "brex": "https://brex.com",
+    "coinbase": "https://coinbase.com",
+}
+
+FOUNDER_RX = re.compile(
+    r"(?:co-?founders?(?:\s+and\s+(?:CEO|CTO|COO))?|CEO|founded by)\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+){1,2})"
+    r"|^([A-Z][a-z]+\s+[A-Z][a-z]+)(?:'s|’s)\s+(?:new|startup|ai|fintech|company)",
+    re.M,
+)
 
 COLUMNS = [
     "score", "type", "source", "company", "headline",
@@ -191,6 +221,26 @@ def extract_website(text, fallback=""):
     return fallback
 
 
+def extract_founder(text):
+    m = FOUNDER_RX.search(text or "")
+    if not m:
+        return ""
+    return (m.group(1) or m.group(2) or "").strip()
+
+
+def role_contact_target(title, company):
+    t = (title or "").lower()
+    if any(k in t for k in ("growth", "gtm", "partnership", "business development", "sales", "marketing", "community", "creator")):
+        return f"Head of Growth / VP Partnerships at {company}", "Head of Growth OR VP Partnerships"
+    if any(k in t for k in ("engineer", "developer", "ai", "ml", "data", "infra", "backend", "frontend", "fullstack")):
+        return f"VP Engineering / Tech Recruiter at {company}", "VP Engineering OR Technical Recruiter"
+    if any(k in t for k in ("product", "design", "ux", "ui")):
+        return f"Head of Product / Design Lead at {company}", "Head of Product OR Design"
+    if any(k in t for k in ("operations", "ops", "chief of staff", "founder")):
+        return f"Founder / COO / Chief of Staff at {company}", "Founder OR Chief of Staff OR COO"
+    return f"Hiring Manager / Recruiter at {company}", "Hiring Manager OR Recruiter"
+
+
 def parse_funding(xml_text, source_name, topic_rx=None):
     """Parse an RSS feed for startup funding announcements (filtered by topics if set)."""
     out = []
@@ -212,15 +262,18 @@ def parse_funding(xml_text, source_name, topic_rx=None):
         raw_comp = m.group(1).strip() if m else " ".join(title.split()[:3])
         company = clean_company_name(raw_comp)
         email_m = EMAIL_RX.search(desc)
+        founder = extract_founder(f"{title}. {desc}")
+        contact_target = f"{founder} (Founder/CEO)" if founder else f"Founder / CEO at {company}"
+        li_hint = founder if founder else "Founder OR CEO"
         out.append({
             "type": "funding",
             "source": source_name,
             "company": company,
             "headline": title,
-            "contact_target": "Founder / CEO / Head of Growth",
+            "contact_target": contact_target,
             "email": email_m.group(0) if email_m else "",
             "website": "",
-            "linkedin_search": linkedin_people_url(company, "Founder OR CEO"),
+            "linkedin_search": linkedin_people_url(company, li_hint),
             "link": (item.findtext("link") or "").strip(),
             "date": (item.findtext("pubDate") or "").strip(),
             "signals": "recent funding",
@@ -278,12 +331,14 @@ def parse_hn_hiring(hits, role_rx, geo_rx, bad_geo_rx, topic_rx=None):
             continue
         m = EMAIL_RX.search(text)
         company = clean_company_name(text.split("|")[0][:60])
+        author = (h.get("author") or "").strip()
+        target = f"HN Poster: @{author} (Founder/Team)" if author else f"Founder / Hiring Manager at {company}"
         out.append({
             "type": "hiring",
             "source": "hn",
             "company": company,
             "headline": text[:280],
-            "contact_target": "Founder / Hiring Manager (HN)",
+            "contact_target": target,
             "email": m.group(0) if m else "",
             "website": extract_website(text),
             "linkedin_search": linkedin_people_url(company, "Founder OR Hiring"),
@@ -322,15 +377,16 @@ def fetch_ashby(slugs, role_rx, geo_rx, bad_geo_rx, topic_rx=None):
             if topic_rx and not topic_rx.search(f"{title} {slug} {desc}"):
                 continue
             email_m = EMAIL_RX.search(desc)
+            target, li_hint = role_contact_target(title, company)
             out.append({
                 "type": "hiring",
                 "source": f"ashby:{slug}",
                 "company": company,
                 "headline": f"{title} | {loc}" if loc else title,
-                "contact_target": f"Recruiter / Hiring Lead ({j.get('department') or 'Team'})",
+                "contact_target": target,
                 "email": email_m.group(0) if email_m else "",
-                "website": f"https://jobs.ashbyhq.com/{slug}",
-                "linkedin_search": linkedin_people_url(company, "Recruiter OR Growth OR Founder"),
+                "website": COMPANY_DOMAINS.get(slug.lower(), f"https://jobs.ashbyhq.com/{slug}"),
+                "linkedin_search": linkedin_people_url(company, li_hint),
                 "link": (j.get("jobUrl") or "").strip(),
                 "date": (j.get("publishedAt") or "")[:10],
                 "signals": "ashby ats",
@@ -353,15 +409,16 @@ def fetch_greenhouse(slugs, role_rx, geo_rx, bad_geo_rx, topic_rx=None):
             if topic_rx and not topic_rx.search(f"{title} {slug}"):
                 continue
             company = clean(j.get("company_name")) or slug.capitalize()
+            target, li_hint = role_contact_target(title, company)
             out.append({
                 "type": "hiring",
                 "source": f"greenhouse:{slug}",
                 "company": company,
                 "headline": f"{title} | {loc}" if loc else title,
-                "contact_target": "Recruiter / Hiring Manager",
+                "contact_target": target,
                 "email": "",
-                "website": f"https://boards.greenhouse.io/{slug}",
-                "linkedin_search": linkedin_people_url(company, "Recruiter OR Growth OR Head"),
+                "website": COMPANY_DOMAINS.get(slug.lower(), f"https://boards.greenhouse.io/{slug}"),
+                "linkedin_search": linkedin_people_url(company, li_hint),
                 "link": (j.get("absolute_url") or "").strip(),
                 "date": (j.get("updated_at") or "")[:10],
                 "signals": "greenhouse ats",
@@ -372,7 +429,7 @@ def fetch_greenhouse(slugs, role_rx, geo_rx, bad_geo_rx, topic_rx=None):
 
 def fetch_remotive(role_rx, geo_rx, bad_geo_rx, topic_rx=None):
     out = []
-    data = fetch_json("https://remotive.com/api/remote-jobs?limit=100") or {}
+    data = fetch_json("https://remotive.com/api/remote-jobs?limit=200") or {}
     for j in data.get("jobs", []):
         title = clean(j.get("title"))
         loc = clean(j.get("candidate_required_location"))
@@ -431,6 +488,39 @@ def fetch_remoteok(role_rx, geo_rx, bad_geo_rx, topic_rx=None):
             "link": (j.get("url") or "").strip(),
             "date": (j.get("date") or "")[:10],
             "signals": "remoteok",
+            "ats_funded": False,
+        })
+    return out
+
+
+def fetch_arbeitnow(role_rx, geo_rx, bad_geo_rx, topic_rx=None):
+    out = []
+    data = fetch_json("https://www.arbeitnow.com/api/job-board-api") or {}
+    for j in data.get("data", []):
+        title = clean(j.get("title"))
+        loc = clean(j.get("location"))
+        is_remote = bool(j.get("remote"))
+        if not title or not role_rx.search(title):
+            continue
+        if not location_ok("Remote" if is_remote and not loc else loc, is_remote, geo_rx, bad_geo_rx):
+            continue
+        tags = " ".join(j.get("tags") or [])
+        if topic_rx and not topic_rx.search(f"{title} {tags}"):
+            continue
+        company = clean(j.get("company_name"))
+        target, li_hint = role_contact_target(title, company)
+        out.append({
+            "type": "hiring",
+            "source": "arbeitnow",
+            "company": company,
+            "headline": f"{title} | {loc or 'Remote'}" + (" (Remote)" if is_remote and "remote" not in loc.lower() else ""),
+            "contact_target": target,
+            "email": "",
+            "website": "",
+            "linkedin_search": linkedin_people_url(company, li_hint),
+            "link": (j.get("url") or "").strip(),
+            "date": "",
+            "signals": "arbeitnow",
             "ats_funded": False,
         })
     return out
@@ -585,6 +675,8 @@ def search_prospects(cfg=None, enrich=False):
             tasks.append(("hiring", pool.submit(lambda: fetch_remotive(role_rx, geo_rx, bad_geo_rx, topic_rx))))
         if sources.get("remoteok"):
             tasks.append(("hiring", pool.submit(lambda: fetch_remoteok(role_rx, geo_rx, bad_geo_rx, topic_rx))))
+        if sources.get("arbeitnow"):
+            tasks.append(("hiring", pool.submit(lambda: fetch_arbeitnow(role_rx, geo_rx, bad_geo_rx, topic_rx))))
 
         done, _ = concurrent.futures.wait([f for _, f in tasks], timeout=6.5)
         for kind, fut in tasks:

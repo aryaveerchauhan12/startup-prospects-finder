@@ -34,8 +34,8 @@ class handler(BaseHTTPRequestHandler):
             cfg["strong_roles"] = roles
         if topics:
             cfg["topics"] = topics
-        if locations:
-            cfg["locations"] = locations
+        cfg["locations"] = locations or ["worldwide", "anywhere", "global", "india", "remote"]
+        cfg["sources"]["arbeitnow"] = True
 
         rows, stats = pf.search_prospects(cfg, enrich=False)
         summary = (
