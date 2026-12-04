@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Startup Prospect Finder — Hidden Jobs &amp; Funded Startups</title>
+  <title>Startup Prospecting Automation</title>
   <style>
     :root {
       --bg: #0b0f19;
@@ -28,11 +28,11 @@
     .container { max-width: 1180px; margin: 0 auto; padding: 28px 20px 60px; }
     header {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      gap: 16px; margin-bottom: 24px; border-bottom: 1px solid var(--border); padding-bottom: 20px;
+      gap: 16px; margin-bottom: 22px; border-bottom: 1px solid var(--border); padding-bottom: 18px;
     }
     h1 { margin: 0; font-size: 1.65rem; letter-spacing: -0.02em; }
-    .subtitle { margin: 4px 0 0; color: var(--muted); font-size: 0.95rem; }
-    .stats { display: flex; gap: 12px; flex-wrap: wrap; }
+    .subtitle { margin: 4px 0 0; color: var(--muted); font-size: 0.92rem; }
+    .stats { display: flex; gap: 10px; flex-wrap: wrap; }
     .stat {
       background: var(--card); border: 1px solid var(--border); border-radius: 10px;
       padding: 8px 14px; font-size: 0.85rem; color: var(--muted);
@@ -43,18 +43,24 @@
       background: var(--card); border: 1px solid var(--border); border-radius: 14px;
       padding: 18px; margin-bottom: 20px;
     }
-    .panel-title {
-      font-size: 0.9rem; font-weight: 600; color: var(--muted);
-      text-transform: uppercase; letter-spacing: 0.05em; margin: 0 0 12px;
+    .pipeline-bar {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+      justify-content: space-between; margin-bottom: 14px;
     }
+    .step-pill {
+      display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem;
+      padding: 5px 11px; border-radius: 999px; background: #0d121d;
+      border: 1px solid var(--border); color: var(--muted);
+    }
+    .step-pill.active { border-color: var(--green); color: #6ee7b7; }
     .grid-inputs {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;
     }
     label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 5px; }
     input, select {
       width: 100%; padding: 9px 12px; border-radius: 8px;
       border: 1px solid var(--border); background: #0d121d; color: var(--text);
-      font-size: 0.9rem;
+      font-size: 0.88rem;
     }
     input:focus, select:focus { outline: none; border-color: var(--accent); }
     .actions-row {
@@ -67,39 +73,43 @@
       cursor: pointer; text-decoration: none; transition: 0.15s;
     }
     button:hover, .btn:hover { background: #232e46; }
-    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
     .btn-primary:hover { background: var(--accent-hover); }
     .btn-linkedin { background: #0a66c2; border-color: #0a66c2; color: #fff; }
     .btn-linkedin:hover { background: #09529b; }
+    .btn-email { background: #065f46; border-color: #059669; color: #ecfdf5; }
+    .btn-email:hover { background: #047857; }
     .btn-sm { padding: 6px 11px; font-size: 0.8rem; }
     .status-msg { font-size: 0.85rem; color: var(--blue); margin-left: auto; }
 
     .cards {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px;
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(355px, 1fr)); gap: 16px;
     }
     .card {
       background: var(--card); border: 1px solid var(--border); border-radius: 14px;
       padding: 18px; display: flex; flex-direction: column; gap: 10px;
-      transition: border-color 0.15s;
     }
     .card:hover { border-color: #3b4b6b; }
     .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
     .company { font-size: 1.12rem; font-weight: 700; margin: 0; color: #fff; }
     .badge {
-      padding: 3px 9px; border-radius: 999px; font-size: 0.75rem; font-weight: 600;
-      white-space: nowrap;
+      padding: 3px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 600; white-space: nowrap;
     }
     .badge-score { background: rgba(99, 102, 241, 0.2); color: #a5b4fc; border: 1px solid rgba(99, 102, 241, 0.4); }
     .badge-hiring { background: rgba(16, 185, 129, 0.15); color: #6ee7b7; }
     .badge-funding { background: rgba(245, 158, 11, 0.15); color: #fcd34d; }
     .badge-source { background: #1c2436; color: var(--muted); }
     .pills { display: flex; flex-wrap: wrap; gap: 6px; }
-    .headline { font-size: 0.92rem; color: #cbd5e1; margin: 0; }
+    .headline { font-size: 0.9rem; color: #cbd5e1; margin: 0; }
     .contact-box {
       background: #0d121d; border: 1px solid var(--border); border-radius: 9px;
       padding: 10px 12px; font-size: 0.82rem; color: var(--muted);
     }
     .contact-box strong { color: var(--text); }
+    .pitch-box {
+      background: rgba(99, 102, 241, 0.08); border: 1px dashed rgba(99, 102, 241, 0.35);
+      border-radius: 9px; padding: 9px 11px; font-size: 0.8rem; color: #c7d2fe;
+    }
     .card-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 6px; }
     .empty { text-align: center; color: var(--muted); padding: 48px 20px; }
     .toast {
@@ -113,72 +123,74 @@
   <div class="container">
     <header>
       <div>
-        <h1>Startup Prospect Finder</h1>
-        <p class="subtitle">Hidden ATS jobs (Ashby, Greenhouse), HN founder posts &amp; global startup funding signals</p>
+        <h1>Startup Prospecting Automation</h1>
+        <p class="subtitle">Automated pipeline: Detects funding &amp; hidden startup signals &rarr; Identifies decision-maker &rarr; Drafts outreach</p>
       </div>
       <div class="stats">
-        <div class="stat"><strong id="stat-total">0</strong>Leads</div>
-        <div class="stat"><strong id="stat-hiring">0</strong>Hidden Jobs</div>
+        <div class="stat"><strong id="stat-total">0</strong>Prospects</div>
+        <div class="stat"><strong id="stat-hiring">0</strong>Hiring Signals</div>
         <div class="stat"><strong id="stat-funding">0</strong>Funding Signals</div>
       </div>
     </header>
 
-    <section class="panel" id="runner-panel">
-      <p class="panel-title">Run Custom Search (Local Mode) / Filter Leads</p>
+    <section class="panel">
+      <div class="pipeline-bar">
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <span class="step-pill active" id="step-1">1. Funding &amp; Hidden ATS Signals</span>
+          <span class="step-pill active" id="step-2">2. Decision Maker &amp; Contact</span>
+          <span class="step-pill active" id="step-3">3. Outreach Draft Ready</span>
+        </div>
+        <span style="font-size:0.8rem;color:var(--muted)">Auto-runs daily at 08:00 IST via GitHub Actions &amp; n8n</span>
+      </div>
+
       <div class="grid-inputs">
         <div>
-          <label for="in-roles">Roles (comma-separated)</label>
-          <input id="in-roles" placeholder="growth, partnerships, founder's office, ai" />
+          <label for="in-roles">Target Roles / Skills</label>
+          <input id="in-roles" value="growth, partnerships, founder's office, gtm, operations" />
         </div>
         <div>
-          <label for="in-topics">Industry / News Topics (optional)</label>
-          <input id="in-topics" placeholder="ai, fintech, saas, devtool" />
+          <label for="in-topics">Startup Focus / Industry (optional)</label>
+          <input id="in-topics" placeholder="e.g. ai, fintech, saas (blank = all)" />
         </div>
         <div>
-          <label for="in-locations">Locations</label>
-          <input id="in-locations" placeholder="worldwide, anywhere, global, india, remote" />
-        </div>
-        <div>
-          <label for="f-search">Instant Search</label>
-          <input id="f-search" placeholder="Search company, role, email..." />
+          <label for="in-locations">Target Regions</label>
+          <input id="in-locations" value="worldwide, anywhere, global, india, remote" />
         </div>
       </div>
+
       <div class="actions-row" style="margin-top:10px">
-        <span style="font-size:0.8rem;color:var(--muted)">Quick presets:</span>
-        <button class="btn-sm" onclick="applyPreset('growth, partnerships, gtm, founder\'s office, outbound', '', 'worldwide, anywhere, global, india')">Growth &amp; GTM</button>
-        <button class="btn-sm" onclick="applyPreset('founder\'s office, operations, chief of staff, strategy', '', 'worldwide, anywhere, global, india')">Founder's Office</button>
-        <button class="btn-sm" onclick="applyPreset('ai, ml, engineer, developer, backend, fullstack', 'ai, llm, devtool', 'worldwide, anywhere, global, india')">AI &amp; Engineering</button>
-        <button class="btn-sm" onclick="applyPreset('product manager, product designer, design', '', 'worldwide, anywhere, global, india')">Product &amp; Design</button>
-        <button class="btn-sm" onclick="applyPreset('creator, ugc, community, social, content', '', 'worldwide, anywhere, global, india')">Creator / UGC</button>
+        <span style="font-size:0.8rem;color:var(--muted)">Automation Presets:</span>
+        <button class="btn-sm" onclick="runPreset('growth, partnerships, gtm, founder\'s office, outbound', '', 'worldwide, anywhere, global, india, remote')">Growth &amp; GTM</button>
+        <button class="btn-sm" onclick="runPreset('founder\'s office, operations, chief of staff, strategy', '', 'worldwide, anywhere, global, india, remote')">Founder's Office</button>
+        <button class="btn-sm" onclick="runPreset('ai, ml, engineer, developer, backend, fullstack', 'ai', 'worldwide, anywhere, global, india, remote')">AI Startups</button>
+        <button class="btn-sm" onclick="runPreset('product manager, product designer, design', '', 'worldwide, anywhere, global, india, remote')">Product &amp; Design</button>
+        <button class="btn-sm" onclick="runPreset('creator, ugc, community, social, content', '', 'worldwide, anywhere, global, india, remote')">Creator / UGC</button>
       </div>
+
       <div class="actions-row">
-        <button class="btn-primary" id="btn-run" onclick="runLiveSearch()">&#9654; Start Finding Leads</button>
+        <button class="btn-primary" id="btn-run" onclick="runAutomation()">&#9654; Run Automation Now</button>
         <select id="f-type" style="width:auto">
-          <option value="all">All Types</option>
-          <option value="hiring">Hidden Jobs Only</option>
-          <option value="funding">Funding Signals Only</option>
+          <option value="all">All Signals</option>
+          <option value="funding">Funding Signals</option>
+          <option value="hiring">Hiring Signals</option>
         </select>
         <select id="f-source" style="width:auto">
           <option value="all">All Sources</option>
         </select>
-        <select id="f-score" style="width:auto">
-          <option value="0">Any Score</option>
-          <option value="4">Score 4+</option>
-          <option value="6">Score 6+</option>
-        </select>
-        <button onclick="downloadFilteredCsv()">Download CSV</button>
+        <input id="f-search" placeholder="Filter company or contact..." style="width:200px" />
+        <button onclick="downloadFilteredCsv()">Export CSV</button>
         <span class="status-msg" id="status-msg"></span>
       </div>
     </section>
 
     <section class="cards" id="cards"></section>
   </div>
-  <div class="toast" id="toast">Copied outreach template!</div>
+  <div class="toast" id="toast">Copied outreach pitch!</div>
 
   <script>
     let allRows = [];
     let filteredRows = [];
-    let isLocalServer = false;
+    let hasLiveApi = false;
 
     function parseCsv(text) {
       const rows = [];
@@ -211,15 +223,13 @@
         try {
           const res = await fetch(url + "?t=" + Date.now());
           if (res.ok) {
-            const text = await res.text();
-            allRows = parseCsv(text);
+            allRows = parseCsv(await res.text());
             populateSourceFilter();
             applyFilters();
             return;
           }
         } catch (_) {}
       }
-      document.getElementById("cards").innerHTML = '<div class="empty">No prospects.csv found yet. Click Start or run the GitHub Action.</div>';
     }
 
     async function checkLiveApi() {
@@ -227,32 +237,31 @@
         try {
           const res = await fetch(ep);
           if (res.ok) {
-            isLocalServer = true;
-            document.getElementById("status-msg").textContent = "Live search ready — click Start to run with your filters";
+            hasLiveApi = true;
+            document.getElementById("status-msg").textContent = "Automation engine ready";
             return;
           }
         } catch (_) {}
       }
-      const btn = document.getElementById("btn-run");
-      btn.title = "Deploy to Vercel or run 'python server.py' locally for 1-click live search";
     }
 
-    function applyPreset(roles, topics, locations) {
+    function runPreset(roles, topics, locations) {
       document.getElementById("in-roles").value = roles;
       document.getElementById("in-topics").value = topics;
       document.getElementById("in-locations").value = locations;
+      runAutomation();
     }
 
-    async function runLiveSearch() {
-      if (!isLocalServer) {
+    async function runAutomation() {
+      if (!hasLiveApi) {
         window.open("https://github.com/aryaveerchauhan12/startup-prospects-finder/actions/workflows/prospects.yml", "_blank");
         return;
       }
       const btn = document.getElementById("btn-run");
       const msg = document.getElementById("status-msg");
       btn.disabled = true;
-      msg.textContent = "Searching Ashby, Greenhouse, HN, TechCrunch, Inc42, Remotive, Arbeitnow...";
-      document.getElementById("cards").innerHTML = '<div class="empty">Searching live startup portals &amp; funding feeds...</div>';
+      msg.textContent = "Step 1/3: Scanning funding feeds & startup portals...";
+      document.getElementById("cards").innerHTML = '<div class="empty">Running prospecting automation...</div>';
       try {
         const res = await fetch("/api/run", {
           method: "POST",
@@ -265,15 +274,11 @@
         });
         const rawText = await res.text();
         let data;
-        try {
-          data = JSON.parse(rawText);
-        } catch (_) {
-          throw new Error(rawText.slice(0, 140) || `HTTP ${res.status}`);
-        }
-        if (!res.ok || data.ok === false) {
-          throw new Error(data.summary || `HTTP ${res.status}`);
-        }
-        msg.textContent = (data.summary || "Done!") + " (Live)";
+        try { data = JSON.parse(rawText); }
+        catch (_) { throw new Error(rawText.slice(0, 140) || `HTTP ${res.status}`); }
+        if (!res.ok || data.ok === false) throw new Error(data.summary || `HTTP ${res.status}`);
+
+        msg.textContent = (data.summary || "Done!") + " — Ready for outreach";
         if (Array.isArray(data.rows)) {
           allRows = data.rows.map(r => Object.assign({}, r, { score: String(r.score || "") }));
           populateSourceFilter();
@@ -300,19 +305,15 @@
       const q = document.getElementById("f-search").value.toLowerCase();
       const t = document.getElementById("f-type").value;
       const src = document.getElementById("f-source").value;
-      const minScore = parseInt(document.getElementById("f-score").value || "0", 10);
-
       filteredRows = allRows.filter(r => {
         if (t !== "all" && r.type !== t) return false;
         if (src !== "all" && !(r.source || "").startsWith(src)) return false;
-        if (parseInt(r.score || "0", 10) < minScore) return false;
         if (q) {
-          const hay = `${r.company} ${r.headline} ${r.source} ${r.email} ${r.signals}`.toLowerCase();
+          const hay = `${r.company} ${r.headline} ${r.contact_target} ${r.email} ${r.source}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
       });
-
       document.getElementById("stat-total").textContent = filteredRows.length;
       document.getElementById("stat-hiring").textContent = filteredRows.filter(r => r.type === "hiring").length;
       document.getElementById("stat-funding").textContent = filteredRows.filter(r => r.type === "funding").length;
@@ -323,12 +324,14 @@
       return (s || "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
     }
 
+    function buildPitch(r) {
+      return r.type === "funding"
+        ? `Hi — congrats to the ${r.company} team on the funding news! I'd love to help scale growth & partnerships as you expand. Open to a quick 10-min chat?`
+        : `Hi — saw "${r.headline.split("|")[0].trim()}" at ${r.company}. I'd love to share how I can contribute right away.`;
+    }
+
     function copyOutreach(idx) {
-      const r = filteredRows[idx];
-      const msg = r.type === "funding"
-        ? `Hi — congrats to the ${r.company} team on the recent funding news! I'd love to contribute on growth / partnerships / founder's office as you scale. Open to a quick 10-min chat?`
-        : `Hi — saw the "${r.headline.split("|")[0].trim()}" role at ${r.company}. I have hands-on experience in growth & partnerships and would love to share how I can help right away.`;
-      navigator.clipboard.writeText(msg);
+      navigator.clipboard.writeText(buildPitch(filteredRows[idx]));
       const toast = document.getElementById("toast");
       toast.style.display = "block";
       setTimeout(() => toast.style.display = "none", 2200);
@@ -337,32 +340,39 @@
     function renderCards() {
       const el = document.getElementById("cards");
       if (!filteredRows.length) {
-        el.innerHTML = '<div class="empty">No matching leads for these filters.</div>';
+        el.innerHTML = '<div class="empty">No prospects matched those filters. Try another preset or clear Startup Focus.</div>';
         return;
       }
-      el.innerHTML = filteredRows.map((r, idx) => `
+      el.innerHTML = filteredRows.map((r, idx) => {
+        const pitch = buildPitch(r);
+        const mailto = r.email
+          ? `mailto:${encodeURIComponent(r.email)}?subject=${encodeURIComponent("Re: " + r.company)}&body=${encodeURIComponent(pitch)}`
+          : "";
+        return `
         <article class="card">
           <div class="card-top">
             <h2 class="company">${esc(r.company || "Startup")}</h2>
             <span class="badge badge-score">Score ${esc(r.score)}</span>
           </div>
           <div class="pills">
-            <span class="badge ${r.type === "funding" ? "badge-funding" : "badge-hiring"}">${r.type === "funding" ? "Funding Signal" : "Hidden / Remote Job"}</span>
+            <span class="badge ${r.type === "funding" ? "badge-funding" : "badge-hiring"}">${r.type === "funding" ? "Funding Signal" : "Hiring Signal"}</span>
             <span class="badge badge-source">${esc(r.source)}</span>
           </div>
           <p class="headline">${esc(r.headline)}</p>
           <div class="contact-box">
-            <div><strong>Who to contact:</strong> ${esc(r.contact_target || "Founder / Hiring Manager")}</div>
+            <div><strong>Decision Maker:</strong> ${esc(r.contact_target || "Founder / Hiring Manager")}</div>
             ${r.email ? `<div><strong>Email:</strong> <a href="mailto:${esc(r.email)}" style="color:#6ee7b7">${esc(r.email)}</a></div>` : ""}
-            ${r.website ? `<div><strong>Portal / Site:</strong> <a href="${esc(r.website)}" target="_blank" style="color:#93c5fd">${esc(r.website)}</a></div>` : ""}
+            ${r.website ? `<div><strong>Website:</strong> <a href="${esc(r.website)}" target="_blank" style="color:#93c5fd">${esc(r.website)}</a></div>` : ""}
           </div>
+          <div class="pitch-box"><strong>Draft Pitch:</strong> ${esc(pitch)}</div>
           <div class="card-actions">
-            <a class="btn btn-primary btn-sm" href="${esc(r.link)}" target="_blank">${r.type === "funding" ? "Read News" : "Open Role"}</a>
-            <a class="btn btn-linkedin btn-sm" href="${esc(r.linkedin_search)}" target="_blank">Find Contact on LinkedIn</a>
-            <button class="btn-sm" onclick="copyOutreach(${idx})">Copy Outreach</button>
+            ${mailto ? `<a class="btn btn-email btn-sm" href="${mailto}">Email Now</a>` : ""}
+            <a class="btn btn-linkedin btn-sm" href="${esc(r.linkedin_search)}" target="_blank">LinkedIn Contact</a>
+            <a class="btn btn-primary btn-sm" href="${esc(r.link)}" target="_blank">${r.type === "funding" ? "Read Signal" : "View Post"}</a>
+            <button class="btn-sm" onclick="copyOutreach(${idx})">Copy Pitch</button>
           </div>
-        </article>
-      `).join("");
+        </article>`;
+      }).join("");
     }
 
     function downloadFilteredCsv() {
@@ -374,11 +384,11 @@
       const blob = new Blob([lines.join("\n")], { type: "text/csv" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = "filtered_prospects.csv";
+      a.download = "prospects_export.csv";
       a.click();
     }
 
-    ["f-search", "f-type", "f-source", "f-score"].forEach(id => {
+    ["f-search", "f-type", "f-source"].forEach(id => {
       document.getElementById(id).addEventListener("input", applyFilters);
       document.getElementById(id).addEventListener("change", applyFilters);
     });
