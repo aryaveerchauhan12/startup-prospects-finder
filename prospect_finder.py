@@ -10,6 +10,7 @@ Free, no-API-key sources:
 Customize filters and sources in config.json (or via GitHub Actions / Web UI).
 """
 import argparse
+import concurrent.futures
 import csv
 import html
 import json
@@ -147,7 +148,7 @@ def compile_keywords(words, exact_short=True):
 def fetch(url):
     req = urllib.request.Request(url, headers={"User-Agent": "prospect-finder/2.0"})
     try:
-        with urllib.request.urlopen(req, timeout=20) as r:
+        with urllib.request.urlopen(req, timeout=8) as r:
             return r.read().decode("utf-8", errors="replace")
     except Exception as e:
         print(f"WARNING: could not fetch {url}: {e}", file=sys.stderr)
@@ -556,12 +557,9 @@ def push_to_sheets(rows):
         print(f"WARNING: Google Sheets step failed: {e}", file=sys.stderr)
 
 
-def main():
-    parser = argparse.ArgumentParser(description="Find startup funding & hidden hiring leads.")
-    parser.add_argument("--enrich", action="store_true", help="Use local Agent Reach to enrich contacts.")
-    args = parser.parse_args()
-
-    cfg = load_config()
+def search_prospects(cfg=None, enrich=False):
+    """Run all configured sources in parallel and return (ranked_rows, stats_dict)."""
+    cfg = cfg or load_config()
     role_rx = compile_keywords(cfg["roles"])
     strong_role_rx = compile_keywords(cfg["strong_roles"])
     geo_rx = compile_keywords(cfg["locations"], exact_short=False)
@@ -572,37 +570,66 @@ def main():
     since = int(datetime.now(timezone.utc).timestamp()) - cfg["lookback_days"] * 86400
     sources = cfg["sources"]
 
-    funding = []
-    for feed in sources.get("funding_feeds", []):
-        funding.extend(parse_funding(fetch(feed["url"]), feed["name"], topic_rx))
+    funding, hiring = [], []
+    tasks = []
+    with concurrent.futures.ThreadPoolExecutor(max_workers=12) as pool:
+        for feed in sources.get("funding_feeds", []):
+            tasks.append(("funding", pool.submit(lambda f=feed: parse_funding(fetch(f["url"]), f["name"], topic_rx))))
+        if sources.get("hn_hiring"):
+            tasks.append(("hiring", pool.submit(lambda: parse_hn_hiring(fetch_hn_hits(since), role_rx, geo_rx, bad_geo_rx, topic_rx))))
+        for slug in sources.get("ashby", []):
+            tasks.append(("hiring", pool.submit(lambda s=slug: fetch_ashby([s], role_rx, geo_rx, bad_geo_rx, topic_rx))))
+        for slug in sources.get("greenhouse", []):
+            tasks.append(("hiring", pool.submit(lambda s=slug: fetch_greenhouse([s], role_rx, geo_rx, bad_geo_rx, topic_rx))))
+        if sources.get("remotive"):
+            tasks.append(("hiring", pool.submit(lambda: fetch_remotive(role_rx, geo_rx, bad_geo_rx, topic_rx))))
+        if sources.get("remoteok"):
+            tasks.append(("hiring", pool.submit(lambda: fetch_remoteok(role_rx, geo_rx, bad_geo_rx, topic_rx))))
 
-    hiring = []
-    if sources.get("hn_hiring"):
-        hiring.extend(parse_hn_hiring(fetch_hn_hits(since), role_rx, geo_rx, bad_geo_rx, topic_rx))
-    if sources.get("ashby"):
-        hiring.extend(fetch_ashby(sources["ashby"], role_rx, geo_rx, bad_geo_rx, topic_rx))
-    if sources.get("greenhouse"):
-        hiring.extend(fetch_greenhouse(sources["greenhouse"], role_rx, geo_rx, bad_geo_rx, topic_rx))
-    if sources.get("remotive"):
-        hiring.extend(fetch_remotive(role_rx, geo_rx, bad_geo_rx, topic_rx))
-    if sources.get("remoteok"):
-        hiring.extend(fetch_remoteok(role_rx, geo_rx, bad_geo_rx, topic_rx))
+        done, _ = concurrent.futures.wait([f for _, f in tasks], timeout=6.5)
+        for kind, fut in tasks:
+            if fut not in done:
+                continue
+            try:
+                res = fut.result()
+                if kind == "funding":
+                    funding.extend(res)
+                else:
+                    hiring.extend(res)
+            except Exception as e:
+                print(f"WARNING: source task failed: {e}", file=sys.stderr)
 
     ranked = rank(funding + hiring, cfg, strong_role_rx, geo_rx, entry_rx)
-    known = existing_links(CSV_PATH)
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-    fresh = [dict(r, found_on=today) for r in ranked if r["link"] and r["link"] not in known]
+    for r in ranked:
+        r["found_on"] = today
 
-    if fresh and (args.enrich or os.environ.get("USE_AGENT_REACH") == "1"):
-        enrich_with_agent_reach(fresh)
+    if ranked and enrich:
+        enrich_with_agent_reach(ranked)
+
+    return ranked, {"funding": len(funding), "hiring": len(hiring), "matches": len(ranked)}
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Find startup funding & hidden hiring leads.")
+    parser.add_argument("--enrich", action="store_true", help="Use local Agent Reach to enrich contacts.")
+    args = parser.parse_args()
+
+    cfg = load_config()
+    ranked, stats = search_prospects(
+        cfg,
+        enrich=(args.enrich or os.environ.get("USE_AGENT_REACH") == "1"),
+    )
+    known = existing_links(CSV_PATH)
+    fresh = [r for r in ranked if r["link"] and r["link"] not in known]
 
     if fresh:
         append_csv(CSV_PATH, fresh)
         push_to_sheets(fresh)
 
     print(
-        f"Funding items: {len(funding)} | hiring items: {len(hiring)} | "
-        f"matches: {len(ranked)} | new: {len(fresh)}"
+        f"Funding items: {stats['funding']} | hiring items: {stats['hiring']} | "
+        f"matches: {stats['matches']} | new: {len(fresh)}"
     )
 
 

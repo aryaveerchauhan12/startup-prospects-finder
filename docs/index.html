@@ -143,6 +143,14 @@
           <input id="f-search" placeholder="Search company, role, email..." />
         </div>
       </div>
+      <div class="actions-row" style="margin-top:10px">
+        <span style="font-size:0.8rem;color:var(--muted)">Quick presets:</span>
+        <button class="btn-sm" onclick="applyPreset('growth, partnerships, gtm, founder\'s office, outbound', '', 'worldwide, anywhere, global, india')">Growth &amp; GTM</button>
+        <button class="btn-sm" onclick="applyPreset('founder\'s office, operations, chief of staff, strategy', '', 'worldwide, anywhere, global, india')">Founder's Office</button>
+        <button class="btn-sm" onclick="applyPreset('ai, ml, engineer, developer, backend, fullstack', 'ai, llm, devtool', 'worldwide, anywhere, global, india')">AI &amp; Engineering</button>
+        <button class="btn-sm" onclick="applyPreset('product manager, product designer, design', '', 'worldwide, anywhere, global, india')">Product &amp; Design</button>
+        <button class="btn-sm" onclick="applyPreset('creator, ugc, community, social, content', '', 'worldwide, anywhere, global, india')">Creator / UGC</button>
+      </div>
       <div class="actions-row">
         <button class="btn-primary" id="btn-run" onclick="runLiveSearch()">&#9654; Start Finding Leads</button>
         <select id="f-type" style="width:auto">
@@ -214,17 +222,25 @@
       document.getElementById("cards").innerHTML = '<div class="empty">No prospects.csv found yet. Click Start or run the GitHub Action.</div>';
     }
 
-    async function checkLocalServer() {
-      try {
-        const res = await fetch("/api/health");
-        if (res.ok) {
-          isLocalServer = true;
-          document.getElementById("status-msg").textContent = "Local live runner connected";
-        }
-      } catch (_) {
-        const btn = document.getElementById("btn-run");
-        btn.title = "Run 'python server.py' locally for 1-click live search, or use GitHub Actions";
+    async function checkLiveApi() {
+      for (const ep of ["/api/health", "/api/run"]) {
+        try {
+          const res = await fetch(ep);
+          if (res.ok) {
+            isLocalServer = true;
+            document.getElementById("status-msg").textContent = "Live search ready — click Start to run with your filters";
+            return;
+          }
+        } catch (_) {}
       }
+      const btn = document.getElementById("btn-run");
+      btn.title = "Deploy to Vercel or run 'python server.py' locally for 1-click live search";
+    }
+
+    function applyPreset(roles, topics, locations) {
+      document.getElementById("in-roles").value = roles;
+      document.getElementById("in-topics").value = topics;
+      document.getElementById("in-locations").value = locations;
     }
 
     async function runLiveSearch() {
@@ -235,7 +251,7 @@
       const btn = document.getElementById("btn-run");
       const msg = document.getElementById("status-msg");
       btn.disabled = true;
-      msg.textContent = "Searching Ashby, Greenhouse, HN, TechCrunch, EU-Startups, Inc42...";
+      msg.textContent = "Searching Ashby, Greenhouse, HN, TechCrunch, Inc42, Remotive...";
       try {
         const res = await fetch("/api/run", {
           method: "POST",
@@ -248,7 +264,13 @@
         });
         const data = await res.json();
         msg.textContent = data.summary || "Done!";
-        await loadCsv();
+        if (Array.isArray(data.rows) && data.rows.length) {
+          allRows = data.rows.map(r => Object.assign({}, r, { score: String(r.score || "") }));
+          populateSourceFilter();
+          applyFilters();
+        } else {
+          await loadCsv();
+        }
       } catch (e) {
         msg.textContent = "Error: " + e.message;
       } finally {
@@ -352,7 +374,7 @@
       document.getElementById(id).addEventListener("change", applyFilters);
     });
 
-    checkLocalServer();
+    checkLiveApi();
     loadCsv();
   </script>
 </body>

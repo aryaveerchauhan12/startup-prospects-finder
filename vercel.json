@@ -1,0 +1,10 @@
+{
+  "rewrites": [
+    { "source": "/", "destination": "/docs/index.html" }
+  ],
+  "functions": {
+    "api/run.py": {
+      "maxDuration": 10
+    }
+  }
+}
