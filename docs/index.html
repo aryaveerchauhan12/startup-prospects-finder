@@ -251,7 +251,8 @@
       const btn = document.getElementById("btn-run");
       const msg = document.getElementById("status-msg");
       btn.disabled = true;
-      msg.textContent = "Searching Ashby, Greenhouse, HN, TechCrunch, Inc42, Remotive...";
+      msg.textContent = "Searching Ashby, Greenhouse, HN, TechCrunch, Inc42, Remotive, Arbeitnow...";
+      document.getElementById("cards").innerHTML = '<div class="empty">Searching live startup portals &amp; funding feeds...</div>';
       try {
         const res = await fetch("/api/run", {
           method: "POST",
@@ -272,16 +273,15 @@
         if (!res.ok || data.ok === false) {
           throw new Error(data.summary || `HTTP ${res.status}`);
         }
-        msg.textContent = data.summary || "Done!";
-        if (Array.isArray(data.rows) && data.rows.length) {
+        msg.textContent = (data.summary || "Done!") + " (Live)";
+        if (Array.isArray(data.rows)) {
           allRows = data.rows.map(r => Object.assign({}, r, { score: String(r.score || "") }));
           populateSourceFilter();
           applyFilters();
-        } else {
-          await loadCsv();
         }
       } catch (e) {
         msg.textContent = "Error: " + e.message;
+        applyFilters();
       } finally {
         btn.disabled = false;
       }
