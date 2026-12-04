@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Finds recently funded startups and remote hiring posts that match your skills.
+"""Finds recently funded startups and remote/hidden hiring posts matching your config.
 
-Sources (both free, no API key):
-  - TechCrunch venture RSS (funding news)
-  - Hacker News "Who is hiring" comments via the Algolia API
+Free, no-API-key sources:
+  - Funding & startup news RSS: TechCrunch Venture, EU-Startups, Inc42 (customizable)
+  - Direct startup ATS portals: AshbyHQ & Greenhouse job boards (funded startups)
+  - Remote & founder-led boards: Hacker News "Who is hiring", Remotive, RemoteOK
 
-New leads scoring >= MIN_SCORE are appended to prospects.csv (and optionally
-a Google Sheet). Edit the keyword lists below to change what counts as a match.
+Customize filters and sources in config.json (or via GitHub Actions workflow inputs).
+New leads scoring >= min_score are appended to prospects.csv (and optionally Google Sheets).
 """
 import csv
 import html
@@ -19,49 +20,135 @@ import urllib.request
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 
+CONFIG_PATH = os.environ.get("CONFIG_PATH", "config.json")
 CSV_PATH = os.environ.get("CSV_PATH", "prospects.csv")
-MIN_SCORE = int(os.environ.get("MIN_SCORE", "3"))
-LOOKBACK_DAYS = int(os.environ.get("LOOKBACK_DAYS", "30"))
 
-FUNDING_FEED = "https://techcrunch.com/category/venture/feed/"
-HN_QUERIES = (
-    "remote worldwide",
-    "remote anywhere",
-    "remote global",
-    "remote india",
-)
+DEFAULT_CONFIG = {
+    "roles": [
+        "growth", "partnership", "business development", "bizdev",
+        "founder's office", "operations", "community", "outbound",
+        "gtm", "go-to-market", "sales development", "creator", "ugc", "intern",
+    ],
+    "strong_roles": [
+        "growth", "partnership", "business development", "bizdev",
+        "founder's office", "community", "outbound", "gtm",
+        "sales development", "creator", "ugc",
+    ],
+    "locations": ["worldwide", "anywhere", "global", "india"],
+    "exclude_locations": [
+        "us only", "u.s. only", "us citizens? only",
+        "must be authorized to work in the us", "us-based only",
+        "us residents only", "amer only", "americas only", "north america only",
+    ],
+    "seniority": ["intern", "entry", "junior", "new grad", "graduate"],
+    "topics": [],
+    "min_score": 3,
+    "lookback_days": 30,
+    "sources": {
+        "funding_feeds": [
+            {"name": "TechCrunch", "url": "https://techcrunch.com/category/venture/feed/"},
+            {"name": "EU-Startups", "url": "https://www.eu-startups.com/feed/"},
+            {"name": "Inc42", "url": "https://inc42.com/feed/"},
+        ],
+        "hn_hiring": True,
+        "remotive": True,
+        "remoteok": True,
+        "ashby": [],
+        "greenhouse": [],
+    },
+}
 
-# ---- Edit these to tune matching -------------------------------------------
-ROLE_RX = re.compile(
-    r"(growth|partnership|business development|bizdev|founder'?s office|operations|"
-    r"community|outbound|gtm|go-to-market|sales development|creator|ugc|\bintern(ship)?s?\b)", re.I)
-STRONG_ROLE_RX = re.compile(
-    r"(growth|partnership|business development|bizdev|founder'?s office|community|"
-    r"outbound|gtm|sales development|creator|ugc)", re.I)
-GEO_RX = re.compile(r"(worldwide|anywhere|global|india)", re.I)
-BAD_GEO_RX = re.compile(
-    r"(us only|u\.s\. only|us citizens? only|must be authorized to work in the us|"
-    r"us-based only|us residents only)", re.I)
-SEEKER_RX = re.compile(
-    r"(^\s*location:\s*.*\bremote:\s*yes\b|\bseeking\s+(contract\s+)?work\b|\bwilling to relocate\b)",
-    re.I)
-ENTRY_RX = re.compile(r"(\bintern(ship)?s?\b|entry|junior|new grad|graduate)", re.I)
-FUNDED_RX = re.compile(r"(seed|series a|raised|funded|y combinator|\byc\b)", re.I)
+COLUMNS = [
+    "score", "type", "source", "company", "headline",
+    "link", "email", "date", "signals", "found_on",
+]
+
+FUNDED_RX = re.compile(r"(seed|series [a-d]|raised|funded|y combinator|\byc\b)", re.I)
 PAY_RX = re.compile(r"(\$\s?\d|\u20b9|usd|eur|salary)", re.I)
 EMAIL_RX = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
-# -----------------------------------------------------------------------------
+SEEKER_RX = re.compile(
+    r"(^\s*location:\s*.*\bremote:\s*yes\b|\bseeking\s+(contract\s+)?work\b|\bwilling to relocate\b)",
+    re.I,
+)
+FUNDING_TITLE_RX = re.compile(
+    r"\b(raises?|raised|secures?|lands?|closes?|bags|nabs|snags|seed|series [a-d]|pre-seed)\b",
+    re.I,
+)
+COMPANY_SPLIT_RX = re.compile(
+    r"^(.+?)\s+(raises|raised|secures|lands|closes|bags|nabs|gets|snags)\b",
+    re.I,
+)
 
-COLUMNS = ["score", "type", "company", "headline", "link", "email",
-           "date", "signals", "found_on"]
+
+def _csv_env(name):
+    val = os.environ.get(name, "").strip()
+    return [x.strip() for x in val.split(",") if x.strip()] if val else None
+
+
+def load_config():
+    """Load config.json merged with defaults and optional environment overrides."""
+    cfg = json.loads(json.dumps(DEFAULT_CONFIG))
+    if os.path.exists(CONFIG_PATH):
+        with open(CONFIG_PATH, encoding="utf-8") as f:
+            user_cfg = json.load(f)
+        for k, v in user_cfg.items():
+            if k == "sources" and isinstance(v, dict):
+                cfg["sources"].update(v)
+            else:
+                cfg[k] = v
+
+    for env_key, cfg_key in (("ROLES", "roles"), ("TOPICS", "topics"), ("LOCATIONS", "locations")):
+        override = _csv_env(env_key)
+        if override is not None:
+            cfg[cfg_key] = override
+            if env_key == "ROLES":
+                cfg["strong_roles"] = override
+
+    if os.environ.get("MIN_SCORE"):
+        cfg["min_score"] = int(os.environ["MIN_SCORE"])
+    if os.environ.get("LOOKBACK_DAYS"):
+        cfg["lookback_days"] = int(os.environ["LOOKBACK_DAYS"])
+    return cfg
+
+
+def compile_keywords(words, exact_short=True):
+    """Compile a list of keywords/patterns into a single case-insensitive regex."""
+    parts = []
+    for w in words or []:
+        w = w.strip()
+        if not w:
+            continue
+        if w.lower() == "intern" and exact_short:
+            parts.append(r"\bintern(ship)?s?\b")
+        elif w.lower() == "founder's office":
+            parts.append(r"founder'?s office")
+        elif any(ch in w for ch in "?.*+[]()|\\"):
+            parts.append(w)
+        else:
+            parts.append(re.escape(w))
+    if not parts:
+        return re.compile(r"(?!)")  # never matches
+    return re.compile("(" + "|".join(parts) + ")", re.I)
 
 
 def fetch(url):
-    req = urllib.request.Request(url, headers={"User-Agent": "prospect-finder/1.0"})
+    req = urllib.request.Request(url, headers={"User-Agent": "prospect-finder/2.0"})
     try:
-        with urllib.request.urlopen(req, timeout=30) as r:
+        with urllib.request.urlopen(req, timeout=20) as r:
             return r.read().decode("utf-8", errors="replace")
-    except Exception as e:  # one failing source should not kill the run
+    except Exception as e:
         print(f"WARNING: could not fetch {url}: {e}", file=sys.stderr)
+        return None
+
+
+def fetch_json(url):
+    raw = fetch(url)
+    if not raw:
+        return None
+    try:
+        return json.loads(raw)
+    except json.JSONDecodeError as e:
+        print(f"WARNING: bad JSON from {url}: {e}", file=sys.stderr)
         return None
 
 
@@ -70,54 +157,34 @@ def clean(text):
     return re.sub(r"\s+", " ", html.unescape(text)).strip()
 
 
-def parse_funding(xml_text):
+def parse_funding(xml_text, source_name, topic_rx=None):
+    """Parse an RSS feed for startup funding announcements (filtered by topics if set)."""
     out = []
     if not xml_text:
         return out
     try:
         root = ET.fromstring(xml_text)
     except ET.ParseError as e:
-        print(f"WARNING: bad RSS: {e}", file=sys.stderr)
+        print(f"WARNING: bad RSS from {source_name}: {e}", file=sys.stderr)
         return out
     for item in root.iter("item"):
         title = clean(item.findtext("title"))
-        if not re.search(r"\b(raises?|raised|secures?|lands?|closes?|bags|nabs|snags|seed|series [a-d]|pre-seed)\b",
-                         title, re.I):
+        desc = clean(item.findtext("description"))
+        if not FUNDING_TITLE_RX.search(title):
             continue
-        m = re.match(r"^(.+?)\s+(raises|raised|secures|lands|closes|bags|nabs|gets|snags)\b",
-                     title, re.I)
+        if topic_rx and not topic_rx.search(f"{title} {desc}"):
+            continue
+        m = COMPANY_SPLIT_RX.match(title)
         out.append({
             "type": "funding",
+            "source": source_name,
             "company": m.group(1).strip() if m else " ".join(title.split()[:3]),
             "headline": title,
             "link": (item.findtext("link") or "").strip(),
             "email": "",
             "date": (item.findtext("pubDate") or "").strip(),
             "signals": "recent funding",
-        })
-    return out
-
-
-def parse_hiring(data):
-    out = []
-    for h in (data or {}).get("hits", []):
-        story_title = (h.get("story_title") or "").lower()
-        if "who wants to be hired" in story_title:
-            continue
-        text = clean(h.get("comment_text"))
-        if not text or SEEKER_RX.search(text):
-            continue
-        if not ROLE_RX.search(text) or not GEO_RX.search(text) or BAD_GEO_RX.search(text):
-            continue
-        m = EMAIL_RX.search(text)
-        out.append({
-            "type": "hiring",
-            "company": text.split("|")[0][:60].strip(),
-            "headline": text[:280],
-            "link": "https://news.ycombinator.com/item?id=" + str(h.get("objectID", "")),
-            "email": m.group(0) if m else "",
-            "date": h.get("created_at", ""),
-            "signals": "hiring post",
+            "ats_funded": False,
         })
     return out
 
@@ -125,85 +192,230 @@ def parse_hiring(data):
 def fetch_hn_hits(since):
     """Fetch recent HN 'Who is hiring?' comments and remote-hiring matches."""
     hits_by_id = {}
-    raw_stories = fetch(
+    stories = fetch_json(
         "https://hn.algolia.com/api/v1/search_by_date?tags=story,author_whoishiring&hitsPerPage=6"
-    )
-    if raw_stories:
-        try:
-            stories = json.loads(raw_stories).get("hits", [])
-        except json.JSONDecodeError:
-            stories = []
-        for s in stories:
-            if "who is hiring" not in (s.get("title") or "").lower():
-                continue
-            sid = str(s.get("objectID", ""))
-            if not sid:
-                continue
-            raw_comments = fetch(
-                f"https://hn.algolia.com/api/v1/search_by_date?tags=comment,story_{sid}&hitsPerPage=500"
-            )
-            if not raw_comments:
-                continue
-            try:
-                comments = json.loads(raw_comments).get("hits", [])
-            except json.JSONDecodeError:
-                continue
-            for h in comments:
-                if str(h.get("parent_id")) == sid and h.get("created_at_i", 0) > since:
-                    hits_by_id[h["objectID"]] = h
+    ) or {}
+    for s in stories.get("hits", []):
+        if "who is hiring" not in (s.get("title") or "").lower():
+            continue
+        sid = str(s.get("objectID", ""))
+        if not sid:
+            continue
+        comments = fetch_json(
+            f"https://hn.algolia.com/api/v1/search_by_date?tags=comment,story_{sid}&hitsPerPage=500"
+        ) or {}
+        for h in comments.get("hits", []):
+            if str(h.get("parent_id")) == sid and h.get("created_at_i", 0) > since:
+                hits_by_id[h["objectID"]] = h
 
-    for q in HN_QUERIES:
+    for q in ("remote worldwide", "remote anywhere", "remote global", "remote india"):
         hn_url = (
             "https://hn.algolia.com/api/v1/search_by_date?tags=comment&hitsPerPage=100"
             f"&query={urllib.parse.quote(q)}&numericFilters=created_at_i%3E{since}"
         )
-        raw = fetch(hn_url)
-        if not raw:
+        data = fetch_json(hn_url) or {}
+        for h in data.get("hits", []):
+            if str(h.get("parent_id")) != str(h.get("story_id")):
+                continue
+            if "|" not in (h.get("comment_text") or "") and "who is hiring" not in (h.get("story_title") or "").lower():
+                continue
+            hits_by_id.setdefault(h["objectID"], h)
+
+    return list(hits_by_id.values())
+
+
+def parse_hn_hiring(hits, role_rx, geo_rx, bad_geo_rx, topic_rx=None):
+    out = []
+    for h in hits:
+        if "who wants to be hired" in (h.get("story_title") or "").lower():
             continue
-        try:
-            for h in json.loads(raw).get("hits", []):
-                if str(h.get("parent_id")) != str(h.get("story_id")):
-                    continue
-                if "|" not in (h.get("comment_text") or "") and "who is hiring" not in (h.get("story_title") or "").lower():
-                    continue
-                hits_by_id.setdefault(h["objectID"], h)
-        except json.JSONDecodeError:
+        text = clean(h.get("comment_text"))
+        if not text or SEEKER_RX.search(text):
             continue
+        if not role_rx.search(text) or not geo_rx.search(text) or bad_geo_rx.search(text):
+            continue
+        if topic_rx and not topic_rx.search(text):
+            continue
+        m = EMAIL_RX.search(text)
+        out.append({
+            "type": "hiring",
+            "source": "hn",
+            "company": text.split("|")[0][:60].strip(),
+            "headline": text[:280],
+            "link": "https://news.ycombinator.com/item?id=" + str(h.get("objectID", "")),
+            "email": m.group(0) if m else "",
+            "date": h.get("created_at", ""),
+            "signals": "hiring post",
+            "ats_funded": False,
+        })
+    return out
 
-    return {"hits": list(hits_by_id.values())}
+
+def location_ok(loc_text, is_remote, geo_rx, bad_geo_rx):
+    """Allow jobs matching configured locations (or unrestricted 'Remote'), excluding bad_geo."""
+    if bad_geo_rx.search(loc_text):
+        return False
+    if geo_rx.search(loc_text):
+        return True
+    if is_remote and loc_text.strip().lower() in ("remote", "anywhere", ""):
+        return True
+    return False
 
 
-def score(rec):
+def fetch_ashby(slugs, role_rx, geo_rx, bad_geo_rx, topic_rx=None):
+    out = []
+    for slug in slugs:
+        data = fetch_json(f"https://api.ashbyhq.com/posting-api/job-board/{urllib.parse.quote(slug)}")
+        for j in (data or {}).get("jobs", []):
+            title = clean(j.get("title"))
+            loc = clean(j.get("location"))
+            if not role_rx.search(title):
+                continue
+            if not location_ok(loc, bool(j.get("isRemote")), geo_rx, bad_geo_rx):
+                continue
+            desc = clean(j.get("descriptionPlain"))[:500]
+            if topic_rx and not topic_rx.search(f"{title} {slug} {desc}"):
+                continue
+            out.append({
+                "type": "hiring",
+                "source": f"ashby:{slug}",
+                "company": slug.capitalize(),
+                "headline": f"{title} | {loc}" if loc else title,
+                "link": (j.get("jobUrl") or "").strip(),
+                "email": "",
+                "date": (j.get("publishedAt") or "")[:10],
+                "signals": "ashby ats",
+                "ats_funded": True,
+            })
+    return out
+
+
+def fetch_greenhouse(slugs, role_rx, geo_rx, bad_geo_rx, topic_rx=None):
+    out = []
+    for slug in slugs:
+        data = fetch_json(f"https://boards-api.greenhouse.io/v1/boards/{urllib.parse.quote(slug)}/jobs")
+        for j in (data or {}).get("jobs", []):
+            title = clean(j.get("title"))
+            loc = clean((j.get("location") or {}).get("name"))
+            if not role_rx.search(title):
+                continue
+            if not location_ok(loc, False, geo_rx, bad_geo_rx):
+                continue
+            if topic_rx and not topic_rx.search(f"{title} {slug}"):
+                continue
+            out.append({
+                "type": "hiring",
+                "source": f"greenhouse:{slug}",
+                "company": clean(j.get("company_name")) or slug.capitalize(),
+                "headline": f"{title} | {loc}" if loc else title,
+                "link": (j.get("absolute_url") or "").strip(),
+                "email": "",
+                "date": (j.get("updated_at") or "")[:10],
+                "signals": "greenhouse ats",
+                "ats_funded": True,
+            })
+    return out
+
+
+def fetch_remotive(role_rx, geo_rx, bad_geo_rx, topic_rx=None):
+    out = []
+    data = fetch_json("https://remotive.com/api/remote-jobs?limit=100") or {}
+    for j in data.get("jobs", []):
+        title = clean(j.get("title"))
+        loc = clean(j.get("candidate_required_location"))
+        if not role_rx.search(title):
+            continue
+        if not location_ok(loc, True, geo_rx, bad_geo_rx):
+            continue
+        if topic_rx and not topic_rx.search(f"{title} {j.get('category', '')}"):
+            continue
+        salary = clean(j.get("salary"))
+        out.append({
+            "type": "hiring",
+            "source": "remotive",
+            "company": clean(j.get("company_name")),
+            "headline": f"{title} | {loc}" + (f" | {salary}" if salary else ""),
+            "link": (j.get("url") or "").strip(),
+            "email": "",
+            "date": (j.get("publication_date") or "")[:10],
+            "signals": "remotive",
+            "ats_funded": False,
+        })
+    return out
+
+
+def fetch_remoteok(role_rx, geo_rx, bad_geo_rx, topic_rx=None):
+    out = []
+    data = fetch_json("https://remoteok.com/api")
+    if not isinstance(data, list):
+        return out
+    for j in data[1:]:  # first element is legal/meta notice
+        if not isinstance(j, dict):
+            continue
+        title = clean(j.get("position"))
+        loc = clean(j.get("location"))
+        if not title or not role_rx.search(title):
+            continue
+        if not location_ok(loc, True, geo_rx, bad_geo_rx):
+            continue
+        tags = " ".join(j.get("tags") or [])
+        if topic_rx and not topic_rx.search(f"{title} {tags}"):
+            continue
+        out.append({
+            "type": "hiring",
+            "source": "remoteok",
+            "company": clean(j.get("company")),
+            "headline": f"{title} | {loc or 'Remote'}",
+            "link": (j.get("url") or "").strip(),
+            "email": "",
+            "date": (j.get("date") or "")[:10],
+            "signals": "remoteok",
+            "ats_funded": False,
+        })
+    return out
+
+
+def score(rec, strong_role_rx, geo_rx, entry_rx):
     text = f"{rec['headline']} {rec['signals']}"
     s, sig = 0, []
     if rec["type"] == "funding":
-        s += 3; sig.append("funded")
-    if STRONG_ROLE_RX.search(text):
-        s += 3; sig.append("role fit")
-    if rec["type"] == "hiring" and GEO_RX.search(text):
-        s += 2; sig.append("remote/global")
-    if ENTRY_RX.search(text):
-        s += 2; sig.append("entry-level")
-    if rec["type"] == "hiring" and FUNDED_RX.search(text):
-        s += 2; sig.append("funded/YC")
+        s += 3
+        sig.append("funded")
+    if strong_role_rx.search(text):
+        s += 3
+        sig.append("role fit")
+    if rec["type"] == "hiring" and (geo_rx.search(text) or rec.get("ats_funded")):
+        s += 2
+        sig.append("remote/global")
+    if entry_rx.search(text):
+        s += 2
+        sig.append("entry-level")
+    if rec["type"] == "hiring" and (rec.get("ats_funded") or FUNDED_RX.search(text)):
+        s += 2
+        sig.append("funded/YC")
     if PAY_RX.search(text):
-        s += 1; sig.append("pay listed")
+        s += 1
+        sig.append("pay listed")
     if rec["email"]:
-        s += 1; sig.append("email in post")
+        s += 1
+        sig.append("email in post")
     rec["score"] = s
     rec["signals"] = ", ".join(sig)
     return rec
 
 
-def rank(records):
+def rank(records, cfg, strong_role_rx, geo_rx, entry_rx):
     seen, out = set(), []
+    min_score = cfg["min_score"]
     for r in records:
-        key = re.sub(r"[^a-z0-9]", "", r["company"].lower())
-        if not key or key in seen:
+        comp_key = re.sub(r"[^a-z0-9]", "", r["company"].lower())
+        role_key = re.sub(r"[^a-z0-9]", "", r["headline"][:40].lower())
+        key = (r["type"], comp_key, role_key if r["type"] == "hiring" else "")
+        if not comp_key or key in seen:
             continue
         seen.add(key)
-        r = score(r)
-        if r["score"] >= MIN_SCORE:
+        r = score(r, strong_role_rx, geo_rx, entry_rx)
+        if r["score"] >= min_score:
             out.append(r)
     out.sort(key=lambda r: r["score"], reverse=True)
     return out
@@ -235,27 +447,56 @@ def push_to_sheets(rows):
         ws = gspread.service_account_from_dict(json.loads(creds)).open_by_key(sheet_id).sheet1
         if not ws.get_all_values():
             ws.append_row(COLUMNS)
-        ws.append_rows([[r.get(c, "") for c in COLUMNS] for r in rows],
-                       value_input_option="RAW")
+        ws.append_rows(
+            [[r.get(c, "") for c in COLUMNS] for r in rows],
+            value_input_option="RAW",
+        )
         print(f"Added {len(rows)} rows to Google Sheet")
     except Exception as e:
         print(f"WARNING: Google Sheets step failed: {e}", file=sys.stderr)
 
 
 def main():
-    since = int(datetime.now(timezone.utc).timestamp()) - LOOKBACK_DAYS * 86400
-    funding = parse_funding(fetch(FUNDING_FEED))
-    hiring = parse_hiring(fetch_hn_hits(since))
-    ranked = rank(funding + hiring)
+    cfg = load_config()
+    role_rx = compile_keywords(cfg["roles"])
+    strong_role_rx = compile_keywords(cfg["strong_roles"])
+    geo_rx = compile_keywords(cfg["locations"], exact_short=False)
+    bad_geo_rx = compile_keywords(cfg["exclude_locations"], exact_short=False)
+    entry_rx = compile_keywords(cfg["seniority"])
+    topic_rx = compile_keywords(cfg["topics"], exact_short=False) if cfg.get("topics") else None
 
+    since = int(datetime.now(timezone.utc).timestamp()) - cfg["lookback_days"] * 86400
+    sources = cfg["sources"]
+
+    funding = []
+    for feed in sources.get("funding_feeds", []):
+        funding.extend(parse_funding(fetch(feed["url"]), feed["name"], topic_rx))
+
+    hiring = []
+    if sources.get("hn_hiring"):
+        hiring.extend(parse_hn_hiring(fetch_hn_hits(since), role_rx, geo_rx, bad_geo_rx, topic_rx))
+    if sources.get("ashby"):
+        hiring.extend(fetch_ashby(sources["ashby"], role_rx, geo_rx, bad_geo_rx, topic_rx))
+    if sources.get("greenhouse"):
+        hiring.extend(fetch_greenhouse(sources["greenhouse"], role_rx, geo_rx, bad_geo_rx, topic_rx))
+    if sources.get("remotive"):
+        hiring.extend(fetch_remotive(role_rx, geo_rx, bad_geo_rx, topic_rx))
+    if sources.get("remoteok"):
+        hiring.extend(fetch_remoteok(role_rx, geo_rx, bad_geo_rx, topic_rx))
+
+    ranked = rank(funding + hiring, cfg, strong_role_rx, geo_rx, entry_rx)
     known = existing_links(CSV_PATH)
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-    fresh = [dict(r, found_on=today) for r in ranked if r["link"] not in known]
+    fresh = [dict(r, found_on=today) for r in ranked if r["link"] and r["link"] not in known]
+
     if fresh:
         append_csv(CSV_PATH, fresh)
         push_to_sheets(fresh)
-    print(f"Funding items: {len(funding)} | hiring items: {len(hiring)} | "
-          f"matches: {len(ranked)} | new: {len(fresh)}")
+
+    print(
+        f"Funding items: {len(funding)} | hiring items: {len(hiring)} | "
+        f"matches: {len(ranked)} | new: {len(fresh)}"
+    )
 
 
 if __name__ == "__main__":

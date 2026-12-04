@@ -4,6 +4,19 @@ on:
   schedule:
     - cron: "30 2 * * *"   # 02:30 UTC = 08:00 IST, every day
   workflow_dispatch:        # lets you run it manually from the Actions tab
+    inputs:
+      roles:
+        description: "Comma-separated role keywords (leave blank to use config.json)"
+        required: false
+        default: ""
+      topics:
+        description: "Comma-separated industry/news topics, e.g. ai,fintech,saas (blank = all)"
+        required: false
+        default: ""
+      locations:
+        description: "Comma-separated locations, e.g. worldwide,india,remote (blank = config.json)"
+        required: false
+        default: ""
 
 permissions:
   contents: write           # needed to commit prospects.csv back to the repo
@@ -19,6 +32,9 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Run prospect finder
         env:
+          ROLES: ${{ github.event.inputs.roles }}
+          TOPICS: ${{ github.event.inputs.topics }}
+          LOCATIONS: ${{ github.event.inputs.locations }}
           GOOGLE_SHEET_ID: ${{ secrets.GOOGLE_SHEET_ID }}
           GOOGLE_CREDENTIALS_JSON: ${{ secrets.GOOGLE_CREDENTIALS_JSON }}
         run: python prospect_finder.py

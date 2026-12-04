@@ -1,0 +1,92 @@
+{
+  "roles": [
+    "growth",
+    "partnership",
+    "business development",
+    "bizdev",
+    "founder's office",
+    "operations",
+    "community",
+    "outbound",
+    "gtm",
+    "go-to-market",
+    "sales development",
+    "creator",
+    "ugc",
+    "intern"
+  ],
+  "strong_roles": [
+    "growth",
+    "partnership",
+    "business development",
+    "bizdev",
+    "founder's office",
+    "community",
+    "outbound",
+    "gtm",
+    "sales development",
+    "creator",
+    "ugc"
+  ],
+  "locations": [
+    "worldwide",
+    "anywhere",
+    "global",
+    "india"
+  ],
+  "exclude_locations": [
+    "us only",
+    "u.s. only",
+    "us citizens? only",
+    "must be authorized to work in the us",
+    "us-based only",
+    "us residents only",
+    "amer only",
+    "americas only",
+    "north america only"
+  ],
+  "seniority": [
+    "intern",
+    "entry",
+    "junior",
+    "new grad",
+    "graduate"
+  ],
+  "topics": [],
+  "min_score": 3,
+  "lookback_days": 30,
+  "sources": {
+    "funding_feeds": [
+      {"name": "TechCrunch", "url": "https://techcrunch.com/category/venture/feed/"},
+      {"name": "EU-Startups", "url": "https://www.eu-startups.com/feed/"},
+      {"name": "Inc42", "url": "https://inc42.com/feed/"}
+    ],
+    "hn_hiring": true,
+    "remotive": true,
+    "remoteok": true,
+    "ashby": [
+      "linear",
+      "ramp",
+      "perplexity",
+      "supabase",
+      "posthog",
+      "raycast",
+      "elevenlabs",
+      "langchain",
+      "vercel",
+      "modal",
+      "vanta",
+      "deel"
+    ],
+    "greenhouse": [
+      "figma",
+      "stripe",
+      "anthropic",
+      "databricks",
+      "scaleai",
+      "airtable",
+      "brex",
+      "coinbase"
+    ]
+  }
+}
