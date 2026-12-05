@@ -58,13 +58,17 @@
   "sources": {
     "funding_feeds": [
       {"name": "TechCrunch", "url": "https://techcrunch.com/category/venture/feed/"},
-      {"name": "EU-Startups", "url": "https://www.eu-startups.com/feed/"},
-      {"name": "Inc42", "url": "https://inc42.com/feed/"}
+      {"name": "Inc42", "url": "https://inc42.com/feed/"},
+      {"name": "YourStory", "url": "https://yourstory.com/feed"},
+      {"name": "Sifted", "url": "https://sifted.eu/feed/"}
     ],
     "hn_hiring": true,
     "remotive": true,
     "remoteok": true,
     "arbeitnow": true,
+    "himalayas": true,
+    "jobicy": true,
+    "workingnomads": true,
     "ashby": [
       "linear",
       "ramp",
@@ -87,7 +91,10 @@
       "harvey",
       "decagon",
       "mercor",
-      "suno"
+      "suno",
+      "sentry",
+      "temporal",
+      "airbyte"
     ],
     "greenhouse": [
       "figma",
@@ -102,7 +109,11 @@
       "gusto",
       "discord",
       "reddit",
-      "cloudflare"
+      "cloudflare",
+      "intercom",
+      "klaviyo",
+      "asana",
+      "lattice"
     ]
   }
 }

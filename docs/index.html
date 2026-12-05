@@ -237,7 +237,7 @@
       if (!src) return "Startup Source";
       if (src.startsWith("ashby:") || src.startsWith("greenhouse:")) return "Direct Startup Portal";
       if (src === "hn") return "Founder Post (HN)";
-      if (src === "remotive" || src === "remoteok" || src === "arbeitnow") return "Remote Startup Board";
+      if (["remotive", "remoteok", "arbeitnow", "himalayas", "jobicy", "workingnomads"].includes(src)) return "Remote Startup Board";
       return src;
     }
 

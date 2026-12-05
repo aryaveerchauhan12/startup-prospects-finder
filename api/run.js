@@ -37,6 +37,13 @@ const COMPANY_DOMAINS = {
   discord: "https://discord.com",
   reddit: "https://redditinc.com",
   cloudflare: "https://cloudflare.com",
+  sentry: "https://sentry.io",
+  temporal: "https://temporal.io",
+  airbyte: "https://airbyte.com",
+  intercom: "https://intercom.com",
+  klaviyo: "https://klaviyo.com",
+  asana: "https://asana.com",
+  lattice: "https://lattice.com",
 };
 
 const EMAIL_RX = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/;
@@ -362,6 +369,90 @@ async function fetchArbeitnow(page, roleRx, geoRx, badGeoRx, allowAnyLoc) {
   return out;
 }
 
+async function fetchHimalayas(roleRx, geoRx, badGeoRx, allowAnyLoc) {
+  const data = await fetchJson("https://himalayas.app/jobs/api?limit=50", 4000);
+  const out = [];
+  for (const j of (data && data.jobs) || []) {
+    const title = clean(j.title);
+    const locs = Array.isArray(j.locationRestrictions) ? j.locationRestrictions.join(", ") : "";
+    const loc = locs || "Worldwide";
+    if (!title || !roleRx.test(title) || !locationOk(loc, true, geoRx, badGeoRx, allowAnyLoc)) continue;
+    const company = clean(j.companyName);
+    const [target, liHint] = roleContactTarget(title, company);
+    const salary = j.minSalary ? `${j.currency || "$"}${j.minSalary}` : "";
+    out.push({
+      type: "hiring",
+      source: "himalayas",
+      company,
+      headline: `${title} | ${loc}${salary ? " | " + salary : ""}`,
+      contact_target: target,
+      email: "",
+      website: "",
+      linkedin_search: linkedinUrl(company, liHint),
+      link: (j.applicationLink || j.guid || "").trim(),
+      date: "",
+      signals: "himalayas",
+      ats_funded: false,
+    });
+  }
+  return out;
+}
+
+async function fetchJobicy(roleRx, geoRx, badGeoRx, allowAnyLoc) {
+  const data = await fetchJson("https://jobicy.com/api/v2/remote-jobs?count=50", 4000);
+  const out = [];
+  for (const j of (data && data.jobs) || []) {
+    const title = clean(j.jobTitle);
+    const loc = clean(j.jobGeo) || "Worldwide";
+    if (!title || !roleRx.test(title) || !locationOk(loc, true, geoRx, badGeoRx, allowAnyLoc)) continue;
+    const company = clean(j.companyName);
+    const [target, liHint] = roleContactTarget(title, company);
+    out.push({
+      type: "hiring",
+      source: "jobicy",
+      company,
+      headline: `${title} | ${loc}`,
+      contact_target: target,
+      email: "",
+      website: "",
+      linkedin_search: linkedinUrl(company, liHint),
+      link: (j.url || "").trim(),
+      date: (j.pubDate || "").slice(0, 10),
+      signals: "jobicy",
+      ats_funded: false,
+    });
+  }
+  return out;
+}
+
+async function fetchWorkingNomads(roleRx, geoRx, badGeoRx, allowAnyLoc) {
+  const data = await fetchJson("https://www.workingnomads.com/api/exposed_jobs/", 4000);
+  if (!Array.isArray(data)) return [];
+  const out = [];
+  for (const j of data.slice(0, 150)) {
+    const title = clean(j.title);
+    const loc = clean(j.location) || "Remote";
+    if (!title || !roleRx.test(title) || !locationOk(loc, true, geoRx, badGeoRx, allowAnyLoc)) continue;
+    const company = clean(j.company_name);
+    const [target, liHint] = roleContactTarget(title, company);
+    out.push({
+      type: "hiring",
+      source: "workingnomads",
+      company,
+      headline: `${title} | ${loc}`,
+      contact_target: target,
+      email: "",
+      website: "",
+      linkedin_search: linkedinUrl(company, liHint),
+      link: (j.url || "").trim(),
+      date: (j.pub_date || "").slice(0, 10),
+      signals: "workingnomads",
+      ats_funded: false,
+    });
+  }
+  return out;
+}
+
 function loadConfig() {
   try {
     return JSON.parse(fs.readFileSync(path.join(process.cwd(), "config.json"), "utf-8"));
@@ -431,6 +522,9 @@ module.exports = async (req, res) => {
     for (const pg of [1, 2, 3, 4]) {
       tasks.push(fetchArbeitnow(pg, roleRx, geoRx, badGeoRx, allowAnyLoc).then((rows) => ({ kind: "hiring", rows })));
     }
+    tasks.push(fetchHimalayas(roleRx, geoRx, badGeoRx, allowAnyLoc).then((rows) => ({ kind: "hiring", rows })));
+    tasks.push(fetchJobicy(roleRx, geoRx, badGeoRx, allowAnyLoc).then((rows) => ({ kind: "hiring", rows })));
+    tasks.push(fetchWorkingNomads(roleRx, geoRx, badGeoRx, allowAnyLoc).then((rows) => ({ kind: "hiring", rows })));
 
     const settled = await Promise.allSettled(tasks);
     const funding = [];
