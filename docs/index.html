@@ -620,6 +620,7 @@
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
         <div class="seg-bar">
           <button type="button" id="tab-leads" class="mode-pill active" onclick="switchAppTab('leads')">Leads</button>
+          <button type="button" id="tab-prospects" class="mode-pill" onclick="switchAppTab('prospects')">Prospect List (<span id="prospects-tab-count">0</span>)</button>
           <button type="button" id="tab-outreach" class="mode-pill" onclick="switchAppTab('outreach')">Outreach (<span id="outreach-tab-count">0</span>)</button>
         </div>
         <span id="status-pill" style="padding:8px 14px;border-radius:999px;font-size:13px;font-weight:500;background:#F3F3F7;color:#6B6B6B">Ready</span>
@@ -832,6 +833,49 @@
             <div id="ow-followup3" class="pitch-box"></div>
           </div>
         </div>
+      </div>
+    </div>
+
+    <!-- Prospect List Directory Panel -->
+    <div id="panel-prospects" class="pg hidden" style="max-width:1200px;margin:0 auto;padding:48px 32px 80px;display:flex;flex-direction:column;gap:28px">
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px">
+        <div>
+          <h1 style="margin:0;font-size:36px;font-weight:600;letter-spacing:-0.03em">Startup Prospect List</h1>
+          <p style="margin:8px 0 0;color:#6B6B6B;font-size:15px">Real team contacts, LinkedIn IDs, and general emails for startups listed here.</p>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+          <input id="p-search" class="ctrl-input" placeholder="Search startup, person, LinkedIn ID..." oninput="renderProspectsDirectory()" style="min-width:240px">
+          <button type="button" class="b btn-primary-sheen" onclick="exportProspectsDirectoryCsv()" style="font-size:14px;font-weight:500;padding:10px 18px;border-radius:8px">Export Prospect List CSV</button>
+        </div>
+      </div>
+      <div id="prospects-count" style="font-size:14px;color:#6B6B6B">Loading prospect directory...</div>
+      <div id="prospects-dir-list" style="border:1px solid #EDEDF2;border-radius:16px;overflow:hidden;background:#fff"></div>
+    </div>
+  </div>
+
+  <!-- Startup Prospect List Modal -->
+  <div id="prospect-modal" class="hidden" onclick="if(event.target===this)closeProspectModal()" style="position:fixed;inset:0;background:rgba(17,17,17,.45);display:flex;align-items:center;justify-content:center;padding:20px;z-index:950">
+    <div style="background:#fff;border:1px solid #EDEDF2;border-radius:16px;max-width:640px;width:100%;max-height:86vh;overflow-y:auto;padding:28px;box-shadow:0 24px 60px rgba(17,17,17,.22);display:flex;flex-direction:column;gap:18px">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+        <div>
+          <div id="pm-co-name" style="font-size:20px;font-weight:600">Startup Prospects</div>
+          <div id="pm-co-sub" style="font-size:13px;color:#6B6B6B;margin-top:3px"></div>
+        </div>
+        <button type="button" class="lead-action" onclick="closeProspectModal()">Close</button>
+      </div>
+      <div style="border:1px solid #EDEDF2;border-radius:12px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;background:#FAFAFC">
+        <div>
+          <div style="font-size:12px;color:#6B6B6B;font-weight:500">Generic / General Email</div>
+          <div id="pm-gen-email" style="font-size:15px;font-weight:600;color:#111;margin-top:2px"></div>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button type="button" id="pm-copy-email" class="lead-action" onclick="copyTextVal(this.dataset.val, 'General email copied')">Copy Email</button>
+          <a id="pm-mailto-email" class="lead-action indigo" href="#">Email Now</a>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div style="font-size:14px;font-weight:600">Real People &amp; LinkedIn IDs</div>
+        <div id="pm-people-list" style="border:1px solid #EDEDF2;border-radius:12px;overflow:hidden"></div>
       </div>
     </div>
   </div>
@@ -1071,11 +1115,37 @@
       return [];
     }
 
+    let prospectsDirectory = {};
+
+    async function loadProspectsDirectory() {
+      const urls = [
+        './prospects_people.json',
+        './docs/prospects_people.json',
+        'https://raw.githubusercontent.com/aryaveerchauhan12/startup-prospects-finder/main/docs/prospects_people.json'
+      ];
+      for (const url of urls) {
+        try {
+          const res = await fetch(url);
+          if (res.ok) {
+            const json = await res.json();
+            if (json && typeof json === 'object') {
+              prospectsDirectory = json;
+              const count = Object.keys(prospectsDirectory).length;
+              const tabCount = document.getElementById('prospects-tab-count');
+              if (tabCount) tabCount.textContent = count;
+              return;
+            }
+          }
+        } catch (_) {}
+      }
+    }
+
     async function initData() {
       initialLoadDone = true;
       const statusPill = document.getElementById('status-pill');
       const runStatus = document.getElementById('run-status');
       statusPill.textContent = 'Connecting...';
+      loadProspectsDirectory();
 
       await checkBackend();
       if (hasBackend) {
@@ -1276,6 +1346,7 @@
           '<div class="score-ring" title="Fit Score">' + esc(row.score || 0) + '</div>' +
           '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
             (row.link ? '<a class="lead-action dark" href="' + esc(row.link) + '" target="_blank" rel="noopener">' + primaryLabel + '</a>' : '') +
+            '<button type="button" class="lead-action" onclick="openProspectModal(' + idx + ')">Prospect List</button>' +
             (mailHref ? '<a class="lead-action indigo" href="' + esc(mailHref) + '">Email Now</a>' : '') +
             '<a class="lead-action" href="' + esc(liUrl) + '" target="_blank" rel="noopener">LinkedIn</a>' +
           '</div>' +
@@ -1373,22 +1444,226 @@
 
     function switchAppTab(tab) {
       const leadsPanel = document.getElementById('panel-leads');
+      const prospectsPanel = document.getElementById('panel-prospects');
       const outreachPanel = document.getElementById('panel-outreach');
       const tabLeads = document.getElementById('tab-leads');
+      const tabProspects = document.getElementById('tab-prospects');
       const tabOutreach = document.getElementById('tab-outreach');
+
+      leadsPanel.classList.add('hidden');
+      prospectsPanel.classList.add('hidden');
+      outreachPanel.classList.add('hidden');
+      tabLeads.classList.remove('active');
+      tabProspects.classList.remove('active');
+      tabOutreach.classList.remove('active');
+
       if (tab === 'outreach') {
-        leadsPanel.classList.add('hidden');
         outreachPanel.classList.remove('hidden');
-        tabLeads.classList.remove('active');
         tabOutreach.classList.add('active');
         renderOutreachWorkspace();
+      } else if (tab === 'prospects') {
+        prospectsPanel.classList.remove('hidden');
+        tabProspects.classList.add('active');
+        renderProspectsDirectory();
       } else {
-        outreachPanel.classList.add('hidden');
         leadsPanel.classList.remove('hidden');
-        tabOutreach.classList.remove('active');
         tabLeads.classList.add('active');
       }
       window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    // ==================== PROSPECT LIST FEATURE ====================
+    function getProspectEntry(company, website, fallbackEmail) {
+      const raw = String(company || '').trim();
+      const k1 = raw.toLowerCase();
+      const k2 = cleanCompanyName(raw).toLowerCase();
+      const found = prospectsDirectory[k1] || prospectsDirectory[k2] || null;
+      if (found) return found;
+
+      let domain = '';
+      if (website) {
+        const m = String(website).match(/https?:\/\/(?:www\.)?([^\/]+)/i);
+        if (m) domain = m[1].toLowerCase();
+      }
+      return {
+        company: raw || 'Startup',
+        website: website || '',
+        general_email: fallbackEmail || (domain ? 'hello@' + domain : ''),
+        people: []
+      };
+    }
+
+    function copyTextVal(val, msg) {
+      if (!val) return;
+      navigator.clipboard.writeText(val).then(() => {
+        showToast(msg || 'Copied to clipboard');
+      }).catch(() => showToast('Could not access clipboard'));
+    }
+
+    function openProspectModal(idx) {
+      const row = filteredRows[idx];
+      if (!row) return;
+      const entry = getProspectEntry(row.company, row.website, row.email);
+      const coName = entry.company || row.company || 'Startup';
+
+      document.getElementById('pm-co-name').textContent = coName + ' — Prospect List';
+      document.getElementById('pm-co-sub').textContent = entry.website || row.website || 'Startup team & general contact';
+
+      const genEmail = entry.general_email || row.email || 'Not listed';
+      const hasEmail = genEmail && genEmail !== 'Not listed';
+      document.getElementById('pm-gen-email').textContent = genEmail;
+      const copyBtn = document.getElementById('pm-copy-email');
+      const mailBtn = document.getElementById('pm-mailto-email');
+      copyBtn.dataset.val = hasEmail ? genEmail : '';
+      copyBtn.classList.toggle('hidden', !hasEmail);
+      if (hasEmail) {
+        const p = buildOutreach(row);
+        mailBtn.href = 'mailto:' + encodeURIComponent(genEmail) + '?subject=' + encodeURIComponent(p.subject) + '&body=' + encodeURIComponent(p.email1);
+        mailBtn.classList.remove('hidden');
+      } else {
+        mailBtn.classList.add('hidden');
+      }
+
+      const listEl = document.getElementById('pm-people-list');
+      const people = entry.people || [];
+      if (people.length) {
+        listEl.innerHTML = people.map((person, i) => {
+          const border = i < people.length - 1 ? 'border-bottom:1px solid #EDEDF2;' : '';
+          const liUrl = person.linkedin_url || ('https://www.linkedin.com/in/' + person.linkedin_id);
+          return (
+            '<div style="padding:14px 16px;' + border + 'display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">' +
+              '<div>' +
+                '<div style="font-size:15px;font-weight:600;color:#111">' + esc(person.name) + '</div>' +
+                '<div style="font-size:13px;color:#6B6B6B;margin-top:2px">' + esc(person.role) + '</div>' +
+                '<div style="font-size:12px;color:#4F46E5;margin-top:3px">LinkedIn ID: <b>' + esc(person.linkedin_id) + '</b></div>' +
+              '</div>' +
+              '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+                '<button type="button" class="lead-action" onclick="copyTextVal(\'' + esc(person.linkedin_id) + '\', \'Copied LinkedIn ID: ' + esc(person.linkedin_id) + '\')">Copy ID</button>' +
+                '<a class="lead-action dark" href="' + esc(liUrl) + '" target="_blank" rel="noopener">LinkedIn ↗</a>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+      } else {
+        const searchUrl = row.linkedin_search || ('https://www.linkedin.com/search/results/people/?keywords=' + encodeURIComponent(coName + ' Founder'));
+        listEl.innerHTML =
+          '<div style="padding:18px 16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">' +
+            '<div style="font-size:13px;color:#6B6B6B">Direct LinkedIn profiles for <b>' + esc(coName) + '</b> are available via LinkedIn People Search.</div>' +
+            '<a class="lead-action dark" href="' + esc(searchUrl) + '" target="_blank" rel="noopener">Find People on LinkedIn ↗</a>' +
+          '</div>';
+      }
+
+      document.getElementById('prospect-modal').classList.remove('hidden');
+    }
+
+    function closeProspectModal() {
+      document.getElementById('prospect-modal').classList.add('hidden');
+    }
+
+    function renderProspectsDirectory() {
+      const listEl = document.getElementById('prospects-dir-list');
+      const countEl = document.getElementById('prospects-count');
+      const q = (document.getElementById('p-search').value || '').trim().toLowerCase();
+
+      let entries = Object.values(prospectsDirectory);
+      // Deduplicate by company name
+      const seen = new Set();
+      entries = entries.filter(e => {
+        const k = (e.company || '').toLowerCase();
+        if (!k || seen.has(k)) return false;
+        seen.add(k);
+        return true;
+      });
+
+      // Sort startups with real people first, then alphabetically
+      entries.sort((a, b) => {
+        const ap = (a.people || []).length ? 1 : 0;
+        const bp = (b.people || []).length ? 1 : 0;
+        if (bp !== ap) return bp - ap;
+        return (a.company || '').localeCompare(b.company || '');
+      });
+
+      if (q) {
+        entries = entries.filter(e => {
+          const hay = [
+            e.company, e.general_email, e.website,
+            ...(e.people || []).map(p => p.name + ' ' + p.role + ' ' + p.linkedin_id)
+          ].join(' ').toLowerCase();
+          return hay.includes(q);
+        });
+      }
+
+      countEl.textContent = 'Showing ' + entries.length + ' startups with prospect contacts';
+      if (!entries.length) {
+        listEl.innerHTML = '<div style="padding:40px 24px;text-align:center;color:#6B6B6B;font-size:15px">No matching startups in the prospect list.</div>';
+        return;
+      }
+
+      listEl.innerHTML = entries.slice(0, 100).map(e => {
+        const people = e.people || [];
+        const peopleHtml = people.length
+          ? '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">' +
+              people.map(p =>
+                '<div style="border:1px solid #E5E5E5;border-radius:10px;padding:8px 12px;background:#FAFAFC;display:flex;align-items:center;gap:10px;flex-wrap:wrap">' +
+                  '<div>' +
+                    '<div style="font-size:13px;font-weight:600;color:#111">' + esc(p.name) + ' <span style="font-weight:400;color:#6B6B6B">· ' + esc(p.role) + '</span></div>' +
+                    '<div style="font-size:12px;color:#4F46E5">ID: ' + esc(p.linkedin_id) + '</div>' +
+                  '</div>' +
+                  '<a class="lead-action dark" style="padding:5px 10px;font-size:12px" href="' + esc(p.linkedin_url) + '" target="_blank" rel="noopener">LinkedIn ↗</a>' +
+                '</div>'
+              ).join('') +
+            '</div>'
+          : '<div style="font-size:13px;color:#6B6B6B;margin-top:6px"><a href="https://www.linkedin.com/search/results/people/?keywords=' + encodeURIComponent((e.company || '') + ' Founder') + '" target="_blank" rel="noopener" style="color:#4F46E5;text-decoration:underline">Search team on LinkedIn ↗</a></div>';
+
+        return (
+          '<div class="row" style="align-items:flex-start">' +
+            '<div style="flex:1 1 340px;min-width:0">' +
+              '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">' +
+                '<span style="font-size:17px;font-weight:600;color:#111">' + esc(e.company) + '</span>' +
+                (e.general_email ? '<span class="badge-tag indigo">' + esc(e.general_email) + '</span>' : '') +
+                (e.website ? '<a href="' + esc(e.website) + '" target="_blank" rel="noopener" style="font-size:13px;color:#6B6B6B;text-decoration:underline">Website</a>' : '') +
+              '</div>' +
+              peopleHtml +
+            '</div>' +
+            (e.general_email ? '<a class="lead-action" href="mailto:' + encodeURIComponent(e.general_email) + '">Email General</a>' : '') +
+          '</div>'
+        );
+      }).join('');
+    }
+
+    function exportProspectsDirectoryCsv() {
+      const entries = Object.values(prospectsDirectory);
+      if (!entries.length) {
+        showToast('No prospects loaded yet');
+        return;
+      }
+      const cols = ['company', 'general_email', 'website', 'person_name', 'person_role', 'linkedin_id', 'linkedin_url'];
+      const escCsv = v => '"' + String(v || '').replace(/"/g, '""') + '"';
+      const lines = [cols.join(',')];
+      entries.forEach(e => {
+        const ppl = e.people && e.people.length ? e.people : [{}];
+        ppl.forEach(p => {
+          lines.push([
+            escCsv(e.company),
+            escCsv(e.general_email),
+            escCsv(e.website),
+            escCsv(p.name || ''),
+            escCsv(p.role || ''),
+            escCsv(p.linkedin_id || ''),
+            escCsv(p.linkedin_url || '')
+          ].join(','));
+        });
+      });
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'startup_prospect_list.csv';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('Exported Startup Prospect List CSV');
     }
 
     function getSenderName() {

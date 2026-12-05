@@ -1,0 +1,1760 @@
+{
+  "posthog": {
+    "company": "PostHog",
+    "website": "https://posthog.com",
+    "general_email": "hello@posthog.com",
+    "people": [
+      {
+        "name": "James Hawkins",
+        "role": "Co-founder & Co-CEO",
+        "linkedin_id": "j-hawkins",
+        "linkedin_url": "https://www.linkedin.com/in/j-hawkins"
+      },
+      {
+        "name": "Tim Glaser",
+        "role": "Co-founder & Co-CEO",
+        "linkedin_id": "t-glaser",
+        "linkedin_url": "https://www.linkedin.com/in/t-glaser"
+      }
+    ]
+  },
+  "raycast": {
+    "company": "Raycast",
+    "website": "https://raycast.com",
+    "general_email": "hello@raycast.com",
+    "people": [
+      {
+        "name": "Thomas Paul Mann",
+        "role": "Co-founder & CEO",
+        "linkedin_id": "thomaspaulmann",
+        "linkedin_url": "https://www.linkedin.com/in/thomaspaulmann"
+      },
+      {
+        "name": "Petr Nikolaev",
+        "role": "Co-founder",
+        "linkedin_id": "petr-nikolaev",
+        "linkedin_url": "https://www.linkedin.com/in/petr-nikolaev"
+      }
+    ]
+  },
+  "perplexity": {
+    "company": "Perplexity",
+    "website": "https://perplexity.ai",
+    "general_email": "support@perplexity.ai",
+    "people": [
+      {
+        "name": "Aravind Srinivas",
+        "role": "Co-founder & CEO",
+        "linkedin_id": "aravindsrinivas",
+        "linkedin_url": "https://www.linkedin.com/in/aravindsrinivas"
+      },
+      {
+        "name": "Denis Yarats",
+        "role": "Co-founder & CTO",
+        "linkedin_id": "denis-yarats",
+        "linkedin_url": "https://www.linkedin.com/in/denis-yarats"
+      },
+      {
+        "name": "Johnny Ho",
+        "role": "Co-founder & CSO",
+        "linkedin_id": "johnny-ho-a53b5035",
+        "linkedin_url": "https://www.linkedin.com/in/johnny-ho-a53b5035"
+      },
+      {
+        "name": "Andy Konwinski",
+        "role": "Co-founder",
+        "linkedin_id": "andy-konwinski-7934781",
+        "linkedin_url": "https://www.linkedin.com/in/andy-konwinski-7934781"
+      }
+    ]
+  },
+  "supabase": {
+    "company": "Supabase",
+    "website": "https://supabase.com",
+    "general_email": "hello@supabase.com",
+    "people": [
+      {
+        "name": "Paul Copplestone",
+        "role": "Co-founder & CEO",
+        "linkedin_id": "paulcopplestone",
+        "linkedin_url": "https://www.linkedin.com/in/paulcopplestone"
+      },
+      {
+        "name": "Ant Wilson",
+        "role": "Co-founder & CTO",
+        "linkedin_id": "ant-wilson-46179937",
+        "linkedin_url": "https://www.linkedin.com/in/ant-wilson-46179937"
+      }
+    ]
+  },
+  "ramp": {
+    "company": "Ramp",
+    "website": "https://ramp.com",
+    "general_email": "hello@ramp.com",
+    "people": [
+      {
+        "name": "Eric Glyman",
+        "role": "Co-founder & Co-CEO",
+        "linkedin_id": "eric-glyman",
+        "linkedin_url": "https://www.linkedin.com/in/eric-glyman"
+      },
+      {
+        "name": "Karim Atiyeh",
+        "role": "Co-founder & Co-CEO",
+        "linkedin_id": "karim-atiyeh",
+        "linkedin_url": "https://www.linkedin.com/in/karim-atiyeh"
+      },
+      {
+        "name": "Gene Lee",
+        "role": "Co-founder",
+        "linkedin_id": "gene-lee-12b40632",
+        "linkedin_url": "https://www.linkedin.com/in/gene-lee-12b40632"
+      }
+    ]
+  },
+  "linear": {
+    "company": "Linear",
+    "website": "https://linear.app",
+    "general_email": "hello@linear.app",
+    "people": [
+      {
+        "name": "Karri Saarinen",
+        "role": "Co-founder & CEO",
+        "linkedin_id": "karrisaarinen",
+        "linkedin_url": "https://www.linkedin.com/in/karrisaarinen"
+      },
+      {
+        "name": "Jori Lallo",
+        "role": "Co-founder & CPO",
+        "linkedin_id": "jorilallo",
+        "linkedin_url": "https://www.linkedin.com/in/jorilallo"
+      },
+      {
+        "name": "Tuomas Artman",
+        "role": "Co-founder & CTO",
+        "linkedin_id": "artman",
+        "linkedin_url": "https://www.linkedin.com/in/artman"
+      }
+    ]
+  },
+  "elevenlabs": {
+    "company": "ElevenLabs",
+    "website": "https://elevenlabs.io",
+    "general_email": "hello@elevenlabs.io",
+    "people": [
+      {
+        "name": "Mati Staniszewski",
+        "role": "Co-founder & CEO",
+        "linkedin_id": "matiii",
+        "linkedin_url": "https://www.linkedin.com/in/matiii"
+      },
+      {
+        "name": "Piotr Dabkowski",
+        "role": "Co-founder & CTO",
+        "linkedin_id": "piotr-dabkowski",
+        "linkedin_url": "https://www.linkedin.com/in/piotr-dabkowski"
+      }
+    ]
+  },
+  "langchain": {
+    "company": "LangChain",
+    "website": "https://langchain.com",
+    "general_email": "hello@langchain.dev",
+    "people": [
+      {
+        "name": "Harrison Chase",
+        "role": "Co-founder & CEO",
+        "linkedin_id": "harrison-chase-961287118",
+        "linkedin_url": "https://www.linkedin.com/in/harrison-chase-961287118"
+      }
+    ]
+  },
+  "vercel": {
+    "company": "Vercel",
+    "website": "https://vercel.com",
+    "general_email": "hello@vercel.com",
+    "people": [
+      {
+        "name": "Guillermo Rauch",
+        "role": "Founder & CEO",
+        "linkedin_id": "rauchg",
+        "linkedin_url": "https://www.linkedin.com/in/rauchg"
+      }
+    ]
+  },
+  "modal": {
+    "company": "Modal",
+    "website": "https://modal.com",
+    "general_email": "hello@modal.com",
+    "people": [
+      {
+        "name": "Erik Bernhardsson",
+        "role": "Co-founder & CEO",
+        "linkedin_id": "erik-bernhardsson",
+        "linkedin_url": "https://www.linkedin.com/in/erik-bernhardsson"
+      }
+    ]
+  },
+  "vanta": {
+    "company": "Vanta",
+    "website": "https://vanta.com",
+    "general_email": "hello@vanta.com",
+    "people": [
+      {
+        "name": "Christina Cacioppo",
+        "role": "Co-founder & CEO",
+        "linkedin_id": "ccacioppo",
+        "linkedin_url": "https://www.linkedin.com/in/ccacioppo"
+      }
+    ]
+  },
+  "deel": {
+    "company": "Deel",
+    "website": "https://deel.com",
+    "general_email": "hello@deel.com",
+    "people": [
+      {
+        "name": "Alex Bouaziz",
+        "role": "Co-founder & CEO",
+        "linkedin_id": "alex-bouaziz",
+        "linkedin_url": "https://www.linkedin.com/in/alex-bouaziz"
+      },
+      {
+        "name": "Shuo Wang",
+        "role": "Co-founder & CRO",
+        "linkedin_id": "shuo-wang-a07b7b35",
+        "linkedin_url": "https://www.linkedin.com/in/shuo-wang-a07b7b35"
+      }
+    ]
+  },
+  "stripe": {
+    "company": "Stripe",
+    "website": "https://stripe.com",
+    "general_email": "info@stripe.com",
+    "people": [
+      {
+        "name": "Patrick Collison",
+        "role": "Co-founder & CEO",
+        "linkedin_id": "patrickcollison",
+        "linkedin_url": "https://www.linkedin.com/in/patrickcollison"
+      },
+      {
+        "name": "John Collison",
+        "role": "Co-founder & President",
+        "linkedin_id": "johncollison",
+        "linkedin_url": "https://www.linkedin.com/in/johncollison"
+      }
+    ]
+  },
+  "figma": {
+    "company": "Figma",
+    "website": "https://figma.com",
+    "general_email": "support@figma.com",
+    "people": [
+      {
+        "name": "Dylan Field",
+        "role": "Co-founder & CEO",
+        "linkedin_id": "dylanfield",
+        "linkedin_url": "https://www.linkedin.com/in/dylanfield"
+      }
+    ]
+  },
+  "anthropic": {
+    "company": "Anthropic",
+    "website": "https://anthropic.com",
+    "general_email": "support@anthropic.com",
+    "people": [
+      {
+        "name": "Dario Amodei",
+        "role": "Co-founder & CEO",
+        "linkedin_id": "dario-amodei",
+        "linkedin_url": "https://www.linkedin.com/in/dario-amodei"
+      },
+      {
+        "name": "Daniela Amodei",
+        "role": "Co-founder & President",
+        "linkedin_id": "daniela-amodei",
+        "linkedin_url": "https://www.linkedin.com/in/daniela-amodei"
+      },
+      {
+        "name": "Jack Clark",
+        "role": "Co-founder",
+        "linkedin_id": "jack-clark-92265035",
+        "linkedin_url": "https://www.linkedin.com/in/jack-clark-92265035"
+      }
+    ]
+  },
+  "databricks": {
+    "company": "Databricks",
+    "website": "https://databricks.com",
+    "general_email": "info@databricks.com",
+    "people": [
+      {
+        "name": "Ali Ghodsi",
+        "role": "Co-founder & CEO",
+        "linkedin_id": "alighodsi",
+        "linkedin_url": "https://www.linkedin.com/in/alighodsi"
+      },
+      {
+        "name": "Matei Zaharia",
+        "role": "Co-founder & Chief Technologist",
+        "linkedin_id": "mateiz",
+        "linkedin_url": "https://www.linkedin.com/in/mateiz"
+      },
+      {
+        "name": "Reynold Xin",
+        "role": "Co-founder",
+        "linkedin_id": "reynoldxin",
+        "linkedin_url": "https://www.linkedin.com/in/reynoldxin"
+      }
+    ]
+  },
+  "scaleai": {
+    "company": "Scale AI",
+    "website": "https://scale.com",
+    "general_email": "hello@scale.com",
+    "people": [
+      {
+        "name": "Alexandr Wang",
+        "role": "Co-founder",
+        "linkedin_id": "alexandr-wang",
+        "linkedin_url": "https://www.linkedin.com/in/alexandr-wang"
+      },
+      {
+        "name": "Lucy Guo",
+        "role": "Co-founder",
+        "linkedin_id": "lucy-guo",
+        "linkedin_url": "https://www.linkedin.com/in/lucy-guo"
+      }
+    ]
+  },
+  "airtable": {
+    "company": "Airtable",
+    "website": "https://airtable.com",
+    "general_email": "support@airtable.com",
+    "people": [
+      {
+        "name": "Howie Liu",
+        "role": "Co-founder & CEO",
+        "linkedin_id": "howieliu",
+        "linkedin_url": "https://www.linkedin.com/in/howieliu"
+      },
+      {
+        "name": "Andrew Ofstad",
+        "role": "Co-founder",
+        "linkedin_id": "andrew-ofstad",
+        "linkedin_url": "https://www.linkedin.com/in/andrew-ofstad"
+      },
+      {
+        "name": "Emmett Nicholas",
+        "role": "Co-founder",
+        "linkedin_id": "emmettnicholas",
+        "linkedin_url": "https://www.linkedin.com/in/emmettnicholas"
+      }
+    ]
+  },
+  "coinbase": {
+    "company": "Coinbase",
+    "website": "https://coinbase.com",
+    "general_email": "support@coinbase.com",
+    "people": [
+      {
+        "name": "Brian Armstrong",
+        "role": "Co-founder & CEO",
+        "linkedin_id": "brian-armstrong-64197334",
+        "linkedin_url": "https://www.linkedin.com/in/brian-armstrong-64197334"
+      },
+      {
+        "name": "Fred Ehrsam",
+        "role": "Co-founder",
+        "linkedin_id": "fred-ehrsam-0b730922",
+        "linkedin_url": "https://www.linkedin.com/in/fred-ehrsam-0b730922"
+      }
+    ]
+  },
+  "brex": {
+    "company": "Brex",
+    "website": "https://brex.com",
+    "general_email": "hello@brex.com",
+    "people": [
+      {
+        "name": "Pedro Franceschi",
+        "role": "Co-founder & CEO",
+        "linkedin_id": "pedrofranceschi",
+        "linkedin_url": "https://www.linkedin.com/in/pedrofranceschi"
+      },
+      {
+        "name": "Henrique Dubugras",
+        "role": "Co-founder & Chairman",
+        "linkedin_id": "hdubugras",
+        "linkedin_url": "https://www.linkedin.com/in/hdubugras"
+      }
+    ]
+  },
+  "replit": {
+    "company": "Replit",
+    "website": "https://replit.com",
+    "general_email": "contact@replit.com",
+    "people": [
+      {
+        "name": "Amjad Masad",
+        "role": "Co-founder & CEO",
+        "linkedin_id": "amjadmasad",
+        "linkedin_url": "https://www.linkedin.com/in/amjadmasad"
+      }
+    ]
+  },
+  "cohere": {
+    "company": "Cohere",
+    "website": "https://cohere.com",
+    "general_email": "hello@cohere.com",
+    "people": [
+      {
+        "name": "Aidan Gomez",
+        "role": "Co-founder & CEO",
+        "linkedin_id": "aidangomez",
+        "linkedin_url": "https://www.linkedin.com/in/aidangomez"
+      },
+      {
+        "name": "Ivan Zhang",
+        "role": "Co-founder & CTO",
+        "linkedin_id": "ivan-zhang-133b32104",
+        "linkedin_url": "https://www.linkedin.com/in/ivan-zhang-133b32104"
+      },
+      {
+        "name": "Nick Frosst",
+        "role": "Co-founder",
+        "linkedin_id": "nicholas-frosst-37299084",
+        "linkedin_url": "https://www.linkedin.com/in/nicholas-frosst-37299084"
+      }
+    ]
+  },
+  "notion": {
+    "company": "Notion",
+    "website": "https://notion.so",
+    "general_email": "team@makenotion.com",
+    "people": [
+      {
+        "name": "Ivan Zhao",
+        "role": "Co-founder & CEO",
+        "linkedin_id": "ivan-zhao-a9791136",
+        "linkedin_url": "https://www.linkedin.com/in/ivan-zhao-a9791136"
+      },
+      {
+        "name": "Akshay Kothari",
+        "role": "Co-founder & COO",
+        "linkedin_id": "akshaykothari",
+        "linkedin_url": "https://www.linkedin.com/in/akshaykothari"
+      }
+    ]
+  },
+  "loom": {
+    "company": "Loom",
+    "website": "https://loom.com",
+    "general_email": "hello@loom.com",
+    "people": []
+  },
+  "resend": {
+    "company": "Resend",
+    "website": "https://resend.com",
+    "general_email": "hello@resend.com",
+    "people": [
+      {
+        "name": "Zeno Rocha",
+        "role": "Founder & CEO",
+        "linkedin_id": "zenorocha",
+        "linkedin_url": "https://www.linkedin.com/in/zenorocha"
+      },
+      {
+        "name": "Bu Kinoshita",
+        "role": "Co-founder",
+        "linkedin_id": "bukinoshita",
+        "linkedin_url": "https://www.linkedin.com/in/bukinoshita"
+      },
+      {
+        "name": "Jonni Lundy",
+        "role": "Co-founder",
+        "linkedin_id": "jonnilundy",
+        "linkedin_url": "https://www.linkedin.com/in/jonnilundy"
+      }
+    ]
+  },
+  "render": {
+    "company": "Render",
+    "website": "https://render.com",
+    "general_email": "support@render.com",
+    "people": [
+      {
+        "name": "Anurag Goel",
+        "role": "Founder & CEO",
+        "linkedin_id": "anuragoel",
+        "linkedin_url": "https://www.linkedin.com/in/anuragoel"
+      }
+    ]
+  },
+  "harvey": {
+    "company": "Harvey",
+    "website": "https://harvey.ai",
+    "general_email": "hello@harvey.ai",
+    "people": [
+      {
+        "name": "Winston Weinberg",
+        "role": "Co-founder & CEO",
+        "linkedin_id": "winston-weinberg",
+        "linkedin_url": "https://www.linkedin.com/in/winston-weinberg"
+      },
+      {
+        "name": "Gabriel Pereyra",
+        "role": "Co-founder & President",
+        "linkedin_id": "gabriel-pereyra-a31215112",
+        "linkedin_url": "https://www.linkedin.com/in/gabriel-pereyra-a31215112"
+      }
+    ]
+  },
+  "mercor": {
+    "company": "Mercor",
+    "website": "https://mercor.com",
+    "general_email": "hello@mercor.com",
+    "people": [
+      {
+        "name": "Brendan Foody",
+        "role": "Co-founder & CEO",
+        "linkedin_id": "brendan-foody",
+        "linkedin_url": "https://www.linkedin.com/in/brendan-foody"
+      },
+      {
+        "name": "Adarsh Hiremath",
+        "role": "Co-founder & CTO",
+        "linkedin_id": "adarsh-hiremath",
+        "linkedin_url": "https://www.linkedin.com/in/adarsh-hiremath"
+      },
+      {
+        "name": "Surya Midha",
+        "role": "Co-founder & Chairman",
+        "linkedin_id": "suryamidha",
+        "linkedin_url": "https://www.linkedin.com/in/suryamidha"
+      }
+    ]
+  },
+  "decagon": {
+    "company": "Decagon",
+    "website": "https://decagon.ai",
+    "general_email": "hello@decagon.ai",
+    "people": [
+      {
+        "name": "Jesse Zhang",
+        "role": "Co-founder & CEO",
+        "linkedin_id": "jesse-zhang-lowkey",
+        "linkedin_url": "https://www.linkedin.com/in/jesse-zhang-lowkey"
+      },
+      {
+        "name": "Ashwin Sreenivas",
+        "role": "Co-founder & President",
+        "linkedin_id": "ashwin-sreenivas",
+        "linkedin_url": "https://www.linkedin.com/in/ashwin-sreenivas"
+      }
+    ]
+  },
+  "suno": {
+    "company": "Suno",
+    "website": "https://suno.com",
+    "general_email": "hello@suno.com",
+    "people": [
+      {
+        "name": "Mikey Shulman",
+        "role": "Co-founder & CEO",
+        "linkedin_id": "mikey-shulman",
+        "linkedin_url": "https://www.linkedin.com/in/mikey-shulman"
+      },
+      {
+        "name": "Georg Kucsko",
+        "role": "Co-founder",
+        "linkedin_id": "georg-kucsko",
+        "linkedin_url": "https://www.linkedin.com/in/georg-kucsko"
+      },
+      {
+        "name": "Keenan Freyberg",
+        "role": "Co-founder",
+        "linkedin_id": "keenan-freyberg",
+        "linkedin_url": "https://www.linkedin.com/in/keenan-freyberg"
+      }
+    ]
+  },
+  "webflow": {
+    "company": "Webflow",
+    "website": "https://webflow.com",
+    "general_email": "hello@webflow.com",
+    "people": [
+      {
+        "name": "Vlad Magdalin",
+        "role": "Co-founder",
+        "linkedin_id": "vladmagdalin",
+        "linkedin_url": "https://www.linkedin.com/in/vladmagdalin"
+      },
+      {
+        "name": "Sergie Magdalin",
+        "role": "Co-founder",
+        "linkedin_id": "sergiemagdalin",
+        "linkedin_url": "https://www.linkedin.com/in/sergiemagdalin"
+      },
+      {
+        "name": "Bryant Chou",
+        "role": "Co-founder",
+        "linkedin_id": "bryantchou",
+        "linkedin_url": "https://www.linkedin.com/in/bryantchou"
+      }
+    ]
+  },
+  "gusto": {
+    "company": "Gusto",
+    "website": "https://gusto.com",
+    "general_email": "support@gusto.com",
+    "people": [
+      {
+        "name": "Josh Reeves",
+        "role": "Co-founder & CEO",
+        "linkedin_id": "joshreeves",
+        "linkedin_url": "https://www.linkedin.com/in/joshreeves"
+      },
+      {
+        "name": "Edward Kim",
+        "role": "Co-founder",
+        "linkedin_id": "edward-kim-gusto",
+        "linkedin_url": "https://www.linkedin.com/in/edward-kim-gusto"
+      },
+      {
+        "name": "Tomer London",
+        "role": "Co-founder & CPO",
+        "linkedin_id": "tomerlondon",
+        "linkedin_url": "https://www.linkedin.com/in/tomerlondon"
+      }
+    ]
+  },
+  "discord": {
+    "company": "Discord",
+    "website": "https://discord.com",
+    "general_email": "support@discord.com",
+    "people": [
+      {
+        "name": "Jason Citron",
+        "role": "Co-founder",
+        "linkedin_id": "jasoncitron",
+        "linkedin_url": "https://www.linkedin.com/in/jasoncitron"
+      },
+      {
+        "name": "Stanislav Vishnevskiy",
+        "role": "Co-founder & CTO",
+        "linkedin_id": "stanislav-vishnevskiy-6a16b92",
+        "linkedin_url": "https://www.linkedin.com/in/stanislav-vishnevskiy-6a16b92"
+      }
+    ]
+  },
+  "cloudflare": {
+    "company": "Cloudflare",
+    "website": "https://cloudflare.com",
+    "general_email": "info@cloudflare.com",
+    "people": [
+      {
+        "name": "Matthew Prince",
+        "role": "Co-founder & CEO",
+        "linkedin_id": "matthewbprince",
+        "linkedin_url": "https://www.linkedin.com/in/matthewbprince"
+      },
+      {
+        "name": "Michelle Zatlyn",
+        "role": "Co-founder & President",
+        "linkedin_id": "michellezatlyn",
+        "linkedin_url": "https://www.linkedin.com/in/michellezatlyn"
+      }
+    ]
+  },
+  "reddit": {
+    "company": "Reddit",
+    "website": "https://redditinc.com",
+    "general_email": "press@reddit.com",
+    "people": [
+      {
+        "name": "Steve Huffman",
+        "role": "Co-founder & CEO",
+        "linkedin_id": "spez",
+        "linkedin_url": "https://www.linkedin.com/in/spez"
+      },
+      {
+        "name": "Alexis Ohanian",
+        "role": "Co-founder",
+        "linkedin_id": "alexisohanian",
+        "linkedin_url": "https://www.linkedin.com/in/alexisohanian"
+      }
+    ]
+  },
+  "sentry": {
+    "company": "Sentry",
+    "website": "https://sentry.io",
+    "general_email": "hello@sentry.io",
+    "people": [
+      {
+        "name": "David Cramer",
+        "role": "Co-founder & CPO",
+        "linkedin_id": "dmcramer",
+        "linkedin_url": "https://www.linkedin.com/in/dmcramer"
+      },
+      {
+        "name": "Chris Jennings",
+        "role": "Co-founder",
+        "linkedin_id": "chriskjennings",
+        "linkedin_url": "https://www.linkedin.com/in/chriskjennings"
+      }
+    ]
+  },
+  "temporal": {
+    "company": "Temporal",
+    "website": "https://temporal.io",
+    "general_email": "hello@temporal.io",
+    "people": []
+  },
+  "airbyte": {
+    "company": "Airbyte",
+    "website": "https://airbyte.com",
+    "general_email": "hello@airbyte.com",
+    "people": []
+  },
+  "intercom": {
+    "company": "Intercom",
+    "website": "https://intercom.com",
+    "general_email": "hello@intercom.com",
+    "people": []
+  },
+  "klaviyo": {
+    "company": "Klaviyo",
+    "website": "https://klaviyo.com",
+    "general_email": "hello@klaviyo.com",
+    "people": []
+  },
+  "asana": {
+    "company": "Asana",
+    "website": "https://asana.com",
+    "general_email": "info@asana.com",
+    "people": [
+      {
+        "name": "Dustin Moskovitz",
+        "role": "Co-founder",
+        "linkedin_id": "dmoskov",
+        "linkedin_url": "https://www.linkedin.com/in/dmoskov"
+      },
+      {
+        "name": "Justin Rosenstein",
+        "role": "Co-founder",
+        "linkedin_id": "justinrosenstein",
+        "linkedin_url": "https://www.linkedin.com/in/justinrosenstein"
+      }
+    ]
+  },
+  "lattice": {
+    "company": "Lattice",
+    "website": "https://lattice.com",
+    "general_email": "hello@lattice.com",
+    "people": [
+      {
+        "name": "Jack Altman",
+        "role": "Co-founder",
+        "linkedin_id": "jackaltman",
+        "linkedin_url": "https://www.linkedin.com/in/jackaltman"
+      },
+      {
+        "name": "Eric Koslow",
+        "role": "Co-founder",
+        "linkedin_id": "erickoslow",
+        "linkedin_url": "https://www.linkedin.com/in/erickoslow"
+      }
+    ]
+  },
+  "tuneping": {
+    "company": "Tuneping",
+    "website": "https://tuneping.com",
+    "general_email": "hello@tuneping.com",
+    "people": []
+  },
+  "tapelark": {
+    "company": "Tapelark",
+    "website": "https://tapelark.com",
+    "general_email": "hello@tapelark.com",
+    "people": []
+  },
+  "startup aries global": {
+    "company": "startup Aries Global",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "payhawk": {
+    "company": "Payhawk",
+    "website": "https://payhawk.com",
+    "general_email": "hello@payhawk.com",
+    "people": [
+      {
+        "name": "Hristo Borisov",
+        "role": "Co-founder & CEO",
+        "linkedin_id": "hristoborisov",
+        "linkedin_url": "https://www.linkedin.com/in/hristoborisov"
+      },
+      {
+        "name": "Boyko Karadzhov",
+        "role": "Co-founder & CTO",
+        "linkedin_id": "boykokaradzhov",
+        "linkedin_url": "https://www.linkedin.com/in/boykokaradzhov"
+      },
+      {
+        "name": "Konstantin Dzhengozov",
+        "role": "Co-founder & CFO",
+        "linkedin_id": "konstantindzhengozov",
+        "linkedin_url": "https://www.linkedin.com/in/konstantindzhengozov"
+      }
+    ]
+  },
+  "magic": {
+    "company": "Magic",
+    "website": "https://magic.dev",
+    "general_email": "hello@magic.dev",
+    "people": [
+      {
+        "name": "Gaurav Munjal",
+        "role": "Founder & CEO",
+        "linkedin_id": "gauravmunjal",
+        "linkedin_url": "https://www.linkedin.com/in/gauravmunjal"
+      }
+    ]
+  },
+  "isomorph": {
+    "company": "Isomorph",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "interlatent": {
+    "company": "Interlatent",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "suk-m": {
+    "company": "SUK-M",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "suprema": {
+    "company": "Suprema",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "reonic": {
+    "company": "Reonic",
+    "website": "https://reonic.de",
+    "general_email": "info@reonic.de",
+    "people": [
+      {
+        "name": "Tristan Menzinger",
+        "role": "Co-founder & CEO",
+        "linkedin_id": "tristan-menzinger",
+        "linkedin_url": "https://www.linkedin.com/in/tristan-menzinger"
+      },
+      {
+        "name": "Manuel Schneider",
+        "role": "Co-founder",
+        "linkedin_id": "lars-manuel-schneider",
+        "linkedin_url": "https://www.linkedin.com/in/lars-manuel-schneider"
+      },
+      {
+        "name": "Udo Sill",
+        "role": "Co-founder",
+        "linkedin_id": "udo-sill",
+        "linkedin_url": "https://www.linkedin.com/in/udo-sill"
+      }
+    ]
+  },
+  "initiativ": {
+    "company": "Initiativ",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "affitor": {
+    "company": "Affitor",
+    "website": "https://affitor.com/careers/engineer-intern?utm_source=hn",
+    "general_email": "hello@affitor.com",
+    "people": []
+  },
+  "nevral forensics intelligence (nfi)": {
+    "company": "Nevral Forensics Intelligence (NFI)",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "dreamteam": {
+    "company": "Dreamteam",
+    "website": "https://thenextweb.com/news/dreamteam-ai-native-crm-53m-accel",
+    "general_email": "hello@thenextweb.com",
+    "people": []
+  },
+  "furiosaai": {
+    "company": "FuriosaAI",
+    "website": "https://app.dealroom.co/news/note/furiosaai-raises-620m-series-d-quadruples-valuation-to-2-9b-in-nvidia-challenge",
+    "general_email": "hello@app.dealroom.co",
+    "people": []
+  },
+  "volantis – our": {
+    "company": "Volantis – Our",
+    "website": "https://volantissemi.ai/news-insights/our-88m-series-a-demolishing-the-memory-wall-with-photonics-post",
+    "general_email": "hello@volantissemi.ai",
+    "people": []
+  },
+  "startup": {
+    "company": "Startup",
+    "website": "https://nypost.com/2026/10/23/business/silicon-valley-startup-raises-200m-to-create-genetically-engineered-military-dogs-captain-america-meets-iron-man/",
+    "general_email": "hello@nypost.com",
+    "people": []
+  },
+  "beyond the $7.4b": {
+    "company": "Beyond the $7.4B",
+    "website": "https://asiaai.fyi/east-asias-ai-capital-surge-homegrown-models-challenge-west-amid-mineral-tensions/",
+    "general_email": "hello@asiaai.fyi",
+    "people": []
+  },
+  "relvy": {
+    "company": "Relvy",
+    "website": "https://www.relvy.ai",
+    "general_email": "hello@relvy.ai",
+    "people": []
+  },
+  "openrouter challenger": {
+    "company": "OpenRouter challenger",
+    "website": "https://www.semafor.com/article/10/16/2026/openrouter-challenger-closes-seed-round",
+    "general_email": "hello@semafor.com",
+    "people": []
+  },
+  "small company": {
+    "company": "Small company",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "root managed services": {
+    "company": "Root Managed Services",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "sport alliance gmbh": {
+    "company": "Sport Alliance GmbH",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "iq plus ag": {
+    "company": "IQ Plus AG",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "movares": {
+    "company": "Movares",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "nova credit": {
+    "company": "Nova Credit",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "pulse": {
+    "company": "Pulse",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "icallidus": {
+    "company": "iCallidus",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "hand": {
+    "company": "Hand",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "scale ai": {
+    "company": "Scale AI",
+    "website": "https://scale.com",
+    "general_email": "hello@scale.com",
+    "people": [
+      {
+        "name": "Alexandr Wang",
+        "role": "Co-founder",
+        "linkedin_id": "alexandr-wang",
+        "linkedin_url": "https://www.linkedin.com/in/alexandr-wang"
+      },
+      {
+        "name": "Lucy Guo",
+        "role": "Co-founder",
+        "linkedin_id": "lucy-guo",
+        "linkedin_url": "https://www.linkedin.com/in/lucy-guo"
+      }
+    ]
+  },
+  "gusto, inc.": {
+    "company": "Gusto",
+    "website": "https://gusto.com",
+    "general_email": "support@gusto.com",
+    "people": [
+      {
+        "name": "Josh Reeves",
+        "role": "Co-founder & CEO",
+        "linkedin_id": "joshreeves",
+        "linkedin_url": "https://www.linkedin.com/in/joshreeves"
+      },
+      {
+        "name": "Edward Kim",
+        "role": "Co-founder",
+        "linkedin_id": "edward-kim-gusto",
+        "linkedin_url": "https://www.linkedin.com/in/edward-kim-gusto"
+      },
+      {
+        "name": "Tomer London",
+        "role": "Co-founder & CPO",
+        "linkedin_id": "tomerlondon",
+        "linkedin_url": "https://www.linkedin.com/in/tomerlondon"
+      }
+    ]
+  },
+  "docker": {
+    "company": "Docker",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "praxiseins": {
+    "company": "PraxisEins",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "hellofresh": {
+    "company": "hellofresh",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "abloom og gesbr": {
+    "company": "abloom OG GesBR",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "skdse": {
+    "company": "Skdse",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "kertos": {
+    "company": "Kertos",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "alephalpha": {
+    "company": "Alephalpha",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "væridion": {
+    "company": "væridion",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "callista group ag": {
+    "company": "Callista Group AG",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "pennylane sas": {
+    "company": "Pennylane SAS",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "metro boutiques ag": {
+    "company": "Metro Boutiques AG",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "ceruno ag": {
+    "company": "Ceruno AG",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "all your bi": {
+    "company": "All Your BI",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "airwallex": {
+    "company": "Airwallex",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "foodji gmbh": {
+    "company": "Foodji GmbH",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "salonkee": {
+    "company": "Salonkee",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "teccle group gmbh": {
+    "company": "teccle group GmbH",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "generalmind": {
+    "company": "GeneralMind",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "accenture": {
+    "company": "Accenture",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "metallbau senge gmbh": {
+    "company": "Metallbau Senge GmbH",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "metallit plus gmbh": {
+    "company": "Metallit Plus GmbH",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "oviva": {
+    "company": "Oviva",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "tipico": {
+    "company": "Tipico",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "stackworks ag": {
+    "company": "StackWorks AG",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "aethercore": {
+    "company": "AetherCore",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "fin": {
+    "company": "Fin",
+    "website": "https://intercom.com",
+    "general_email": "hello@intercom.com",
+    "people": []
+  },
+  "technica engineering gmbh": {
+    "company": "Technica Engineering GmbH",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "literal labs": {
+    "company": "Literal Labs",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "truebiz": {
+    "company": "TrueBiz",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "ai engineers, full-stack develope": {
+    "company": "AI Engineers, Full-Stack Develope",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "wirescreen": {
+    "company": "WireScreen",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "creative force": {
+    "company": "Creative Force",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "everai": {
+    "company": "EverAI",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "zip": {
+    "company": "Zip",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "berenschot groep b.v.": {
+    "company": "Berenschot Groep B.V.",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "wellster healthtech group": {
+    "company": "Wellster Healthtech Group",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "enveritas": {
+    "company": "Enveritas",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "eureka devsecops": {
+    "company": "Eureka DevSecOps",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "xenops": {
+    "company": "XENOPS",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "stellar science": {
+    "company": "Stellar Science",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "spruceid": {
+    "company": "SpruceID",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "thunder compute": {
+    "company": "Thunder Compute",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "seeing systems": {
+    "company": "Seeing Systems",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "starbox": {
+    "company": "StarBox",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "robo oi": {
+    "company": "Robo OI",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "swingvision": {
+    "company": "SwingVision",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "namespace": {
+    "company": "Namespace",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "synteq": {
+    "company": "Synteq",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "mastra yc&#x27;25": {
+    "company": "Mastra YC&#x27;25",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "mesmer": {
+    "company": "Mesmer",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "shepherd": {
+    "company": "Shepherd",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "joulent": {
+    "company": "Joulent",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "bechtel": {
+    "company": "Bechtel",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "remote": {
+    "company": "REMOTE",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "genentech": {
+    "company": "Genentech",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "seal": {
+    "company": "Seal",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "netbird": {
+    "company": "NetBird",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "piramidal": {
+    "company": "Piramidal",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "condukt": {
+    "company": "Condukt",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "emagine": {
+    "company": "Emagine",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "canonical_managed_posts": {
+    "company": "Canonical_Managed_Posts",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "statista": {
+    "company": "Statista",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "galvany": {
+    "company": "GALVANY",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "snyk": {
+    "company": "Snyk",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "rohlik": {
+    "company": "Rohlik",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "teza technologies": {
+    "company": "Teza Technologies",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "artefactlinkedin": {
+    "company": "Artefactlinkedin",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "artefact": {
+    "company": "Artefact",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "qonto": {
+    "company": "Qonto",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "bigblue": {
+    "company": "Bigblue",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "teampicnic": {
+    "company": "Teampicnic",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "ogilvy": {
+    "company": "Ogilvy",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "housinganywhere": {
+    "company": "housinganywhere",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "manychat": {
+    "company": "Manychat",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "swisscom": {
+    "company": "Swisscom",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "purestorage": {
+    "company": "purestorage",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "plancraft": {
+    "company": "plancraft",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "westernacher": {
+    "company": "Westernacher",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "grafanalabs": {
+    "company": "grafanalabs",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "eye security": {
+    "company": "Eye Security",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "roadsurfer": {
+    "company": "Roadsurfer",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "cambridge aerospace": {
+    "company": "Cambridge Aerospace",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "n8n": {
+    "company": "N8N",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "develocity": {
+    "company": "Develocity",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "roompricegenie": {
+    "company": "Roompricegenie",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "nordmut gmbh": {
+    "company": "Nordmut GmbH",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "the exploration company": {
+    "company": "The Exploration Company",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "wavestone germany ag": {
+    "company": "Wavestone Germany AG",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "inceptive": {
+    "company": "Inceptive",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "securance advisory": {
+    "company": "Securance Advisory",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "ig&h": {
+    "company": "IG&H",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "plukon food group germany": {
+    "company": "Plukon Food Group Germany",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "finton": {
+    "company": "Finton",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "wabcon": {
+    "company": "wabcon",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "openai": {
+    "company": "OpenAI",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "fleetster": {
+    "company": "fleetster",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "keywords intl1": {
+    "company": "Keywords Intl1",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "catapult sports": {
+    "company": "Catapult Sports",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "prima": {
+    "company": "Prima",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "alan": {
+    "company": "Alan",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "cynlr": {
+    "company": "Cynlr",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "kleeblatt pflegeheime ggmbh": {
+    "company": "Kleeblatt Pflegeheime gGmbH",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "yepoda": {
+    "company": "Yepoda",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "indiekidz gmbh": {
+    "company": "IndieKidz GmbH",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "1global": {
+    "company": "1Global",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "baesh social ug": {
+    "company": "baesh social UG",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "rivicq": {
+    "company": "RivicQ",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "rubrik": {
+    "company": "Rubrik",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "bliro": {
+    "company": "Bliro",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "amplitude": {
+    "company": "Amplitude",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "finn": {
+    "company": "FINN",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "vocca": {
+    "company": "Vocca",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "withings": {
+    "company": "Withings",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "bursonglobalcareers": {
+    "company": "Bursonglobalcareers",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "dufour aerospace": {
+    "company": "Dufour Aerospace",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "itility b.v.": {
+    "company": "Itility B.V.",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "experts inside ag": {
+    "company": "Experts Inside AG",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "syneos health india private limited": {
+    "company": "Syneos Health India Private Limited",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "temporal technologies": {
+    "company": "Temporal Technologies",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "telus digital": {
+    "company": "TELUS Digital",
+    "website": "",
+    "general_email": "",
+    "people": []
+  },
+  "surfer": {
+    "company": "Surfer",
+    "website": "",
+    "general_email": "",
+    "people": []
+  }
+}
