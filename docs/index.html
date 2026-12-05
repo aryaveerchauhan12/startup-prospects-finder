@@ -1256,21 +1256,20 @@
         ? 'mailto:' + encodeURIComponent(row.email) + '?subject=' + encodeURIComponent(buildOutreach(row).subject)
         : '';
 
+      const mainTitle = isFunding ? company : headline;
+      const subLine = isFunding
+        ? ('Funded startup · ' + sourceLabel + (dateStr ? ' · ' + dateStr : ''))
+        : (company + ' · ' + sourceLabel + (dateStr ? ' · ' + dateStr : ''));
+
       return (
         '<div class="row' + (outreachMode && isSel ? ' is-selected' : '') + '">' +
           (outreachMode ? '<input type="checkbox" class="select-box" ' + (isSel ? 'checked ' : '') + 'onchange="toggleSelectRow(' + idx + ', this.checked)" title="Select for Outreach">' : '') +
-          '<div style="flex:1 1 250px;min-width:0">' +
-            '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">' +
-              '<span class="badge-tag ' + (isFunding ? 'green' : 'indigo') + '">' + (isFunding ? 'Funding signal' : 'Hidden job') + '</span>' +
-              '<span class="badge-tag">' + esc(sourceLabel) + '</span>' +
-              (dateStr ? '<span style="font-size:12px;color:#6B6B6B">' + esc(dateStr) + '</span>' : '') +
-            '</div>' +
-            '<div style="font-size:17px;font-weight:600;color:#111;line-height:1.35">' +
-              esc(company) + ' <span style="font-weight:400;color:#6B6B6B">·</span> <span style="font-weight:500">' + esc(headline) + '</span>' +
-            '</div>' +
-            '<div style="font-size:13px;color:#6B6B6B;margin-top:6px;display:flex;flex-wrap:wrap;gap:12px;align-items:center">' +
-              '<span><b style="color:#111;font-weight:500">Contact:</b> ' + esc(contact) + '</span>' +
-              (row.email ? '<span><b style="color:#111;font-weight:500">Email:</b> ' + esc(row.email) + '</span>' : '') +
+          '<div style="flex:1 1 260px;min-width:0">' +
+            '<div style="font-size:17px;font-weight:600;color:#111;line-height:1.35">' + esc(mainTitle) + '</div>' +
+            '<div style="font-size:14px;color:#6B6B6B;margin-top:4px">' + esc(subLine) + '</div>' +
+            '<div style="font-size:13px;color:#6B6B6B;margin-top:4px;display:flex;flex-wrap:wrap;gap:10px;align-items:center">' +
+              '<span>' + esc(contact) + '</span>' +
+              (row.email ? '<span>· ' + esc(row.email) + '</span>' : '') +
               (row.website ? '<a href="' + esc(row.website) + '" target="_blank" rel="noopener" style="color:#4F46E5;text-decoration:underline">Website</a>' : '') +
             '</div>' +
           '</div>' +
