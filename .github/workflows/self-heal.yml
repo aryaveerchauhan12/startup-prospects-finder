@@ -1,0 +1,87 @@
+name: 24/7 Self-Heal & Health Monitor
+
+on:
+  schedule:
+    - cron: '15 */6 * * *'
+  workflow_dispatch:
+  issues:
+    types: [opened, labeled]
+
+permissions:
+  contents: read
+  issues: write
+  models: read
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Run live health check
+        id: health
+        continue-on-error: true
+        run: |
+          python scripts/health_check.py > health.log 2>&1
+          cat health.log
+
+      - name: Diagnose failure with GitHub Models (Free) & file issue
+        if: steps.health.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python - << 'PY'
+          import json, os, urllib.request
+
+          log = open("health.log", encoding="utf-8").read()
+          prompt = (
+              "You are maintaining the Startup Prospect Finder web app (Vercel + docs/index.html + api/run.js). "
+              "The live health check failed with this output:\n\n" + log +
+              "\n\nProvide a concise root-cause diagnosis and exact fix steps."
+          )
+          req = urllib.request.Request(
+              "https://models.github.ai/inference/chat/completions",
+              data=json.dumps({
+                  "model": "openai/gpt-4o-mini",
+                  "messages": [{"role": "user", "content": prompt}],
+                  "max_tokens": 500
+              }).encode("utf-8"),
+              headers={
+                  "Authorization": "Bearer " + os.environ["GH_TOKEN"],
+                  "Content-Type": "application/json"
+              },
+              method="POST"
+          )
+          diagnosis = "Health check failed.\n\n```\n" + log + "\n```"
+          try:
+              with urllib.request.urlopen(req, timeout=30) as r:
+                  res = json.loads(r.read().decode("utf-8"))
+                  ai_text = res["choices"][0]["message"]["content"]
+                  diagnosis += "\n\n### AI Diagnosis\n" + ai_text
+          except Exception as e:
+              diagnosis += f"\n\n(AI diagnosis skipped: {e})"
+
+          repo = os.environ["GITHUB_REPOSITORY"]
+          issue_req = urllib.request.Request(
+              f"https://api.github.com/repos/{repo}/issues",
+              data=json.dumps({
+                  "title": "[Auto-Monitor] Live site health check failed",
+                  "body": diagnosis,
+                  "labels": ["auto-fix"]
+              }).encode("utf-8"),
+              headers={
+                  "Authorization": "Bearer " + os.environ["GH_TOKEN"],
+                  "Accept": "application/vnd.github+json",
+                  "Content-Type": "application/json"
+              },
+              method="POST"
+          )
+          urllib.request.urlopen(issue_req, timeout=20)
+          PY
+          exit 1

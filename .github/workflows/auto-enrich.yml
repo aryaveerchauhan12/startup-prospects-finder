@@ -1,0 +1,54 @@
+name: Auto-Enrich Prospects & Verify Emails
+
+on:
+  schedule:
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  enrich:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Start Reacher email verifier (reacherhq/check-if-email-exists)
+        run: |
+          docker run -d --name reacher -p 8080:8080 reacherhq/backend:latest
+          for i in $(seq 1 15); do
+            if curl -s http://127.0.0.1:8080/ >/dev/null 2>&1; then
+              echo "Reacher is ready"
+              break
+            fi
+            sleep 2
+          done
+
+      - name: Run prospect enrichment & email variation verifier
+        env:
+          REACHER_URL: http://127.0.0.1:8080/v0/check_email
+        run: |
+          python scripts/enrich_prospects.py --batch 20
+
+      - name: Validate JSON
+        run: |
+          python -c "import json; d=json.load(open('docs/prospects_people.json')); print('Valid JSON startups:', len(d))"
+
+      - name: Commit and push updated prospect list
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add docs/prospects_people.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: auto-enrich prospects and verify emails"
+            git push
+          else
+            echo "No new changes to commit."
+          fi
