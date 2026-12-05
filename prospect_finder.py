@@ -147,7 +147,7 @@ COMPANY_SPLIT_RX = re.compile(
 )
 BACK_SPLIT_RX = re.compile(r"\bback\s+([A-Z][A-Za-z0-9.-]+(?:\s+[A-Z][A-Za-z0-9.-]+)?)\s+in\b")
 COMPANY_PREFIX_RX = re.compile(
-    r"^(?:.*?\b(?:startup|maker|chipmaker|platform|crm|company|firm|app|backer|studio)\s+|.*?:)",
+    r"^(?:.*?\b(?:startup|maker|chipmaker|platform|crm|company|firm|app|backer|studio|rollup)\s+|.*?:)",
     re.I,
 )
 
@@ -631,15 +631,25 @@ def score(rec, strong_role_rx, geo_rx, entry_rx, topic_rx=None):
 
 
 def rank(records, cfg, strong_role_rx, geo_rx, entry_rx, topic_rx=None):
-    seen, out = set(), []
+    seen, seen_funding, out = set(), [], []
     min_score = cfg["min_score"]
     for r in records:
         comp_key = re.sub(r"[^a-z0-9]", "", r["company"].lower())
-        role_key = re.sub(r"[^a-z0-9]", "", r["headline"][:40].lower())
-        key = (r["type"], comp_key, role_key if r["type"] == "hiring" else "")
-        if not comp_key or key in seen:
+        if not comp_key:
             continue
-        seen.add(key)
+        if r["type"] == "funding":
+            if any(
+                prev == comp_key or (len(prev) >= 5 and prev in comp_key) or (len(comp_key) >= 5 and comp_key in prev)
+                for prev in seen_funding
+            ):
+                continue
+            seen_funding.append(comp_key)
+        else:
+            role_key = re.sub(r"[^a-z0-9]", "", r["headline"][:40].lower())
+            key = ("hiring", comp_key, role_key)
+            if key in seen:
+                continue
+            seen.add(key)
         r = score(r, strong_role_rx, geo_rx, entry_rx, topic_rx)
         if r["score"] >= min_score:
             out.append(r)

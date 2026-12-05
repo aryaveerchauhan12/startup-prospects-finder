@@ -56,7 +56,7 @@ const NON_FUNDING_RX = /\b(?:raises?\s+(?:prices?|concerns?|taxes?|tariffs?|awar
 const VC_FUND_RX = /\b(?:(?:new|debut|second|third|fourth|venture|seed|growth)\s+funds?|across\s+\w+\s+funds?|to\s+(?:back|fund|invest\s+in)\s+(?:early-stage|late-stage|europe|india|ai|climate)?(?:'s|’s)?\s*(?:next\s+)?(?:startups?|moonshots?)|for\s+late-stage\s+startups|startups?\s+raised\s+about)\b|\b(?:ventures?|capital|partners|t\.\s*rowe\s+price)\s+(?:files?\s+to\s+)?(?:raises?|closes?)\b/i;
 const COMPANY_SPLIT_RX = /^(.+?)\s+(?:announces?|files\s+to\s+raise|raises|raised|secures|lands|closes|bags|nabs|gets|snags|eyes)\b/i;
 const BACK_SPLIT_RX = /\bback\s+([A-Z][A-Za-z0-9.-]+(?:\s+[A-Z][A-Za-z0-9.-]+)?)\s+in\b/;
-const COMPANY_PREFIX_RX = /^(?:.*?\b(?:startup|maker|chipmaker|platform|crm|company|firm|app|backer|studio)\s+|.*?:)/i;
+const COMPANY_PREFIX_RX = /^(?:.*?\b(?:startup|maker|chipmaker|platform|crm|company|firm|app|backer|studio|rollup)\s+|.*?:)/i;
 const FOUNDER_RX = /(?:co-?founders?(?:\s+and\s+(?:CEO|CTO|COO))?|CEO|founded by)\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+){1,2})|^([A-Z][a-z]+\s+[A-Z][a-z]+)(?:'s|’s)\s+(?:new|startup|ai|fintech|company)/m;
 const SEEKER_RX = /(^\s*location:\s*.*\bremote:\s*yes\b|\bseeking\s+(contract\s+)?work\b|\bwilling to relocate\b)/i;
 
@@ -619,13 +619,22 @@ module.exports = async (req, res) => {
 
     const today = new Date().toISOString().slice(0, 10);
     const seen = new Set();
+    const seenFunding = [];
     const ranked = [];
     for (const r of [...funding, ...hiring]) {
       const ck = r.company.toLowerCase().replace(/[^a-z0-9]/g, "");
-      const rk = r.headline.slice(0, 40).toLowerCase().replace(/[^a-z0-9]/g, "");
-      const key = `${r.type}|${ck}|${r.type === "hiring" ? rk : ""}`;
-      if (!ck || seen.has(key)) continue;
-      seen.add(key);
+      if (!ck) continue;
+      if (r.type === "funding") {
+        if (seenFunding.some((prev) => prev === ck || (prev.length >= 5 && ck.includes(prev)) || (ck.length >= 5 && prev.includes(ck)))) {
+          continue;
+        }
+        seenFunding.push(ck);
+      } else {
+        const rk = r.headline.slice(0, 40).toLowerCase().replace(/[^a-z0-9]/g, "");
+        const key = `hiring|${ck}|${rk}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+      }
 
       const text = `${r.headline} ${r.signals} ${r.company}`;
       let s = 0;
