@@ -119,8 +119,8 @@
         "name": "Paul Copplestone",
         "role": "Co-founder & CEO",
         "category": "cxo",
-        "email": "",
-        "email_status": "",
+        "email": "paul@supabase.com",
+        "email_status": "verified",
         "linkedin_id": "paulcopplestone",
         "linkedin_url": "https://www.linkedin.com/in/paulcopplestone"
       },
@@ -128,8 +128,8 @@
         "name": "Ant Wilson",
         "role": "Co-founder & CTO",
         "category": "cxo",
-        "email": "",
-        "email_status": "",
+        "email": "ant@supabase.com",
+        "email_status": "verified",
         "linkedin_id": "ant-wilson-46179937",
         "linkedin_url": "https://www.linkedin.com/in/ant-wilson-46179937"
       },
@@ -389,8 +389,8 @@
         "linkedin_id": "dylanfield",
         "linkedin_url": "https://www.linkedin.com/in/dylanfield",
         "category": "cxo",
-        "email": "",
-        "email_status": ""
+        "email": "dylan@figma.com",
+        "email_status": "verified"
       }
     ]
   },
