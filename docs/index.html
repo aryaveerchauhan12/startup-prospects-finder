@@ -235,10 +235,25 @@
 
     function friendlySource(src) {
       if (!src) return "Startup Source";
-      if (src.startsWith("ashby:") || src.startsWith("greenhouse:")) return "Direct Startup Portal";
-      if (src === "hn") return "Founder Post (HN)";
-      if (["remotive", "remoteok", "arbeitnow", "himalayas", "jobicy", "workingnomads"].includes(src)) return "Remote Startup Board";
-      return src;
+      if (src.startsWith("ashby:")) return "AshbyHQ · " + src.slice(6).replace(/^./, c => c.toUpperCase());
+      if (src.startsWith("greenhouse:")) return "Greenhouse · " + src.slice(11).replace(/^./, c => c.toUpperCase());
+      const map = {
+        hn: "Hacker News",
+        remotive: "Remotive",
+        remoteok: "RemoteOK",
+        arbeitnow: "Arbeitnow",
+        himalayas: "Himalayas",
+        jobicy: "Jobicy",
+        workingnomads: "Working Nomads",
+      };
+      return map[src] || src;
+    }
+
+    function sourceGroup(src) {
+      if (!src) return "Other";
+      if (src.startsWith("ashby:")) return "AshbyHQ";
+      if (src.startsWith("greenhouse:")) return "Greenhouse";
+      return friendlySource(src);
     }
 
     function friendlyPriority(scoreStr) {
@@ -335,7 +350,7 @@
     function populateSourceFilter() {
       const sel = document.getElementById("f-source");
       const current = sel.value;
-      const labels = [...new Set(allRows.map(r => friendlySource(r.source)).filter(Boolean))].sort();
+      const labels = [...new Set(allRows.map(r => sourceGroup(r.source)).filter(Boolean))].sort();
       sel.innerHTML = '<option value="all">All Sources</option>' +
         labels.map(s => `<option value="${s}">${s}</option>`).join("");
       if (labels.includes(current)) sel.value = current;
@@ -346,7 +361,7 @@
       const src = document.getElementById("f-source").value;
       filteredRows = allRows.filter(r => {
         if (activeGoal !== "all" && r.type !== activeGoal) return false;
-        if (src !== "all" && friendlySource(r.source) !== src) return false;
+        if (src !== "all" && sourceGroup(r.source) !== src) return false;
         if (q) {
           const hay = `${r.company} ${r.headline} ${r.contact_target} ${r.email} ${r.source}`.toLowerCase();
           if (!hay.includes(q)) return false;
@@ -409,8 +424,8 @@
             <span class="badge ${prioClass}">${prioLabel}</span>
           </div>
           <div class="pills">
-            <span class="badge ${r.type === "funding" ? "badge-funding" : "badge-hiring"}">${r.type === "funding" ? "Just Raised Funding" : "Hidden / Direct Role"}</span>
-            <span class="badge badge-source">${esc(friendlySource(r.source))}</span>
+            <span class="badge ${r.type === "funding" ? "badge-funding" : "badge-hiring"}">${r.type === "funding" ? "Funded Startup" : "Open Role"}</span>
+            <span class="badge badge-source">Source: ${esc(friendlySource(r.source))}</span>
           </div>
           <p class="headline">${esc(r.headline)}</p>
           <div class="contact-box">

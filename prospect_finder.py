@@ -125,6 +125,13 @@ FUNDING_TITLE_RX = re.compile(
     r"\b(raises?|raised|secures?|lands?|closes?|bags|nabs|snags|seed|series [a-d]|pre-seed)\b",
     re.I,
 )
+VC_FUND_RX = re.compile(
+    r"\b(?:(?:new|debut|second|third|fourth|venture|seed|growth)\s+funds?|across\s+\w+\s+funds?|"
+    r"to\s+(?:back|fund|invest\s+in)\s+(?:early-stage|late-stage|europe|india|ai|climate)?\s*startups?|"
+    r"for\s+late-stage\s+startups)\b|"
+    r"\b(?:ventures?|capital|partners|t\.\s*rowe\s+price)\s+(?:files?\s+to\s+)?(?:raises?|closes?)\b",
+    re.I,
+)
 COMPANY_SPLIT_RX = re.compile(
     r"^(.+?)\s+(?:announces?|files\s+to\s+raise|raises|raised|secures|lands|closes|bags|nabs|gets|snags)\b",
     re.I,
@@ -270,7 +277,7 @@ def parse_funding(xml_text, source_name, topic_rx=None):
     for item in root.iter("item"):
         title = clean(item.findtext("title"))
         desc = clean(item.findtext("description"))
-        if not FUNDING_TITLE_RX.search(title):
+        if not FUNDING_TITLE_RX.search(title) or VC_FUND_RX.search(title):
             continue
         if topic_rx and not topic_rx.search(f"{title} {desc}"):
             continue

@@ -51,6 +51,7 @@ const URL_RX = /https?:\/\/[^\s<>"')]+/i;
 const PAY_RX = /(\$\s?\d|\u20b9|usd|eur|salary)/i;
 const FUNDED_RX = /(seed|series [a-d]|raised|funded|y combinator|\byc\b)/i;
 const FUNDING_TITLE_RX = /\b(raises?|raised|secures?|lands?|closes?|bags|nabs|snags|seed|series [a-d]|pre-seed)\b/i;
+const VC_FUND_RX = /\b(?:(?:new|debut|second|third|fourth|venture|seed|growth)\s+funds?|across\s+\w+\s+funds?|to\s+(?:back|fund|invest\s+in)\s+(?:early-stage|late-stage|europe|india|ai|climate)?\s*startups?|for\s+late-stage\s+startups)\b|\b(?:ventures?|capital|partners|t\.\s*rowe\s+price)\s+(?:files?\s+to\s+)?(?:raises?|closes?)\b/i;
 const COMPANY_SPLIT_RX = /^(.+?)\s+(?:announces?|files\s+to\s+raise|raises|raised|secures|lands|closes|bags|nabs|gets|snags)\b/i;
 const COMPANY_PREFIX_RX = /^(?:.*?:|(?:(?:ai|b2b|saas|fintech|consumer|dutch|french|german|british|indian|uk|us|european|spend management|healthtech|edtech|climate|crypto|web3|robotics|biotech|rollup|new|[a-z]+(?:'s|’s))\s+)*?(?:startup|platform|company|firm|maker|app|backer|ventures?|studio)\s+)/i;
 const FOUNDER_RX = /(?:co-?founders?(?:\s+and\s+(?:CEO|CTO|COO))?|CEO|founded by)\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+){1,2})|^([A-Z][a-z]+\s+[A-Z][a-z]+)(?:'s|’s)\s+(?:new|startup|ai|fintech|company)/m;
@@ -151,7 +152,7 @@ function parseRss(xml, sourceName, topicRx) {
     };
     const title = tag("title");
     const desc = tag("description");
-    if (!FUNDING_TITLE_RX.test(title)) continue;
+    if (!FUNDING_TITLE_RX.test(title) || VC_FUND_RX.test(title)) continue;
     if (topicRx && !topicRx.test(`${title} ${desc}`)) continue;
     const cm = title.match(COMPANY_SPLIT_RX);
     const company = cleanCompany(cm ? cm[1] : title.split(/\s+/).slice(0, 3).join(" "));
@@ -208,13 +209,15 @@ async function fetchHn(since, roleRx, geoRx, badGeoRx, allowAnyLoc) {
     if (!roleRx.test(text) || (!allowAnyLoc && (!geoRx.test(text) || badGeoRx.test(text)))) continue;
     const em = text.match(EMAIL_RX);
     const um = text.match(URL_RX);
-    const company = cleanCompany(text.split("|")[0].slice(0, 60));
+    const parts = text.split("|").map((p) => p.trim()).filter(Boolean);
+    const company = cleanCompany((parts[0] || text).slice(0, 55));
+    const roleSummary = parts.length > 1 ? parts.slice(1, 3).join(" · ").slice(0, 140) : text.slice(0, 140);
     const author = (h.author || "").trim();
     out.push({
       type: "hiring",
       source: "hn",
       company,
-      headline: text.slice(0, 280),
+      headline: roleSummary,
       contact_target: author ? `HN Poster: @${author} (Founder/Team)` : `Founder / Hiring Manager at ${company}`,
       email: em ? em[0] : "",
       website: um && !/ycombinator|linkedin|twitter|x\.com/i.test(um[0]) ? um[0].replace(/[.,;)]+$/, "") : "",
