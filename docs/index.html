@@ -1,15 +1,14 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ProspectFinder — Hidden Startup Jobs &amp; Funded Startup Leads</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prospect Finder — Startup Leads &amp; Hidden Jobs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
-    *, *::before, *::after { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
+    * { box-sizing: border-box; }
     body {
       margin: 0;
       background: #fff;
@@ -17,77 +16,86 @@
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       -webkit-font-smoothing: antialiased;
     }
-    a { color: inherit; text-decoration: none; }
-    button, input, select { font-family: inherit; }
+    a { text-decoration: none; color: inherit; }
+    button, input, select { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
+    .hidden { display: none !important; }
 
-    /* Keyframes from design */
-    @keyframes up {
-      from { opacity: 0; transform: translateY(22px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    @keyframes slide {
-      from { opacity: 0; transform: translateX(-16px); }
-      to { opacity: 1; transform: translateX(0); }
-    }
+    /* Keyframes */
+    @keyframes up { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+    @keyframes slide { from { opacity: 0; transform: translateX(-24px); } to { opacity: 1; transform: none; } }
     @keyframes pulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: .88; transform: scale(1.02); }
+      0% { box-shadow: 0 0 0 0 rgba(79,70,229,.5); }
+      70% { box-shadow: 0 0 0 10px rgba(79,70,229,0); }
+      100% { box-shadow: 0 0 0 0 rgba(79,70,229,0); }
     }
-    @keyframes grow {
-      from { transform: scaleX(0); }
-      to { transform: scaleX(1); }
-    }
-    @keyframes marq {
-      from { transform: translateX(0); }
-      to { transform: translateX(-50%); }
-    }
-    @keyframes shine {
-      to { background-position: -200% center; }
-    }
-    @keyframes blink {
-      0%, 100% { opacity: 1; }
-      50% { opacity: .35; }
-    }
-    @keyframes orbit {
-      to { transform: rotate(360deg); }
-    }
-    @keyframes pingk {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.7); }
-    }
-    @keyframes flt {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-28px); }
-    }
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-    @keyframes spar {
-      from { transform: translateY(0); }
-      to { transform: translateY(-260px); }
+    @keyframes marq { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+    @keyframes shine { to { background-position: -200% center; } }
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+    @keyframes orbit { to { transform: rotate(360deg); } }
+    @keyframes pingk { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.7); } }
+    @keyframes flt { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-28px); } }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes scan { 0% { left: -140px; } 100% { left: 100%; } }
+    @keyframes hl { 0%, 100% { background: transparent; } 12%, 32% { background: #F0F1FF; } }
+    @keyframes sheen { 0% { left: -60%; } 60%, 100% { left: 140%; } }
+    @keyframes sweep { to { transform: translate(900px, 120px); } }
+    @keyframes blip { 0%, 100% { transform: scale(.6); opacity: .25; } 50% { transform: scale(1.5); opacity: 1; } }
+    @keyframes bob {
+      0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); }
+      50% { transform: translateY(-16px) rotate(var(--r, 0deg)); }
     }
 
-    /* Shared Logo & Buttons */
+    /* Logo animations */
     .orb { transform-origin: 18px 18px; animation: orbit 3.5s linear infinite; }
     .ping { transform-origin: 18px 18px; animation: pingk 2s ease-in-out infinite; }
+
+    /* Buttons & Cards */
     .b {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 6px;
       cursor: pointer;
       border: none;
-      transition: transform .2s ease, opacity .2s ease, background .2s ease, border-color .2s ease;
+      transition: transform .2s ease, opacity .2s ease, background .2s ease;
     }
-    .b:hover { transform: translateY(-2px); }
+    .b:hover { transform: translateY(-2px); opacity: .9; }
     .b:disabled { opacity: .6; cursor: not-allowed; transform: none; }
 
-    /* Landing Page Animations */
+    .btn-primary-sheen {
+      position: relative;
+      overflow: hidden;
+      background: #4F46E5;
+      color: #fff;
+    }
+    .btn-primary-sheen::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -60%;
+      width: 40%;
+      height: 100%;
+      background: linear-gradient(100deg, transparent, rgba(255,255,255,.5), transparent);
+      transform: skewX(-20deg);
+      animation: sheen 3.2s ease-in-out infinite;
+    }
+
+    /* Landing Hero & Preview */
     .hero > * { opacity: 0; animation: up .7s cubic-bezier(.2,.7,.2,1) forwards; }
     .hero > *:nth-child(1) { animation-delay: .05s; }
     .hero > *:nth-child(2) { animation-delay: .15s; }
     .hero > *:nth-child(3) { animation-delay: .28s; }
     .hero > *:nth-child(4) { animation-delay: .4s; }
+    .hero > span::before {
+      content: "";
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #4F46E5;
+      margin-right: 8px;
+      animation: pulse 2s infinite;
+    }
     .hero h1 {
       background: linear-gradient(90deg, #111 0%, #111 35%, #4F46E5 50%, #111 65%, #111 100%);
       background-size: 200% auto;
@@ -96,130 +104,310 @@
       -webkit-text-fill-color: transparent;
       animation: up .7s cubic-bezier(.2,.7,.2,1) .15s forwards, shine 5s linear 1s infinite;
     }
-    .hero-cta-primary { animation: pulse 2.4s infinite; }
+    .hero-cta-pulse { animation: pulse 2s infinite; }
 
-    .lst { border: 1px solid #E5E5E5; border-radius: 16px; overflow: hidden; background: #fff; }
-    .lst-anim { animation: up .8s .55s cubic-bezier(.2,.7,.2,1) both; }
-    .lst-row { transition: background .2s; }
-    .lst-row:hover { background: #F6F6FF; }
-    .lst-anim .lst-row { opacity: 0; animation: slide .6s ease forwards; }
-    .lst-anim .lst-row:nth-child(1) { animation-delay: .7s; }
-    .lst-anim .lst-row:nth-child(2) { animation-delay: .85s; }
-    .lst-anim .lst-row:nth-child(3) { animation-delay: 1s; }
-    .score-blink { animation: blink 2.2s ease-in-out infinite; }
+    .lst {
+      position: relative;
+      background: rgba(255,255,255,.92);
+      animation: up .8s .55s cubic-bezier(.2,.7,.2,1) both;
+    }
+    .lst::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: -140px;
+      width: 140px;
+      background: linear-gradient(90deg, transparent, rgba(79,70,229,.16), transparent);
+      animation: scan 3.6s ease-in-out 1.6s infinite;
+      pointer-events: none;
+    }
+    .lst > div {
+      opacity: 0;
+      transition: background .2s;
+      animation: slide .6s ease forwards, hl 6s ease-in-out infinite;
+    }
+    .lst > div:hover { background: #F6F6FF; }
+    .lst > div:nth-child(1) { animation-delay: .7s, 2s; }
+    .lst > div:nth-child(2) { animation-delay: .85s, 4s; }
+    .lst > div:nth-child(3) { animation-delay: 1s, 6s; }
+    .lst span:last-child { animation: blink 2s ease-in-out infinite; }
 
-    .card { transition: transform .25s ease, background .25s ease; }
-    .card:hover { transform: translateY(-6px); }
-
-    .mq { display: flex; width: max-content; animation: marq 24s linear infinite; }
+    /* Marquee */
+    .mq-wrap {
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+      mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+    }
+    .mq { display: flex; width: max-content; animation: marq 22s linear infinite; }
+    .mq:hover { animation-play-state: paused; }
     .mq span { padding: 0 36px; white-space: nowrap; }
 
+    /* Feature cards */
+    .card {
+      padding: 24px;
+      border: 1px solid transparent;
+      border-radius: 16px;
+      transition: transform .25s ease, background .25s ease, box-shadow .25s ease, border-color .25s ease;
+    }
+    .card:hover {
+      transform: translateY(-6px);
+      background: #fff;
+      border-color: #E5E5E5;
+      box-shadow: 0 22px 44px -22px rgba(79,70,229,.45);
+    }
+    .card h3 { position: relative; width: fit-content; }
+    .card h3::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: -3px;
+      height: 2px;
+      width: 100%;
+      background: #4F46E5;
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform .35s ease;
+    }
+    .card:hover h3::after { transform: scaleX(1); }
+    .card > div:first-child { transition: letter-spacing .3s; }
+    .card:hover > div:first-child { letter-spacing: .2em; }
+
+    /* Dark banner glow */
+    .dark-cta { position: relative; overflow: hidden; }
+    .dark-cta::before {
+      content: "";
+      position: absolute;
+      top: -220px;
+      left: -100px;
+      width: 460px;
+      height: 460px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(79,70,229,.6), transparent 70%);
+      animation: sweep 8s ease-in-out infinite alternate;
+    }
+    .dark-cta > * { position: relative; z-index: 1; }
+
+    /* Decorative Landing Elements */
     .flt { animation: flt 8s ease-in-out infinite; }
     .flt2 { animation: flt 11s ease-in-out infinite reverse; }
-    .spin { animation: spin 36s linear infinite; }
-    @supports (animation-timeline: scroll()) {
-      .sp { animation: spar linear both; animation-timeline: scroll(root); }
+    .bob { animation: bob 7s ease-in-out infinite; }
+    .bob2 { animation: bob 9s ease-in-out infinite reverse; }
+    .rad {
+      position: relative;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(79,70,229,.4);
+      background: radial-gradient(circle, rgba(79,70,229,.07), transparent 70%);
     }
+    .rad .rg { position: absolute; border: 1px solid rgba(79,70,229,.25); border-radius: 50%; }
+    .rad .sw {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, rgba(79,70,229,.45), transparent 70deg, transparent);
+      animation: spin 4s linear infinite;
+    }
+    .rad .bl {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #4F46E5;
+      animation: blip 4s ease-in-out infinite;
+    }
+    .mc {
+      width: 205px;
+      padding: 14px 16px;
+      background: #fff;
+      border: 1px solid #E3E3EE;
+      border-radius: 14px;
+      box-shadow: 0 16px 34px -18px rgba(17,17,17,.35);
+    }
+    .mc b { display: block; font-size: 14px; color: #111; }
+    .mc span { font-size: 12px; color: #6B6B6B; }
+    .mc em {
+      font-style: normal;
+      font-size: 11px;
+      font-weight: 600;
+      background: #4F46E5;
+      color: #fff;
+      border-radius: 999px;
+      padding: 3px 9px;
+    }
+    .mc div { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
+    .ch {
+      display: inline-block;
+      background: #fff;
+      border: 1px solid #E3E3EE;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #111;
+      box-shadow: 0 12px 26px -16px rgba(17,17,17,.4);
+    }
+    .ch i { font-style: normal; color: #4F46E5; margin-right: 6px; }
 
     /* App Dashboard Styles */
-    .stats > div { opacity: 0; animation: up .6s ease forwards; }
-    .stats > div:nth-child(1) { animation-delay: .08s; }
-    .stats > div:nth-child(2) { animation-delay: .16s; }
-    .stats > div:nth-child(3) { animation-delay: .24s; }
-    .stats > div:first-child .stat-val { animation: blink 2.6s ease-in-out infinite; }
+    .pg > * { animation: up .6s cubic-bezier(.2,.7,.2,1) both; }
+    .pg > *:nth-child(2) { animation-delay: .1s; }
+    .row {
+      border-bottom: 1px solid #EDEDF2;
+      padding: 22px 28px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      transition: background .2s;
+    }
+    .row:last-child { border-bottom: none; }
+    .row:hover { background: #F8F8FC; }
 
     .chip {
       padding: 8px 14px;
       border-radius: 999px;
+      font-size: 13px;
       border: 1px solid #E5E5E5;
       background: #fff;
       color: #111;
-      font-size: 13px;
-      font-weight: 500;
       cursor: pointer;
-      transition: transform .15s, background .15s, border-color .15s, color .15s;
+      transition: background .15s, color .15s, border-color .15s;
     }
-    .chip:hover { transform: translateY(-2px); background: #EEF0FF; border-color: #C7D2FE; }
+    .chip:hover { background: #EEF0FF; border-color: #C7D2FE; }
     .chip.active { background: #4F46E5; color: #fff; border-color: #4F46E5; }
 
+    .seg-bar {
+      display: inline-flex;
+      background: #F3F3F7;
+      border-radius: 10px;
+      padding: 4px;
+      font-size: 14px;
+      flex-wrap: wrap;
+      gap: 2px;
+    }
     .mode-pill {
-      padding: 9px 16px;
+      padding: 8px 16px;
+      border-radius: 7px;
+      border: none;
+      background: transparent;
+      color: #6B6B6B;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background .15s, color .15s, box-shadow .15s;
+    }
+    .mode-pill:hover { color: #111; }
+    .mode-pill.active {
+      background: #fff;
+      color: #111;
+      box-shadow: 0 1px 3px rgba(17,17,17,.12);
+    }
+
+    .tf-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      border: 1px solid #E5E5E5;
+      background: #fff;
+      color: #6B6B6B;
+      cursor: pointer;
+      transition: all .15s;
+    }
+    .tf-pill:hover { border-color: #4F46E5; color: #111; }
+    .tf-pill.active { background: #EEF0FF; color: #4F46E5; border-color: #C7D2FE; font-weight: 600; }
+
+    .score-ring {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 2px solid #4F46E5;
+      color: #4F46E5;
+      font-weight: 600;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .lead-action {
+      font-size: 13px;
+      font-weight: 500;
+      padding: 9px 14px;
       border-radius: 8px;
       border: 1px solid #E5E5E5;
       background: #fff;
       color: #111;
-      font-size: 14px;
-      font-weight: 500;
       cursor: pointer;
-      transition: background .15s, color .15s, border-color .15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: transform .15s, opacity .15s, background .15s;
     }
-    .mode-pill:hover { background: #F6F6FF; }
-    .mode-pill.active { background: #111; color: #fff; border-color: #111; }
+    .lead-action:hover { transform: translateY(-1px); background: #F8F8FC; }
+    .lead-action.dark { background: #111; color: #fff; border-color: #111; }
+    .lead-action.dark:hover { opacity: .88; background: #111; }
+    .lead-action.indigo { background: #4F46E5; color: #fff; border-color: #4F46E5; }
+    .lead-action.indigo:hover { opacity: .9; background: #4F46E5; }
 
-    .tf-pill {
-      padding: 7px 13px;
+    .badge-tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 3px 9px;
       border-radius: 999px;
-      border: 1px solid #E5E5E5;
-      background: #fff;
+      background: #F3F3F7;
       color: #6B6B6B;
-      font-size: 13px;
-      font-weight: 500;
-      cursor: pointer;
-      transition: all .15s;
     }
-    .tf-pill:hover { background: #EEF0FF; color: #111; }
-    .tf-pill.active { background: #4F46E5; color: #fff; border-color: #4F46E5; }
+    .badge-tag.indigo { background: #EEF0FF; color: #4F46E5; }
+    .badge-tag.green { background: #ECFDF5; color: #059669; }
 
-    .field-input {
-      width: 100%;
-      font-size: 15px;
-      padding: 12px 14px;
+    .ctrl-input {
+      font-size: 14px;
+      padding: 9px 14px;
       border: 1px solid #E5E5E5;
       border-radius: 8px;
       background: #fff;
       color: #111;
       outline: none;
-      transition: border-color .15s;
     }
-    .field-input:focus { border-color: #4F46E5; }
+    .ctrl-input:focus { border-color: #4F46E5; }
 
-    .lead-action {
-      font-size: 13px;
-      font-weight: 500;
-      padding: 7px 12px;
-      border-radius: 7px;
+    .sidebar-input {
+      font-size: 15px;
+      padding: 13px 14px;
       border: 1px solid #E5E5E5;
-      background: #fff;
+      border-radius: 10px;
+      background: #FAFAFC;
       color: #111;
-      cursor: pointer;
-      transition: background .15s, border-color .15s;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
+      outline: none;
+      width: 100%;
     }
-    .lead-action:hover { background: #F6F6FF; border-color: #C7D2FE; }
-    .lead-action.primary { background: #4F46E5; color: #fff; border-color: #4F46E5; }
-    .lead-action.primary:hover { background: #4338CA; }
+    .sidebar-input:focus { border-color: #4F46E5; background: #fff; }
 
-    .badge-tag {
-      display: inline-flex;
-      align-items: center;
-      font-size: 12px;
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #111;
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 14px;
       font-weight: 500;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: #F4F4F6;
-      color: #4B5563;
+      box-shadow: 0 12px 30px rgba(17,17,17,.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s ease;
+      z-index: 999;
     }
-    .badge-tag.indigo { background: #EEF0FF; color: #4F46E5; }
-    .badge-tag.green { background: #ECFDF5; color: #059669; }
 
-    .hidden { display: none !important; }
-
-    @media (max-width: 768px) {
+    @media (max-width: 1000px) { .bgx { display: none; } }
+    @media (max-width: 720px) {
       .hero h1 { font-size: 46px !important; }
-      .hero { padding: 64px 20px 56px !important; }
-      .stat-border { border-left: none !important; border-top: 1px solid #E5E5E5; }
+      .row { padding: 18px 18px; }
     }
     @media (prefers-reduced-motion: reduce) {
       * { animation: none !important; transition: none !important; opacity: 1 !important; transform: none !important; }
@@ -230,7 +418,7 @@
 
   <!-- ==================== LANDING VIEW ==================== -->
   <div id="view-landing" style="background:#fff;color:#111;min-height:100vh;position:relative;isolation:isolate;overflow:hidden">
-    <!-- Interactive Dot Matrix & Parallax Backdrop -->
+    <!-- Interactive Backdrop -->
     <div aria-hidden="true" style="position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none">
       <div style="position:absolute;inset:0;background-image:radial-gradient(#D6D6E2 1.2px,transparent 1.2px);background-size:32px 32px"></div>
       <div id="bg-mask" style="position:absolute;inset:0;background-image:radial-gradient(#4F46E5 1.8px,transparent 1.8px);background-size:32px 32px;-webkit-mask-image:radial-gradient(190px circle at 700px 380px,#000 0%,transparent 100%);mask-image:radial-gradient(190px circle at 700px 380px,#000 0%,transparent 100%)"></div>
@@ -238,34 +426,41 @@
       <div data-parallax="14" style="position:absolute;left:-140px;top:380px;transition:transform .5s ease-out">
         <div class="flt" style="width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(79,70,229,.12),transparent 70%)"></div>
       </div>
-      <div data-parallax="46" style="position:absolute;right:7%;top:170px;transition:transform .5s ease-out">
-        <div class="spin" style="width:150px;height:150px;border-radius:50%;border:1.5px solid rgba(79,70,229,.4);position:relative">
-          <span style="position:absolute;top:-6px;left:68px;width:11px;height:11px;border-radius:50%;background:#4F46E5"></span>
+      <div class="bgx" data-parallax="46" style="position:absolute;right:5%;top:40px;transition:transform .5s ease-out">
+        <div class="rad">
+          <i class="sw"></i>
+          <i class="rg" style="inset:34px"></i>
+          <i class="rg" style="inset:68px"></i>
+          <i class="rg" style="inset:102px"></i>
+          <b class="bl" style="left:150px;top:60px"></b>
+          <b class="bl" style="left:70px;top:130px;animation-delay:1.3s"></b>
+          <b class="bl" style="left:170px;top:170px;animation-delay:2.6s"></b>
         </div>
       </div>
-      <div data-parallax="28" style="position:absolute;right:22%;top:560px;transition:transform .5s ease-out">
-        <div class="spin" style="width:64px;height:64px;border-radius:16px;border:1.5px solid rgba(17,17,17,.22)"></div>
-      </div>
-      <div data-parallax="70" style="position:absolute;left:46%;top:130px;transition:transform .5s ease-out;font-size:30px;font-weight:600;color:rgba(79,70,229,.5)">
-        <div class="flt2">+</div>
-      </div>
-      <div data-parallax="70" style="position:absolute;left:9%;top:640px;transition:transform .5s ease-out;font-size:26px;font-weight:600;color:rgba(17,17,17,.25)">
-        <div class="flt">+</div>
-      </div>
-      <div class="sp" style="position:absolute;inset:0">
-        <div data-parallax="14" style="position:absolute;right:-160px;top:1150px;transition:transform .5s ease-out">
-          <div class="flt2" style="width:460px;height:460px;border-radius:50%;background:radial-gradient(circle,rgba(79,70,229,.10),transparent 70%)"></div>
+      <div class="bgx" data-parallax="28" style="position:absolute;right:4%;top:320px;transition:transform .5s ease-out">
+        <div class="mc bob" style="--r:-5deg">
+          <b>Founding Growth Lead</b>
+          <span>Ashby · Remote</span>
+          <div>
+            <em>Score 7</em>
+            <span>Hidden job</span>
+          </div>
         </div>
-        <div data-parallax="46" style="position:absolute;left:7%;top:1500px;transition:transform .5s ease-out">
-          <div class="spin" style="width:110px;height:110px;border-radius:50%;border:1.5px dashed rgba(79,70,229,.4)"></div>
-        </div>
-        <div data-parallax="28" style="position:absolute;right:14%;top:1750px;transition:transform .5s ease-out">
-          <div class="spin" style="width:80px;height:80px;border-radius:20px;border:1.5px solid rgba(17,17,17,.2)"></div>
-        </div>
+      </div>
+      <div class="bgx" data-parallax="46" style="position:absolute;right:11%;top:470px;transition:transform .5s ease-out">
+        <div class="ch bob"><i>$</i>2M Seed round</div>
+      </div>
+      <div class="bgx" data-parallax="70" style="position:absolute;right:3%;top:540px;transition:transform .5s ease-out">
+        <div class="ch bob2"><i>↗</i>Series A</div>
+      </div>
+      <div id="bg-ring" style="position:absolute;left:0;top:0;width:44px;height:44px;border-radius:50%;border:1.5px solid rgba(79,70,229,.45);transform:translate(678px,358px);transition:transform .22s ease-out"></div>
+      <div id="bg-dot" style="position:absolute;left:0;top:0;width:12px;height:12px;border-radius:50%;background:#4F46E5;transform:translate(694px,374px);transition:transform .06s linear"></div>
+      <div data-parallax="14" style="position:absolute;right:-160px;top:1150px;transition:transform .5s ease-out">
+        <div class="flt2" style="width:460px;height:460px;border-radius:50%;background:radial-gradient(circle,rgba(79,70,229,.10),transparent 70%)"></div>
       </div>
     </div>
 
-    <!-- Landing Nav -->
+    <!-- Landing Navbar -->
     <div style="max-width:1100px;margin:0 auto;padding:28px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px">
       <a href="#top" onclick="openLanding();return false;" style="font-weight:600;font-size:18px;display:flex;align-items:center;gap:10px">
         <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
@@ -277,87 +472,77 @@
         </svg>
         <span style="font-size:21px;letter-spacing:-0.03em">Prospect<span style="color:#4F46E5">Finder</span></span>
       </a>
-      <div style="display:flex;gap:10px;align-items:center">
-        <button class="b" onclick="openApp('funding')" style="font-size:14px;font-weight:500;padding:10px 16px;background:#fff;color:#111;border:1px solid #E5E5E5;border-radius:8px">Funded Startups</button>
-        <button class="b" onclick="openApp('all')" style="font-size:15px;font-weight:500;padding:11px 20px;background:#111;color:#fff;border-radius:8px">Open app</button>
-      </div>
+      <button class="b" onclick="openApp('all')" style="font-size:15px;font-weight:500;padding:11px 20px;background:#111;color:#fff;border-radius:8px">Open app</button>
     </div>
 
     <!-- Hero -->
-    <div class="hero" style="max-width:1100px;margin:0 auto;padding:100px 28px 80px;display:flex;flex-direction:column;gap:26px;align-items:flex-start">
-      <span style="font-size:14px;color:#4F46E5;font-weight:500">Hidden jobs · Recently funded startups · Founder posts</span>
-      <h1 style="margin:0;font-weight:600;font-size:74px;line-height:1.02;letter-spacing:-0.04em;max-width:840px">Find the startup jobs nobody posted.</h1>
-      <p style="margin:0;font-size:20px;line-height:1.6;color:#6B6B6B;max-width:580px">Search hidden ATS roles, founder posts and newly funded startups in one place. Reach the founder first.</p>
+    <div class="hero" style="max-width:1100px;margin:0 auto;padding:100px 28px 80px;display:flex;flex-direction:column;gap:28px;align-items:flex-start">
+      <span style="font-size:14px;color:#4F46E5;font-weight:500">Hidden jobs · Funding signals · Founder posts</span>
+      <h1 style="margin:0;font-weight:600;font-size:76px;line-height:1.02;letter-spacing:-0.04em;max-width:820px">Find the startup jobs nobody posted.</h1>
+      <p style="margin:0;font-size:20px;line-height:1.6;color:#6B6B6B;max-width:560px">Search hidden ATS roles, founder posts and fresh funding news in one place. Reach the founder first.</p>
       <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:6px">
-        <button class="b hero-cta-primary" onclick="openApp('all')" style="background:#4F46E5;color:#fff;font-weight:500;font-size:16px;padding:15px 26px;border-radius:10px">Start finding leads</button>
-        <a class="b" href="#how" style="border:1px solid #E5E5E5;background:#fff;font-weight:500;font-size:16px;padding:15px 26px;border-radius:10px">How it works</a>
+        <button class="b btn-primary-sheen hero-cta-pulse" onclick="openApp('all')" style="font-weight:500;font-size:16px;padding:15px 26px;border-radius:10px">Start finding leads</button>
+        <button class="b" onclick="openApp('funding')" style="border:1px solid #E5E5E5;background:#fff;color:#111;font-weight:500;font-size:16px;padding:15px 26px;border-radius:10px">Funded Startups</button>
+        <a class="b" href="#how" style="border:1px solid #E5E5E5;background:#fff;color:#111;font-weight:500;font-size:16px;padding:15px 26px;border-radius:10px">How it works</a>
       </div>
     </div>
 
-    <!-- Live Preview List -->
-    <div style="max-width:1100px;margin:0 auto;padding:0 28px 90px">
-      <div id="landing-preview" class="lst lst-anim">
-        <div class="lst-row" onclick="openApp('jobs')" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:20px 24px;border-bottom:1px solid #E5E5E5;flex-wrap:wrap;gap:8px">
+    <!-- Preview List -->
+    <div style="max-width:1100px;margin:0 auto;padding:0 28px 100px">
+      <div class="lst" style="border:1px solid #E5E5E5;border-radius:16px;overflow:hidden">
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:20px 24px;border-bottom:1px solid #E5E5E5;flex-wrap:wrap;gap:8px">
           <b>Founding Growth Lead</b>
-          <span style="color:#6B6B6B;font-size:14px">Hidden job · AshbyHQ · Remote</span>
-          <span class="score-blink" style="color:#4F46E5;font-weight:600">Score 7</span>
+          <span style="color:#6B6B6B;font-size:14px">Hidden job · Ashby · Remote</span>
+          <span style="color:#4F46E5;font-weight:600">Score 7</span>
         </div>
-        <div class="lst-row" onclick="openApp('funding')" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:20px 24px;border-bottom:1px solid #E5E5E5;flex-wrap:wrap;gap:8px">
-          <b>Seed &amp; Series A rounds (2026)</b>
-          <span style="color:#6B6B6B;font-size:14px">Recently funded startups · TechCrunch, Inc42, Sifted</span>
-          <span class="score-blink" style="color:#4F46E5;font-weight:600">Score 8</span>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:20px 24px;border-bottom:1px solid #E5E5E5;flex-wrap:wrap;gap:8px">
+          <b>Seed round announced</b>
+          <span style="color:#6B6B6B;font-size:14px">Funding signal · AI</span>
+          <span style="color:#4F46E5;font-weight:600">Score 6</span>
         </div>
-        <div class="lst-row" onclick="openApp('jobs')" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:20px 24px;flex-wrap:wrap;gap:8px">
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:20px 24px;flex-wrap:wrap;gap:8px">
           <b>Hiring our first engineer</b>
-          <span style="color:#6B6B6B;font-size:14px">Founder post · Hacker News &amp; YC Launch HN</span>
-          <span class="score-blink" style="color:#4F46E5;font-weight:600">Score 5</span>
+          <span style="color:#6B6B6B;font-size:14px">Founder post · Hacker News</span>
+          <span style="color:#4F46E5;font-weight:600">Score 4</span>
         </div>
       </div>
     </div>
 
     <!-- Marquee -->
-    <div style="border-top:1px solid #E5E5E5;border-bottom:1px solid #E5E5E5;overflow:hidden;padding:26px 0;margin-bottom:80px;font-size:26px;font-weight:600;letter-spacing:-0.02em;color:#6B6B6B;background:#fff">
+    <div class="mq-wrap" style="border-top:1px solid #E5E5E5;border-bottom:1px solid #E5E5E5;overflow:hidden;padding:26px 0;margin-bottom:80px;font-size:26px;font-weight:600;letter-spacing:-0.02em;color:#6B6B6B">
       <div class="mq">
-        <span>AshbyHQ</span><span style="color:#4F46E5">●</span>
+        <span>Ashby</span><span style="color:#4F46E5">●</span>
         <span>Greenhouse</span><span style="color:#4F46E5">●</span>
         <span>Hacker News</span><span style="color:#4F46E5">●</span>
-        <span>YC Launch HN</span><span style="color:#4F46E5">●</span>
-        <span>TechCrunch</span><span style="color:#4F46E5">●</span>
-        <span>Inc42</span><span style="color:#4F46E5">●</span>
-        <span>YourStory</span><span style="color:#4F46E5">●</span>
-        <span>Sifted</span><span style="color:#4F46E5">●</span>
-        <span>AshbyHQ</span><span style="color:#4F46E5">●</span>
+        <span>Funding news</span><span style="color:#4F46E5">●</span>
+        <span>Ashby</span><span style="color:#4F46E5">●</span>
         <span>Greenhouse</span><span style="color:#4F46E5">●</span>
         <span>Hacker News</span><span style="color:#4F46E5">●</span>
-        <span>YC Launch HN</span><span style="color:#4F46E5">●</span>
-        <span>TechCrunch</span><span style="color:#4F46E5">●</span>
-        <span>Inc42</span><span style="color:#4F46E5">●</span>
-        <span>YourStory</span><span style="color:#4F46E5">●</span>
-        <span>Sifted</span><span style="color:#4F46E5">●</span>
+        <span>Funding news</span><span style="color:#4F46E5">●</span>
       </div>
     </div>
 
     <!-- Features Grid -->
-    <div class="feat" style="max-width:1100px;margin:0 auto;padding:80px 28px 100px;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:40px">
-      <div class="card" onclick="openApp('jobs')" style="cursor:pointer">
+    <div class="feat" style="max-width:1100px;margin:0 auto;padding:0 28px 100px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:40px;border-top:1px solid #E5E5E5;padding-top:80px">
+      <div class="card">
         <div style="color:#4F46E5;font-weight:600;font-size:14px">01</div>
         <h3 style="margin:10px 0 8px;font-size:22px;font-weight:600">Hidden jobs</h3>
-        <p style="margin:0;color:#6B6B6B;line-height:1.6">Roles on AshbyHQ, Greenhouse, Remotive, Arbeitnow and Himalayas that never reach crowded boards.</p>
+        <p style="margin:0;color:#6B6B6B;line-height:1.6">Roles on Ashby and Greenhouse that never reach big job boards.</p>
       </div>
-      <div class="card" onclick="openApp('funding')" style="cursor:pointer">
+      <div class="card">
         <div style="color:#4F46E5;font-weight:600;font-size:14px">02</div>
-        <h3 style="margin:10px 0 8px;font-size:22px;font-weight:600">Funded startups</h3>
-        <p style="margin:0;color:#6B6B6B;line-height:1.6">Deduplicated startups funded in 1m, 3m, 6m or 2026 with exact source and contact targets.</p>
+        <h3 style="margin:10px 0 8px;font-size:22px;font-weight:600">Funding signals</h3>
+        <p style="margin:0;color:#6B6B6B;line-height:1.6">Newly funded startups, right when they start hiring.</p>
       </div>
-      <div class="card" onclick="openApp('jobs')" style="cursor:pointer">
+      <div class="card">
         <div style="color:#4F46E5;font-weight:600;font-size:14px">03</div>
         <h3 style="margin:10px 0 8px;font-size:22px;font-weight:600">Founder posts</h3>
-        <p style="margin:0;color:#6B6B6B;line-height:1.6">Hacker News Who is Hiring and YC Launch HN threads where founders hire directly.</p>
+        <p style="margin:0;color:#6B6B6B;line-height:1.6">Hacker News posts where founders say they are hiring.</p>
       </div>
-      <div class="card" onclick="openApp('all')" style="cursor:pointer">
+      <div class="card">
         <div style="color:#4F46E5;font-weight:600;font-size:14px">04</div>
-        <h3 style="margin:10px 0 8px;font-size:22px;font-weight:600">Reach out first</h3>
-        <p style="margin:0;color:#6B6B6B;line-height:1.6">Find who to contact, open LinkedIn, email directly, copy a tailored pitch, or export CSV.</p>
+        <h3 style="margin:10px 0 8px;font-size:22px;font-weight:600">Score and export</h3>
+        <p style="margin:0;color:#6B6B6B;line-height:1.6">Rank by fit, copy an outreach template, download CSV.</p>
       </div>
     </div>
 
@@ -365,161 +550,150 @@
     <div id="how" style="max-width:1100px;margin:0 auto;padding:80px 28px;border-top:1px solid #E5E5E5;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:40px">
       <h2 style="margin:0;font-size:44px;font-weight:600;letter-spacing:-0.03em;line-height:1.1">Search, filter, reach out.</h2>
       <div style="display:flex;flex-direction:column;gap:22px;font-size:18px;line-height:1.5">
-        <div><b>Pick a mode or preset.</b> <span style="color:#6B6B6B">Search hidden jobs, recently funded startups, or both at once.</span></div>
-        <div><b>Run live on-demand.</b> <span style="color:#6B6B6B">Pulls fresh startup signals from 15+ ATS boards, HN &amp; funding feeds in seconds.</span></div>
-        <div><b>Contact the decision maker.</b> <span style="color:#6B6B6B">Filter by timeframe or source, copy your outreach pitch, or export to CSV.</span></div>
+        <div><b>Pick roles.</b> <span style="color:#6B6B6B">Type your own or use a preset.</span></div>
+        <div><b>Run the search.</b> <span style="color:#6B6B6B">Boards, posts and news at once.</span></div>
+        <div><b>Reach out first.</b> <span style="color:#6B6B6B">Filter by score and send.</span></div>
       </div>
     </div>
 
-    <!-- Bottom CTA -->
+    <!-- Dark CTA -->
     <div style="max-width:1100px;margin:0 auto;padding:0 28px 90px">
-      <div style="background:#111;color:#fff;border-radius:20px;padding:72px 32px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:26px">
+      <div class="dark-cta" style="background:#111;color:#fff;border-radius:20px;padding:72px 32px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:26px">
         <h2 style="margin:0;font-size:48px;font-weight:600;letter-spacing:-0.03em;line-height:1.1;max-width:620px">Be the first founder email they read.</h2>
-        <button class="b" onclick="openApp('all')" style="background:#4F46E5;color:#fff;font-weight:500;font-size:16px;padding:15px 28px;border-radius:10px">Start finding leads</button>
+        <button class="b btn-primary-sheen" onclick="openApp('all')" style="font-weight:500;font-size:16px;padding:15px 28px;border-radius:10px">Start finding leads</button>
       </div>
     </div>
 
     <!-- Footer -->
     <div style="max-width:1100px;margin:0 auto;padding:0 28px 40px;color:#6B6B6B;font-size:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px">
-      <span>Startup Prospect Finder · Open Source (MIT)</span>
-      <a href="https://github.com/aryaveerchauhan12/startup-prospects-finder" target="_blank" rel="noopener">github.com/aryaveerchauhan12/startup-prospects-finder</a>
+      <span>Startup Prospect Finder</span>
+      <a href="#app" onclick="openApp('all');return false;">startup-prospects-finder.vercel.app</a>
     </div>
   </div>
 
   <!-- ==================== APP DASHBOARD VIEW ==================== -->
   <div id="view-app" class="hidden" style="background:#fff;color:#111;min-height:100vh">
-    <!-- Top Bar -->
-    <div style="padding:18px 28px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #E5E5E5;flex-wrap:wrap;gap:12px">
-      <div style="display:flex;align-items:center;gap:16px">
-        <a href="#top" onclick="openLanding();return false;" style="font-weight:600;font-size:18px;display:flex;align-items:center;gap:10px">
-          <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
-            <rect width="40" height="40" rx="11" fill="#4F46E5"></rect>
-            <circle cx="18" cy="18" r="8.5" fill="none" stroke="#fff" stroke-width="3"></circle>
-            <path d="M24.5 24.5L31 31" stroke="#fff" stroke-width="3.6" stroke-linecap="round"></path>
-            <circle class="ping" cx="18" cy="18" r="2.6" fill="#fff"></circle>
-            <g class="orb"><circle cx="18" cy="9.5" r="2.4" fill="#111" stroke="#fff" stroke-width="1.2"></circle></g>
-          </svg>
-          <span style="font-size:21px;letter-spacing:-0.03em">Prospect<span style="color:#4F46E5">Finder</span></span>
-        </a>
-        <span id="status-pill" class="badge-tag indigo">Ready</span>
-      </div>
-      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-        <button class="b" onclick="openLanding()" style="border:1px solid #E5E5E5;background:#fff;border-radius:8px;padding:10px 16px;font-size:14px;font-weight:500">Overview</button>
-        <button class="b" onclick="downloadFilteredCsv()" style="border:1px solid #E5E5E5;background:#fff;border-radius:8px;padding:10px 16px;font-size:14px;font-weight:500">Download CSV</button>
+    <!-- Top App Header -->
+    <div style="padding:18px 32px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #EDEDF2;flex-wrap:wrap;gap:12px">
+      <a href="#top" onclick="openLanding();return false;" style="font-weight:600;display:flex;align-items:center;gap:10px">
+        <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+          <rect width="40" height="40" rx="11" fill="#4F46E5"></rect>
+          <circle cx="18" cy="18" r="8.5" fill="none" stroke="#fff" stroke-width="3"></circle>
+          <path d="M24.5 24.5L31 31" stroke="#fff" stroke-width="3.6" stroke-linecap="round"></path>
+          <circle class="ping" cx="18" cy="18" r="2.6" fill="#fff"></circle>
+          <g class="orb"><circle cx="18" cy="9.5" r="2.4" fill="#111" stroke="#fff" stroke-width="1.2"></circle></g>
+        </svg>
+        <span style="font-size:21px;letter-spacing:-0.03em">Prospect<span style="color:#4F46E5">Finder</span></span>
+      </a>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <span id="status-pill" style="padding:8px 14px;border-radius:999px;font-size:13px;font-weight:500;background:#F3F3F7;color:#6B6B6B">Ready</span>
+        <button class="b" onclick="downloadFilteredCsv()" style="border:1px solid #E5E5E5;background:#fff;color:#111;border-radius:8px;padding:10px 16px;font-size:14px;font-weight:500">Download CSV</button>
       </div>
     </div>
 
-    <div style="max-width:1100px;margin:0 auto;padding:42px 28px 80px;display:flex;flex-direction:column;gap:28px">
-      <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px">
+    <!-- Main Dashboard Container -->
+    <div class="pg" style="max-width:1200px;margin:0 auto;padding:48px 32px 80px;display:flex;flex-direction:column;gap:36px">
+      <!-- Title & Live Stats -->
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px">
         <div>
-          <h1 style="margin:0;font-size:42px;font-weight:600;letter-spacing:-0.03em">Find your next lead</h1>
-          <p id="subtitle-text" style="margin:8px 0 0;color:#6B6B6B;font-size:15px">Search live across ATS boards, founder posts, and recently funded startups.</p>
+          <h1 style="margin:0;font-size:40px;font-weight:600;letter-spacing:-0.03em">Find your next lead</h1>
+          <p id="run-status" style="margin:10px 0 0;color:#6B6B6B;font-size:16px">Hidden jobs, founder posts and funding signals, ranked by fit.</p>
+        </div>
+        <div style="display:flex;gap:28px;font-size:14px;color:#6B6B6B">
+          <span><b id="stat-total" style="font-size:22px;color:#4F46E5;font-weight:600">0</b> leads</span>
+          <span><b id="stat-jobs" style="font-size:22px;color:#111;font-weight:600">0</b> hidden jobs</span>
+          <span><b id="stat-funding" style="font-size:22px;color:#111;font-weight:600">0</b> funding</span>
         </div>
       </div>
 
-      <!-- Stats Bar -->
-      <div class="stats" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));border:1px solid #E5E5E5;border-radius:14px;overflow:hidden">
-        <div style="padding:22px">
-          <div style="color:#6B6B6B;font-size:14px">Matching Leads</div>
-          <div id="stat-total" class="stat-val" style="font-size:40px;font-weight:600;color:#4F46E5;margin-top:4px">0</div>
-        </div>
-        <div class="stat-border" style="padding:22px;border-left:1px solid #E5E5E5">
-          <div style="color:#6B6B6B;font-size:14px">Hidden Jobs</div>
-          <div id="stat-jobs" style="font-size:40px;font-weight:600;margin-top:4px">0</div>
-        </div>
-        <div class="stat-border" style="padding:22px;border-left:1px solid #E5E5E5">
-          <div style="color:#6B6B6B;font-size:14px">Funded Startups</div>
-          <div id="stat-funding" style="font-size:40px;font-weight:600;margin-top:4px">0</div>
-        </div>
-      </div>
-
-      <!-- Search & Presets Card -->
-      <div style="border:1px solid #E5E5E5;border-radius:14px;padding:26px;display:flex;flex-direction:column;gap:20px;background:#fff">
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px">
-          <label style="display:flex;flex-direction:column;gap:7px;font-size:13px;font-weight:500;color:#6B6B6B">
+      <!-- Two-Column Workspace -->
+      <div style="display:flex;gap:32px;align-items:flex-start;flex-wrap:wrap">
+        <!-- Left Search Sidebar -->
+        <div style="flex:0 0 310px;max-width:100%;box-sizing:border-box;border:1px solid #EDEDF2;border-radius:16px;padding:28px;display:flex;flex-direction:column;gap:22px">
+          <div style="font-size:18px;font-weight:600">Search</div>
+          <label style="display:flex;flex-direction:column;gap:8px;font-size:14px;font-weight:500">
             Roles
-            <input id="in-roles" class="field-input" value="growth, marketing, gtm, founder's office, content, community" placeholder="e.g. growth, engineer, all" />
+            <input id="in-roles" class="sidebar-input" value="growth, marketing, gtm, founder's office, content, community" placeholder="e.g. growth, gtm, engineer">
           </label>
-          <label style="display:flex;flex-direction:column;gap:7px;font-size:13px;font-weight:500;color:#6B6B6B">
+          <label style="display:flex;flex-direction:column;gap:8px;font-size:14px;font-weight:500">
             Industry / topics
-            <input id="in-topics" class="field-input" value="ai, saas, fintech, b2b" placeholder="e.g. ai, fintech, all" />
+            <input id="in-topics" class="sidebar-input" value="ai, saas, fintech, b2b" placeholder="e.g. ai, fintech, saas">
           </label>
-          <label style="display:flex;flex-direction:column;gap:7px;font-size:13px;font-weight:500;color:#6B6B6B">
+          <label style="display:flex;flex-direction:column;gap:8px;font-size:14px;font-weight:500">
             Locations
-            <input id="in-locations" class="field-input" value="remote, india, global" placeholder="e.g. remote, india, any" />
+            <input id="in-locations" class="sidebar-input" value="remote, india, global" placeholder="e.g. remote, india, us">
           </label>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div style="font-size:14px;font-weight:500">Quick presets</div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px">
+              <button type="button" class="chip active" onclick="runPreset('growth', this)">Growth &amp; GTM</button>
+              <button type="button" class="chip" onclick="runPreset('founders_office', this)">Founder's Office</button>
+              <button type="button" class="chip" onclick="runPreset('ai', this)">AI Startups</button>
+              <button type="button" class="chip" onclick="runPreset('product', this)">Product &amp; Design</button>
+              <button type="button" class="chip" onclick="runPreset('creator', this)">Creator / UGC</button>
+              <button type="button" class="chip" onclick="runPreset('all_global', this)">All Global Startups (1,000+)</button>
+            </div>
+          </div>
+          <button id="btn-run" class="b btn-primary-sheen" onclick="runAutomation()" style="font-weight:500;text-align:center;padding:15px;border-radius:10px;font-size:15px;width:100%">Start finding leads</button>
         </div>
 
-        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
-          <button class="chip active" data-preset="growth" onclick="runPreset('growth', this)">Growth &amp; GTM</button>
-          <button class="chip" data-preset="founders_office" onclick="runPreset('founders_office', this)">Founder's Office</button>
-          <button class="chip" data-preset="ai" onclick="runPreset('ai', this)">AI Startups</button>
-          <button class="chip" data-preset="product" onclick="runPreset('product', this)">Product &amp; Design</button>
-          <button class="chip" data-preset="creator" onclick="runPreset('creator', this)">Creator / UGC</button>
-          <button class="chip" data-preset="all_global" onclick="runPreset('all_global', this)">All Global Startups (1,000+)</button>
-        </div>
+        <!-- Right Leads Column -->
+        <div style="flex:1 1 520px;min-width:0;display:flex;flex-direction:column;gap:18px">
+          <!-- Mode Switcher & Filter Controls -->
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+            <div class="seg-bar">
+              <button type="button" class="mode-pill active" data-goal="all" onclick="setGoal('all', this)">All Opportunities</button>
+              <button type="button" class="mode-pill" data-goal="jobs" onclick="setGoal('jobs', this)">Hidden Jobs &amp; Internships</button>
+              <button type="button" class="mode-pill" data-goal="funding" onclick="setGoal('funding', this)">Recently Funded Startups</button>
+            </div>
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+              <select id="f-source" class="ctrl-input" onchange="visibleLimit=PAGE_SIZE;applyFilters()">
+                <option value="all">All sources</option>
+                <option value="ashby">AshbyHQ</option>
+                <option value="greenhouse">Greenhouse</option>
+                <option value="hn">Hacker News</option>
+                <option value="YC Launch HN">YC Launch HN</option>
+                <option value="TechCrunch">TechCrunch</option>
+                <option value="Inc42">Inc42</option>
+                <option value="YourStory">YourStory</option>
+                <option value="Sifted">Sifted</option>
+                <option value="arbeitnow">Arbeitnow</option>
+                <option value="jobicy">Jobicy</option>
+                <option value="remotive">Remotive</option>
+                <option value="remoteok">RemoteOK</option>
+                <option value="himalayas">Himalayas</option>
+                <option value="workingnomads">Working Nomads</option>
+              </select>
+              <input id="f-search" class="ctrl-input" placeholder="Filter company, role..." oninput="visibleLimit=PAGE_SIZE;applyFilters()" style="min-width:170px">
+            </div>
+          </div>
 
-        <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
-          <button id="btn-run" class="b" onclick="runAutomation()" style="background:#111;color:#fff;font-weight:500;font-size:15px;padding:13px 24px;border-radius:10px">Start finding leads</button>
-          <span id="run-status" style="font-size:14px;color:#6B6B6B"></span>
-        </div>
-      </div>
+          <!-- Funding Timeframe Bar -->
+          <div id="timeframe-bar" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <span style="font-size:13px;color:#6B6B6B;font-weight:500;margin-right:4px">Funded timeframe:</span>
+            <button type="button" class="tf-pill active" onclick="setTimeframe('2026', this)">This Year (2026)</button>
+            <button type="button" class="tf-pill" onclick="setTimeframe('6m', this)">Last 6 Months</button>
+            <button type="button" class="tf-pill" onclick="setTimeframe('3m', this)">Last 3 Months</button>
+            <button type="button" class="tf-pill" onclick="setTimeframe('1m', this)">Last 1 Month</button>
+            <button type="button" class="tf-pill" onclick="setTimeframe('all', this)">Any Time</button>
+          </div>
 
-      <!-- Goal Mode + Timeframe + Source + Search Filters -->
-      <div style="display:flex;flex-direction:column;gap:14px">
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-          <button class="mode-pill active" data-goal="all" onclick="setGoal('all', this)">All Opportunities</button>
-          <button class="mode-pill" data-goal="jobs" onclick="setGoal('jobs', this)">Find Hidden Jobs &amp; Internships</button>
-          <button class="mode-pill" data-goal="funding" onclick="setGoal('funding', this)">Recently Funded Startups</button>
+          <!-- Count -->
+          <div id="showing-count" style="font-size:14px;color:#6B6B6B">Loading leads...</div>
 
-          <div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-            <select id="f-source" onchange="applyFilters()" style="padding:9px 12px;border:1px solid #E5E5E5;border-radius:8px;font-size:14px;background:#fff;color:#111;outline:none">
-              <option value="all">All Sources</option>
-              <option value="ashby">AshbyHQ</option>
-              <option value="greenhouse">Greenhouse</option>
-              <option value="hn">Hacker News</option>
-              <option value="YC Launch HN">YC Launch HN</option>
-              <option value="TechCrunch">TechCrunch</option>
-              <option value="Inc42">Inc42</option>
-              <option value="YourStory">YourStory</option>
-              <option value="Sifted">Sifted</option>
-              <option value="arbeitnow">Arbeitnow</option>
-              <option value="jobicy">Jobicy</option>
-              <option value="remotive">Remotive</option>
-              <option value="remoteok">RemoteOK</option>
-              <option value="himalayas">Himalayas</option>
-              <option value="workingnomads">Working Nomads</option>
-            </select>
-            <input id="f-search" oninput="applyFilters()" placeholder="Filter startup, role, contact..." style="padding:9px 14px;border:1px solid #E5E5E5;border-radius:8px;font-size:14px;min-width:220px;outline:none" />
+          <!-- Results List -->
+          <div id="results-list" style="border:1px solid #EDEDF2;border-radius:16px;overflow:hidden;background:#fff"></div>
+
+          <!-- Pagination -->
+          <div id="pagination-bar" class="hidden" style="display:flex;justify-content:center;padding-top:8px">
+            <button id="btn-load-more" class="b" onclick="showMore()" style="border:1px solid #E5E5E5;background:#fff;color:#111;border-radius:10px;padding:12px 24px;font-size:14px;font-weight:500">Load More</button>
           </div>
         </div>
-
-        <!-- Funding Timeframe Filter Row -->
-        <div id="timeframe-bar" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:12px 16px;border:1px solid #E5E5E5;border-radius:10px;background:#FAFAFC">
-          <span style="font-size:13px;font-weight:500;color:#6B6B6B;margin-right:4px">Funding timeframe:</span>
-          <button class="tf-pill active" data-tf="2026" onclick="setTimeframe('2026', this)">This Year (2026)</button>
-          <button class="tf-pill" data-tf="6m" onclick="setTimeframe('6m', this)">Last 6 Months</button>
-          <button class="tf-pill" data-tf="3m" onclick="setTimeframe('3m', this)">Last 3 Months</button>
-          <button class="tf-pill" data-tf="1m" onclick="setTimeframe('1m', this)">Last 1 Month</button>
-          <button class="tf-pill" data-tf="all" onclick="setTimeframe('all', this)">Any Time</button>
-        </div>
-      </div>
-
-      <!-- Results List -->
-      <div id="results-list" class="lst">
-        <div style="padding:40px 24px;text-align:center;color:#6B6B6B;font-size:15px">Loading startup leads...</div>
-      </div>
-
-      <!-- Pagination -->
-      <div id="pagination-bar" class="hidden" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
-        <span id="showing-count" style="font-size:14px;color:#6B6B6B"></span>
-        <button id="btn-load-more" class="b" onclick="showMore()" style="border:1px solid #E5E5E5;background:#fff;border-radius:8px;padding:10px 20px;font-size:14px;font-weight:500">Load More</button>
       </div>
     </div>
   </div>
 
-  <!-- Toast Notification -->
-  <div id="toast" style="position:fixed;bottom:24px;right:24px;background:#111;color:#fff;padding:12px 18px;border-radius:10px;font-size:14px;font-weight:500;opacity:0;pointer-events:none;transition:opacity .2s ease;z-index:1000">Copied to clipboard</div>
+  <div id="toast"></div>
 
   <script>
     // ==================== STATE ====================
@@ -570,6 +744,8 @@
       const landing = document.getElementById('view-landing');
       const maskEl = document.getElementById('bg-mask');
       const glowEl = document.getElementById('bg-glow');
+      const dotEl = document.getElementById('bg-dot');
+      const ringEl = document.getElementById('bg-ring');
       const layers = landing.querySelectorAll('[data-parallax]');
 
       landing.addEventListener('mousemove', function(e) {
@@ -581,6 +757,8 @@
         maskEl.style.webkitMaskImage = maskVal;
         maskEl.style.maskImage = maskVal;
         glowEl.style.transform = 'translate(' + (x - 300) + 'px,' + (y - 300) + 'px)';
+        dotEl.style.transform = 'translate(' + (x - 6) + 'px,' + (y - 6) + 'px)';
+        ringEl.style.transform = 'translate(' + (x - 22) + 'px,' + (y - 22) + 'px)';
 
         const nx = Math.max(-1, Math.min(1, (x - 680) / 680));
         const ny = Math.max(-1, Math.min(1, (y - 500) / 700));
@@ -897,11 +1075,12 @@
       if (!filteredRows.length) {
         container.innerHTML = '<div style="padding:44px 24px;text-align:center;color:#6B6B6B;font-size:15px">No matching leads found for these filters. Try widening your timeframe or clicking <b>All Global Startups (1,000+)</b>.</div>';
         pagBar.classList.add('hidden');
+        countEl.textContent = 'Showing 0 leads';
         return;
       }
 
       const slice = filteredRows.slice(0, visibleLimit);
-      container.innerHTML = slice.map((row, idx) => renderCardHtml(row, idx, idx === slice.length - 1)).join('');
+      container.innerHTML = slice.map((row, idx) => renderCardHtml(row, idx)).join('');
 
       pagBar.classList.remove('hidden');
       countEl.textContent = 'Showing ' + slice.length + ' of ' + filteredRows.length + ' leads';
@@ -918,14 +1097,14 @@
       renderResults();
     }
 
-    function renderCardHtml(row, idx, isLast) {
+    function renderCardHtml(row, idx) {
       const isFunding = row.type === 'funding';
       const sourceLabel = formatSource(row.source, row.company);
       const company = row.company || 'Startup';
       const headline = row.headline || (isFunding ? 'Recently funded startup' : 'Open role');
       const contact = row.contact_target || 'Founder / Hiring Lead';
       const dateStr = row.date ? row.date.slice(0, 10) : '';
-      const borderStyle = isLast ? '' : 'border-bottom:1px solid #E5E5E5;';
+      const primaryLabel = isFunding ? 'Read news' : (String(row.source || '').toLowerCase() === 'hn' ? 'Open post' : 'View job');
 
       const liUrl = row.linkedin_search || ('https://www.linkedin.com/search/results/people/?keywords=' + encodeURIComponent(company + ' Founder'));
       const mailHref = row.email
@@ -933,30 +1112,28 @@
         : '';
 
       return (
-        '<div class="lst-row" style="padding:22px 24px;' + borderStyle + 'display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:16px">' +
-          '<div style="flex:1;min-width:260px;display:flex;flex-direction:column;gap:8px">' +
-            '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' +
-              '<span class="badge-tag ' + (isFunding ? 'green' : 'indigo') + '">' + (isFunding ? 'Funded Startup' : 'Hidden Job') + '</span>' +
+        '<div class="row">' +
+          '<div style="flex:1 1 260px;min-width:0">' +
+            '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">' +
+              '<span class="badge-tag ' + (isFunding ? 'green' : 'indigo') + '">' + (isFunding ? 'Funding signal' : 'Hidden job') + '</span>' +
               '<span class="badge-tag">' + esc(sourceLabel) + '</span>' +
               (dateStr ? '<span style="font-size:12px;color:#6B6B6B">' + esc(dateStr) + '</span>' : '') +
             '</div>' +
-            '<div style="font-size:18px;font-weight:600;color:#111;line-height:1.35">' +
+            '<div style="font-size:17px;font-weight:600;color:#111;line-height:1.35">' +
               esc(company) + ' <span style="font-weight:400;color:#6B6B6B">·</span> <span style="font-weight:500">' + esc(headline) + '</span>' +
             '</div>' +
-            '<div style="font-size:14px;color:#6B6B6B;display:flex;flex-wrap:wrap;gap:14px;align-items:center">' +
-              '<span><b style="color:#111;font-weight:500">Who to contact:</b> ' + esc(contact) + '</span>' +
+            '<div style="font-size:13px;color:#6B6B6B;margin-top:6px;display:flex;flex-wrap:wrap;gap:12px;align-items:center">' +
+              '<span><b style="color:#111;font-weight:500">Contact:</b> ' + esc(contact) + '</span>' +
               (row.email ? '<span><b style="color:#111;font-weight:500">Email:</b> ' + esc(row.email) + '</span>' : '') +
               (row.website ? '<a href="' + esc(row.website) + '" target="_blank" rel="noopener" style="color:#4F46E5;text-decoration:underline">Website</a>' : '') +
             '</div>' +
           '</div>' +
-          '<div style="display:flex;flex-direction:column;align-items:flex-end;gap:10px;min-width:220px">' +
-            '<b style="color:#4F46E5;font-size:15px">Score ' + esc(row.score || 0) + '</b>' +
-            '<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">' +
-              '<a class="lead-action" href="' + esc(liUrl) + '" target="_blank" rel="noopener">LinkedIn</a>' +
-              (mailHref ? '<a class="lead-action primary" href="' + esc(mailHref) + '">Email Now</a>' : '') +
-              '<button class="lead-action" onclick="copyOutreach(' + idx + ')">Copy Pitch</button>' +
-              (row.link ? '<a class="lead-action" href="' + esc(row.link) + '" target="_blank" rel="noopener">Source ↗</a>' : '') +
-            '</div>' +
+          '<div class="score-ring" title="Fit Score">' + esc(row.score || 0) + '</div>' +
+          '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+            (row.link ? '<a class="lead-action dark" href="' + esc(row.link) + '" target="_blank" rel="noopener">' + primaryLabel + '</a>' : '') +
+            (mailHref ? '<a class="lead-action indigo" href="' + esc(mailHref) + '">Email Now</a>' : '') +
+            '<a class="lead-action" href="' + esc(liUrl) + '" target="_blank" rel="noopener">LinkedIn</a>' +
+            '<button type="button" class="lead-action" onclick="copyOutreach(' + idx + ')">Copy outreach</button>' +
           '</div>' +
         '</div>'
       );
