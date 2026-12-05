@@ -3,513 +3,1007 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Startup Prospect Finder — Open-Source Startup Leads &amp; Hidden Jobs</title>
+  <title>ProspectFinder — Hidden Startup Jobs &amp; Funded Startup Leads</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
-    :root {
-      --bg: #0b0f19;
-      --card: #131926;
-      --border: #232d42;
-      --text: #e6edf7;
-      --muted: #93a4bf;
-      --accent: #6366f1;
-      --accent-hover: #4f46e5;
-      --green: #10b981;
-      --amber: #f59e0b;
-      --blue: #38bdf8;
-    }
-    * { box-sizing: border-box; }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
+      background: #fff;
+      color: #111;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
     }
-    .container { max-width: 1180px; margin: 0 auto; padding: 26px 20px 60px; }
-    header {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      gap: 16px; margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 18px;
-    }
-    h1 { margin: 0; font-size: 1.65rem; letter-spacing: -0.02em; }
-    .subtitle { margin: 4px 0 0; color: var(--muted); font-size: 0.93rem; }
-    .header-links { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-    .stats { display: flex; gap: 10px; flex-wrap: wrap; }
-    .stat {
-      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
-      padding: 8px 14px; font-size: 0.85rem; color: var(--muted);
-    }
-    .stat strong { color: var(--text); font-size: 1.05rem; margin-right: 4px; }
+    a { color: inherit; text-decoration: none; }
+    button, input, select { font-family: inherit; }
 
-    .goals {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 12px; margin-bottom: 18px;
+    /* Keyframes from design */
+    @keyframes up {
+      from { opacity: 0; transform: translateY(22px); }
+      to { opacity: 1; transform: translateY(0); }
     }
-    .goal-card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
-      padding: 14px 16px; cursor: pointer; text-align: left; transition: 0.15s;
+    @keyframes slide {
+      from { opacity: 0; transform: translateX(-16px); }
+      to { opacity: 1; transform: translateX(0); }
     }
-    .goal-card:hover { border-color: #4f5d7a; }
-    .goal-card.active {
-      border-color: var(--accent); background: rgba(99, 102, 241, 0.12);
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: .88; transform: scale(1.02); }
     }
-    .goal-title { font-weight: 700; font-size: 0.96rem; color: #fff; margin-bottom: 3px; }
-    .goal-desc { font-size: 0.8rem; color: var(--muted); margin: 0; }
+    @keyframes grow {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+    @keyframes marq {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+    @keyframes shine {
+      to { background-position: -200% center; }
+    }
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: .35; }
+    }
+    @keyframes orbit {
+      to { transform: rotate(360deg); }
+    }
+    @keyframes pingk {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.7); }
+    }
+    @keyframes flt {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-28px); }
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    @keyframes spar {
+      from { transform: translateY(0); }
+      to { transform: translateY(-260px); }
+    }
 
-    .panel {
-      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-      padding: 18px; margin-bottom: 20px;
+    /* Shared Logo & Buttons */
+    .orb { transform-origin: 18px 18px; animation: orbit 3.5s linear infinite; }
+    .ping { transform-origin: 18px 18px; animation: pingk 2s ease-in-out infinite; }
+    .b {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      border: none;
+      transition: transform .2s ease, opacity .2s ease, background .2s ease, border-color .2s ease;
     }
-    .grid-inputs {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;
-    }
-    label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 5px; }
-    input, select {
-      width: 100%; padding: 9px 12px; border-radius: 8px;
-      border: 1px solid var(--border); background: #0d121d; color: var(--text);
-      font-size: 0.88rem;
-    }
-    input:focus, select:focus { outline: none; border-color: var(--accent); }
-    .actions-row {
-      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 14px;
-    }
-    button, .btn {
-      display: inline-flex; align-items: center; gap: 6px;
-      padding: 9px 15px; border-radius: 8px; border: 1px solid var(--border);
-      background: #1a2234; color: var(--text); font-size: 0.86rem; font-weight: 500;
-      cursor: pointer; text-decoration: none; transition: 0.15s;
-    }
-    button:hover, .btn:hover { background: #232e46; }
-    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
-    .btn-primary:hover { background: var(--accent-hover); }
-    .btn-linkedin { background: #0a66c2; border-color: #0a66c2; color: #fff; }
-    .btn-linkedin:hover { background: #09529b; }
-    .btn-email { background: #065f46; border-color: #059669; color: #ecfdf5; }
-    .btn-email:hover { background: #047857; }
-    .btn-sm { padding: 6px 11px; font-size: 0.8rem; }
-    .status-msg { font-size: 0.85rem; color: var(--blue); margin-left: auto; }
+    .b:hover { transform: translateY(-2px); }
+    .b:disabled { opacity: .6; cursor: not-allowed; transform: none; }
 
-    .cards {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(355px, 1fr)); gap: 16px;
+    /* Landing Page Animations */
+    .hero > * { opacity: 0; animation: up .7s cubic-bezier(.2,.7,.2,1) forwards; }
+    .hero > *:nth-child(1) { animation-delay: .05s; }
+    .hero > *:nth-child(2) { animation-delay: .15s; }
+    .hero > *:nth-child(3) { animation-delay: .28s; }
+    .hero > *:nth-child(4) { animation-delay: .4s; }
+    .hero h1 {
+      background: linear-gradient(90deg, #111 0%, #111 35%, #4F46E5 50%, #111 65%, #111 100%);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: up .7s cubic-bezier(.2,.7,.2,1) .15s forwards, shine 5s linear 1s infinite;
     }
-    .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-      padding: 18px; display: flex; flex-direction: column; gap: 10px;
+    .hero-cta-primary { animation: pulse 2.4s infinite; }
+
+    .lst { border: 1px solid #E5E5E5; border-radius: 16px; overflow: hidden; background: #fff; }
+    .lst-anim { animation: up .8s .55s cubic-bezier(.2,.7,.2,1) both; }
+    .lst-row { transition: background .2s; }
+    .lst-row:hover { background: #F6F6FF; }
+    .lst-anim .lst-row { opacity: 0; animation: slide .6s ease forwards; }
+    .lst-anim .lst-row:nth-child(1) { animation-delay: .7s; }
+    .lst-anim .lst-row:nth-child(2) { animation-delay: .85s; }
+    .lst-anim .lst-row:nth-child(3) { animation-delay: 1s; }
+    .score-blink { animation: blink 2.2s ease-in-out infinite; }
+
+    .card { transition: transform .25s ease, background .25s ease; }
+    .card:hover { transform: translateY(-6px); }
+
+    .mq { display: flex; width: max-content; animation: marq 24s linear infinite; }
+    .mq span { padding: 0 36px; white-space: nowrap; }
+
+    .flt { animation: flt 8s ease-in-out infinite; }
+    .flt2 { animation: flt 11s ease-in-out infinite reverse; }
+    .spin { animation: spin 36s linear infinite; }
+    @supports (animation-timeline: scroll()) {
+      .sp { animation: spar linear both; animation-timeline: scroll(root); }
     }
-    .card:hover { border-color: #3b4b6b; }
-    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-    .company { font-size: 1.12rem; font-weight: 700; margin: 0; color: #fff; }
-    .badge {
-      padding: 3px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 600; white-space: nowrap;
+
+    /* App Dashboard Styles */
+    .stats > div { opacity: 0; animation: up .6s ease forwards; }
+    .stats > div:nth-child(1) { animation-delay: .08s; }
+    .stats > div:nth-child(2) { animation-delay: .16s; }
+    .stats > div:nth-child(3) { animation-delay: .24s; }
+    .stats > div:first-child .stat-val { animation: blink 2.6s ease-in-out infinite; }
+
+    .chip {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid #E5E5E5;
+      background: #fff;
+      color: #111;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: transform .15s, background .15s, border-color .15s, color .15s;
     }
-    .badge-top { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35); }
-    .badge-strong { background: rgba(99, 102, 241, 0.2); color: #a5b4fc; border: 1px solid rgba(99, 102, 241, 0.4); }
-    .badge-hiring { background: rgba(56, 189, 248, 0.14); color: #7dd3fc; }
-    .badge-funding { background: rgba(245, 158, 11, 0.15); color: #fcd34d; }
-    .badge-source { background: #1c2436; color: var(--muted); }
-    .pills { display: flex; flex-wrap: wrap; gap: 6px; }
-    .headline { font-size: 0.9rem; color: #cbd5e1; margin: 0; }
-    .contact-box {
-      background: #0d121d; border: 1px solid var(--border); border-radius: 9px;
-      padding: 10px 12px; font-size: 0.82rem; color: var(--muted);
+    .chip:hover { transform: translateY(-2px); background: #EEF0FF; border-color: #C7D2FE; }
+    .chip.active { background: #4F46E5; color: #fff; border-color: #4F46E5; }
+
+    .mode-pill {
+      padding: 9px 16px;
+      border-radius: 8px;
+      border: 1px solid #E5E5E5;
+      background: #fff;
+      color: #111;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background .15s, color .15s, border-color .15s;
     }
-    .contact-box strong { color: var(--text); }
-    .pitch-box {
-      background: rgba(99, 102, 241, 0.08); border: 1px dashed rgba(99, 102, 241, 0.35);
-      border-radius: 9px; padding: 9px 11px; font-size: 0.8rem; color: #c7d2fe;
+    .mode-pill:hover { background: #F6F6FF; }
+    .mode-pill.active { background: #111; color: #fff; border-color: #111; }
+
+    .tf-pill {
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid #E5E5E5;
+      background: #fff;
+      color: #6B6B6B;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all .15s;
     }
-    .card-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 6px; }
-    .timeline {
-      position: relative; margin: 10px 0 0 14px; padding-left: 26px;
-      border-left: 2px solid var(--border); display: flex; flex-direction: column; gap: 18px;
+    .tf-pill:hover { background: #EEF0FF; color: #111; }
+    .tf-pill.active { background: #4F46E5; color: #fff; border-color: #4F46E5; }
+
+    .field-input {
+      width: 100%;
+      font-size: 15px;
+      padding: 12px 14px;
+      border: 1px solid #E5E5E5;
+      border-radius: 8px;
+      background: #fff;
+      color: #111;
+      outline: none;
+      transition: border-color .15s;
     }
-    .timeline-item { position: relative; }
-    .timeline-dot {
-      position: absolute; left: -33px; top: 18px; width: 12px; height: 12px;
-      border-radius: 50%; background: var(--amber); border: 2px solid var(--bg);
-      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.25);
+    .field-input:focus { border-color: #4F46E5; }
+
+    .lead-action {
+      font-size: 13px;
+      font-weight: 500;
+      padding: 7px 12px;
+      border-radius: 7px;
+      border: 1px solid #E5E5E5;
+      background: #fff;
+      color: #111;
+      cursor: pointer;
+      transition: background .15s, border-color .15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
     }
-    .timeline-date {
-      font-size: 0.78rem; font-weight: 600; color: var(--amber);
-      text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px;
+    .lead-action:hover { background: #F6F6FF; border-color: #C7D2FE; }
+    .lead-action.primary { background: #4F46E5; color: #fff; border-color: #4F46E5; }
+    .lead-action.primary:hover { background: #4338CA; }
+
+    .badge-tag {
+      display: inline-flex;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #F4F4F6;
+      color: #4B5563;
     }
-    .empty { text-align: center; color: var(--muted); padding: 48px 20px; }
-    .toast {
-      position: fixed; bottom: 20px; right: 20px; background: var(--green); color: #052e16;
-      padding: 10px 16px; border-radius: 8px; font-weight: 600; font-size: 0.86rem;
-      display: none; z-index: 99;
+    .badge-tag.indigo { background: #EEF0FF; color: #4F46E5; }
+    .badge-tag.green { background: #ECFDF5; color: #059669; }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 768px) {
+      .hero h1 { font-size: 46px !important; }
+      .hero { padding: 64px 20px 56px !important; }
+      .stat-border { border-left: none !important; border-top: 1px solid #E5E5E5; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; transition: none !important; opacity: 1 !important; transform: none !important; }
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div>
-        <h1>Startup Prospect Finder</h1>
-        <p class="subtitle">Open-source tool to find hidden startup roles, recently funded startups &amp; who to contact</p>
-      </div>
-      <div class="header-links">
-        <div class="stats">
-          <div class="stat"><strong id="stat-total">0</strong>Leads</div>
-          <div class="stat"><strong id="stat-hiring">0</strong>Hidden Roles</div>
-          <div class="stat"><strong id="stat-funding">0</strong>Funded Startups</div>
-        </div>
-        <a class="btn btn-sm" href="https://github.com/aryaveerchauhan12/startup-prospects-finder" target="_blank">GitHub (MIT)</a>
-      </div>
-    </header>
 
-    <section class="goals">
-      <div class="goal-card active" id="goal-all" onclick="setGoal('all')">
-        <div class="goal-title">All Startup Opportunities</div>
-        <p class="goal-desc">For GTM teams &amp; builders: hidden jobs + freshly funded startups.</p>
+  <!-- ==================== LANDING VIEW ==================== -->
+  <div id="view-landing" style="background:#fff;color:#111;min-height:100vh;position:relative;isolation:isolate;overflow:hidden">
+    <!-- Interactive Dot Matrix & Parallax Backdrop -->
+    <div aria-hidden="true" style="position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none">
+      <div style="position:absolute;inset:0;background-image:radial-gradient(#D6D6E2 1.2px,transparent 1.2px);background-size:32px 32px"></div>
+      <div id="bg-mask" style="position:absolute;inset:0;background-image:radial-gradient(#4F46E5 1.8px,transparent 1.8px);background-size:32px 32px;-webkit-mask-image:radial-gradient(190px circle at 700px 380px,#000 0%,transparent 100%);mask-image:radial-gradient(190px circle at 700px 380px,#000 0%,transparent 100%)"></div>
+      <div id="bg-glow" style="position:absolute;left:0;top:0;width:600px;height:600px;border-radius:50%;background:radial-gradient(circle,rgba(79,70,229,.18),transparent 65%);transform:translate(400px,80px);transition:transform .35s ease-out"></div>
+      <div data-parallax="14" style="position:absolute;left:-140px;top:380px;transition:transform .5s ease-out">
+        <div class="flt" style="width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(79,70,229,.12),transparent 70%)"></div>
       </div>
-      <div class="goal-card" id="goal-hiring" onclick="setGoal('hiring')">
-        <div class="goal-title">Find Hidden Jobs &amp; Internships</div>
-        <p class="goal-desc">For job seekers: direct startup career portals &amp; founder posts not on LinkedIn.</p>
-      </div>
-      <div class="goal-card" id="goal-funding" onclick="setGoal('funding')">
-        <div class="goal-title">Recently Funded Startups</div>
-        <p class="goal-desc">Filter startups funded in the last 1m, 3m, 6m, or all of 2026.</p>
-      </div>
-    </section>
-
-    <section class="panel">
-      <div class="grid-inputs">
-        <div>
-          <label for="in-roles">Role or Skill Focus</label>
-          <input id="in-roles" value="growth, partnerships, founder's office, gtm, operations" />
-        </div>
-        <div>
-          <label for="in-topics">Industry / Niche (optional)</label>
-          <input id="in-topics" placeholder="e.g. ai, fintech, saas (blank = all)" />
-        </div>
-        <div>
-          <label for="in-locations">Preferred Regions</label>
-          <input id="in-locations" value="worldwide, anywhere, global, india, remote" />
+      <div data-parallax="46" style="position:absolute;right:7%;top:170px;transition:transform .5s ease-out">
+        <div class="spin" style="width:150px;height:150px;border-radius:50%;border:1.5px solid rgba(79,70,229,.4);position:relative">
+          <span style="position:absolute;top:-6px;left:68px;width:11px;height:11px;border-radius:50%;background:#4F46E5"></span>
         </div>
       </div>
-
-      <div class="actions-row" style="margin-top:10px">
-        <span style="font-size:0.8rem;color:var(--muted)">Quick Focus:</span>
-        <button class="btn-sm" onclick="runPreset('growth, partnerships, gtm, founder\'s office, outbound', '', 'worldwide, anywhere, global, india, remote')">Growth &amp; GTM</button>
-        <button class="btn-sm" onclick="runPreset('founder\'s office, operations, chief of staff, strategy', '', 'worldwide, anywhere, global, india, remote')">Founder's Office</button>
-        <button class="btn-sm" onclick="runPreset('ai, ml, engineer, developer, backend, fullstack', 'ai', 'worldwide, anywhere, global, india, remote')">AI Startups</button>
-        <button class="btn-sm" onclick="runPreset('product manager, product designer, design', '', 'worldwide, anywhere, global, india, remote')">Product &amp; Design</button>
-        <button class="btn-sm" onclick="runPreset('creator, ugc, community, social, content', '', 'worldwide, anywhere, global, india, remote')">Creator / UGC</button>
-        <button class="btn-sm" onclick="runPreset('all', '', 'any')">All Global Startups (1,000+)</button>
+      <div data-parallax="28" style="position:absolute;right:22%;top:560px;transition:transform .5s ease-out">
+        <div class="spin" style="width:64px;height:64px;border-radius:16px;border:1.5px solid rgba(17,17,17,.22)"></div>
       </div>
-
-      <div class="actions-row">
-        <button class="btn-primary" id="btn-run" onclick="runAutomation()">&#9654; Find Leads Now</button>
-        <select id="f-timeframe" style="width:auto">
-          <option value="year">Funded: This Year (2026)</option>
-          <option value="180">Funded: Last 6 Months</option>
-          <option value="90">Funded: Last 3 Months</option>
-          <option value="30">Funded: Last 1 Month</option>
-        </select>
-        <select id="f-source" style="width:auto">
-          <option value="all">All Sources</option>
-        </select>
-        <input id="f-search" placeholder="Search company, role, contact..." style="width:220px" />
-        <button onclick="downloadFilteredCsv()">Export CSV</button>
-        <span class="status-msg" id="status-msg"></span>
+      <div data-parallax="70" style="position:absolute;left:46%;top:130px;transition:transform .5s ease-out;font-size:30px;font-weight:600;color:rgba(79,70,229,.5)">
+        <div class="flt2">+</div>
       </div>
-    </section>
+      <div data-parallax="70" style="position:absolute;left:9%;top:640px;transition:transform .5s ease-out;font-size:26px;font-weight:600;color:rgba(17,17,17,.25)">
+        <div class="flt">+</div>
+      </div>
+      <div class="sp" style="position:absolute;inset:0">
+        <div data-parallax="14" style="position:absolute;right:-160px;top:1150px;transition:transform .5s ease-out">
+          <div class="flt2" style="width:460px;height:460px;border-radius:50%;background:radial-gradient(circle,rgba(79,70,229,.10),transparent 70%)"></div>
+        </div>
+        <div data-parallax="46" style="position:absolute;left:7%;top:1500px;transition:transform .5s ease-out">
+          <div class="spin" style="width:110px;height:110px;border-radius:50%;border:1.5px dashed rgba(79,70,229,.4)"></div>
+        </div>
+        <div data-parallax="28" style="position:absolute;right:14%;top:1750px;transition:transform .5s ease-out">
+          <div class="spin" style="width:80px;height:80px;border-radius:20px;border:1.5px solid rgba(17,17,17,.2)"></div>
+        </div>
+      </div>
+    </div>
 
-    <section class="cards" id="cards"></section>
-    <div style="text-align:center;margin-top:20px">
-      <button id="btn-more" style="display:none" onclick="showMore()">Load More Leads</button>
+    <!-- Landing Nav -->
+    <div style="max-width:1100px;margin:0 auto;padding:28px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px">
+      <a href="#top" onclick="openLanding();return false;" style="font-weight:600;font-size:18px;display:flex;align-items:center;gap:10px">
+        <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+          <rect width="40" height="40" rx="11" fill="#4F46E5"></rect>
+          <circle cx="18" cy="18" r="8.5" fill="none" stroke="#fff" stroke-width="3"></circle>
+          <path d="M24.5 24.5L31 31" stroke="#fff" stroke-width="3.6" stroke-linecap="round"></path>
+          <circle class="ping" cx="18" cy="18" r="2.6" fill="#fff"></circle>
+          <g class="orb"><circle cx="18" cy="9.5" r="2.4" fill="#111" stroke="#fff" stroke-width="1.2"></circle></g>
+        </svg>
+        <span style="font-size:21px;letter-spacing:-0.03em">Prospect<span style="color:#4F46E5">Finder</span></span>
+      </a>
+      <div style="display:flex;gap:10px;align-items:center">
+        <button class="b" onclick="openApp('funding')" style="font-size:14px;font-weight:500;padding:10px 16px;background:#fff;color:#111;border:1px solid #E5E5E5;border-radius:8px">Funded Startups</button>
+        <button class="b" onclick="openApp('all')" style="font-size:15px;font-weight:500;padding:11px 20px;background:#111;color:#fff;border-radius:8px">Open app</button>
+      </div>
+    </div>
+
+    <!-- Hero -->
+    <div class="hero" style="max-width:1100px;margin:0 auto;padding:100px 28px 80px;display:flex;flex-direction:column;gap:26px;align-items:flex-start">
+      <span style="font-size:14px;color:#4F46E5;font-weight:500">Hidden jobs · Recently funded startups · Founder posts</span>
+      <h1 style="margin:0;font-weight:600;font-size:74px;line-height:1.02;letter-spacing:-0.04em;max-width:840px">Find the startup jobs nobody posted.</h1>
+      <p style="margin:0;font-size:20px;line-height:1.6;color:#6B6B6B;max-width:580px">Search hidden ATS roles, founder posts and newly funded startups in one place. Reach the founder first.</p>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:6px">
+        <button class="b hero-cta-primary" onclick="openApp('all')" style="background:#4F46E5;color:#fff;font-weight:500;font-size:16px;padding:15px 26px;border-radius:10px">Start finding leads</button>
+        <a class="b" href="#how" style="border:1px solid #E5E5E5;background:#fff;font-weight:500;font-size:16px;padding:15px 26px;border-radius:10px">How it works</a>
+      </div>
+    </div>
+
+    <!-- Live Preview List -->
+    <div style="max-width:1100px;margin:0 auto;padding:0 28px 90px">
+      <div id="landing-preview" class="lst lst-anim">
+        <div class="lst-row" onclick="openApp('jobs')" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:20px 24px;border-bottom:1px solid #E5E5E5;flex-wrap:wrap;gap:8px">
+          <b>Founding Growth Lead</b>
+          <span style="color:#6B6B6B;font-size:14px">Hidden job · AshbyHQ · Remote</span>
+          <span class="score-blink" style="color:#4F46E5;font-weight:600">Score 7</span>
+        </div>
+        <div class="lst-row" onclick="openApp('funding')" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:20px 24px;border-bottom:1px solid #E5E5E5;flex-wrap:wrap;gap:8px">
+          <b>Seed &amp; Series A rounds (2026)</b>
+          <span style="color:#6B6B6B;font-size:14px">Recently funded startups · TechCrunch, Inc42, Sifted</span>
+          <span class="score-blink" style="color:#4F46E5;font-weight:600">Score 8</span>
+        </div>
+        <div class="lst-row" onclick="openApp('jobs')" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:20px 24px;flex-wrap:wrap;gap:8px">
+          <b>Hiring our first engineer</b>
+          <span style="color:#6B6B6B;font-size:14px">Founder post · Hacker News &amp; YC Launch HN</span>
+          <span class="score-blink" style="color:#4F46E5;font-weight:600">Score 5</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Marquee -->
+    <div style="border-top:1px solid #E5E5E5;border-bottom:1px solid #E5E5E5;overflow:hidden;padding:26px 0;margin-bottom:80px;font-size:26px;font-weight:600;letter-spacing:-0.02em;color:#6B6B6B;background:#fff">
+      <div class="mq">
+        <span>AshbyHQ</span><span style="color:#4F46E5">●</span>
+        <span>Greenhouse</span><span style="color:#4F46E5">●</span>
+        <span>Hacker News</span><span style="color:#4F46E5">●</span>
+        <span>YC Launch HN</span><span style="color:#4F46E5">●</span>
+        <span>TechCrunch</span><span style="color:#4F46E5">●</span>
+        <span>Inc42</span><span style="color:#4F46E5">●</span>
+        <span>YourStory</span><span style="color:#4F46E5">●</span>
+        <span>Sifted</span><span style="color:#4F46E5">●</span>
+        <span>AshbyHQ</span><span style="color:#4F46E5">●</span>
+        <span>Greenhouse</span><span style="color:#4F46E5">●</span>
+        <span>Hacker News</span><span style="color:#4F46E5">●</span>
+        <span>YC Launch HN</span><span style="color:#4F46E5">●</span>
+        <span>TechCrunch</span><span style="color:#4F46E5">●</span>
+        <span>Inc42</span><span style="color:#4F46E5">●</span>
+        <span>YourStory</span><span style="color:#4F46E5">●</span>
+        <span>Sifted</span><span style="color:#4F46E5">●</span>
+      </div>
+    </div>
+
+    <!-- Features Grid -->
+    <div class="feat" style="max-width:1100px;margin:0 auto;padding:80px 28px 100px;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:40px">
+      <div class="card" onclick="openApp('jobs')" style="cursor:pointer">
+        <div style="color:#4F46E5;font-weight:600;font-size:14px">01</div>
+        <h3 style="margin:10px 0 8px;font-size:22px;font-weight:600">Hidden jobs</h3>
+        <p style="margin:0;color:#6B6B6B;line-height:1.6">Roles on AshbyHQ, Greenhouse, Remotive, Arbeitnow and Himalayas that never reach crowded boards.</p>
+      </div>
+      <div class="card" onclick="openApp('funding')" style="cursor:pointer">
+        <div style="color:#4F46E5;font-weight:600;font-size:14px">02</div>
+        <h3 style="margin:10px 0 8px;font-size:22px;font-weight:600">Funded startups</h3>
+        <p style="margin:0;color:#6B6B6B;line-height:1.6">Deduplicated startups funded in 1m, 3m, 6m or 2026 with exact source and contact targets.</p>
+      </div>
+      <div class="card" onclick="openApp('jobs')" style="cursor:pointer">
+        <div style="color:#4F46E5;font-weight:600;font-size:14px">03</div>
+        <h3 style="margin:10px 0 8px;font-size:22px;font-weight:600">Founder posts</h3>
+        <p style="margin:0;color:#6B6B6B;line-height:1.6">Hacker News Who is Hiring and YC Launch HN threads where founders hire directly.</p>
+      </div>
+      <div class="card" onclick="openApp('all')" style="cursor:pointer">
+        <div style="color:#4F46E5;font-weight:600;font-size:14px">04</div>
+        <h3 style="margin:10px 0 8px;font-size:22px;font-weight:600">Reach out first</h3>
+        <p style="margin:0;color:#6B6B6B;line-height:1.6">Find who to contact, open LinkedIn, email directly, copy a tailored pitch, or export CSV.</p>
+      </div>
+    </div>
+
+    <!-- How it works -->
+    <div id="how" style="max-width:1100px;margin:0 auto;padding:80px 28px;border-top:1px solid #E5E5E5;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:40px">
+      <h2 style="margin:0;font-size:44px;font-weight:600;letter-spacing:-0.03em;line-height:1.1">Search, filter, reach out.</h2>
+      <div style="display:flex;flex-direction:column;gap:22px;font-size:18px;line-height:1.5">
+        <div><b>Pick a mode or preset.</b> <span style="color:#6B6B6B">Search hidden jobs, recently funded startups, or both at once.</span></div>
+        <div><b>Run live on-demand.</b> <span style="color:#6B6B6B">Pulls fresh startup signals from 15+ ATS boards, HN &amp; funding feeds in seconds.</span></div>
+        <div><b>Contact the decision maker.</b> <span style="color:#6B6B6B">Filter by timeframe or source, copy your outreach pitch, or export to CSV.</span></div>
+      </div>
+    </div>
+
+    <!-- Bottom CTA -->
+    <div style="max-width:1100px;margin:0 auto;padding:0 28px 90px">
+      <div style="background:#111;color:#fff;border-radius:20px;padding:72px 32px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:26px">
+        <h2 style="margin:0;font-size:48px;font-weight:600;letter-spacing:-0.03em;line-height:1.1;max-width:620px">Be the first founder email they read.</h2>
+        <button class="b" onclick="openApp('all')" style="background:#4F46E5;color:#fff;font-weight:500;font-size:16px;padding:15px 28px;border-radius:10px">Start finding leads</button>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div style="max-width:1100px;margin:0 auto;padding:0 28px 40px;color:#6B6B6B;font-size:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px">
+      <span>Startup Prospect Finder · Open Source (MIT)</span>
+      <a href="https://github.com/aryaveerchauhan12/startup-prospects-finder" target="_blank" rel="noopener">github.com/aryaveerchauhan12/startup-prospects-finder</a>
     </div>
   </div>
-  <div class="toast" id="toast">Copied personalized pitch!</div>
+
+  <!-- ==================== APP DASHBOARD VIEW ==================== -->
+  <div id="view-app" class="hidden" style="background:#fff;color:#111;min-height:100vh">
+    <!-- Top Bar -->
+    <div style="padding:18px 28px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #E5E5E5;flex-wrap:wrap;gap:12px">
+      <div style="display:flex;align-items:center;gap:16px">
+        <a href="#top" onclick="openLanding();return false;" style="font-weight:600;font-size:18px;display:flex;align-items:center;gap:10px">
+          <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+            <rect width="40" height="40" rx="11" fill="#4F46E5"></rect>
+            <circle cx="18" cy="18" r="8.5" fill="none" stroke="#fff" stroke-width="3"></circle>
+            <path d="M24.5 24.5L31 31" stroke="#fff" stroke-width="3.6" stroke-linecap="round"></path>
+            <circle class="ping" cx="18" cy="18" r="2.6" fill="#fff"></circle>
+            <g class="orb"><circle cx="18" cy="9.5" r="2.4" fill="#111" stroke="#fff" stroke-width="1.2"></circle></g>
+          </svg>
+          <span style="font-size:21px;letter-spacing:-0.03em">Prospect<span style="color:#4F46E5">Finder</span></span>
+        </a>
+        <span id="status-pill" class="badge-tag indigo">Ready</span>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <button class="b" onclick="openLanding()" style="border:1px solid #E5E5E5;background:#fff;border-radius:8px;padding:10px 16px;font-size:14px;font-weight:500">Overview</button>
+        <button class="b" onclick="downloadFilteredCsv()" style="border:1px solid #E5E5E5;background:#fff;border-radius:8px;padding:10px 16px;font-size:14px;font-weight:500">Download CSV</button>
+      </div>
+    </div>
+
+    <div style="max-width:1100px;margin:0 auto;padding:42px 28px 80px;display:flex;flex-direction:column;gap:28px">
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px">
+        <div>
+          <h1 style="margin:0;font-size:42px;font-weight:600;letter-spacing:-0.03em">Find your next lead</h1>
+          <p id="subtitle-text" style="margin:8px 0 0;color:#6B6B6B;font-size:15px">Search live across ATS boards, founder posts, and recently funded startups.</p>
+        </div>
+      </div>
+
+      <!-- Stats Bar -->
+      <div class="stats" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));border:1px solid #E5E5E5;border-radius:14px;overflow:hidden">
+        <div style="padding:22px">
+          <div style="color:#6B6B6B;font-size:14px">Matching Leads</div>
+          <div id="stat-total" class="stat-val" style="font-size:40px;font-weight:600;color:#4F46E5;margin-top:4px">0</div>
+        </div>
+        <div class="stat-border" style="padding:22px;border-left:1px solid #E5E5E5">
+          <div style="color:#6B6B6B;font-size:14px">Hidden Jobs</div>
+          <div id="stat-jobs" style="font-size:40px;font-weight:600;margin-top:4px">0</div>
+        </div>
+        <div class="stat-border" style="padding:22px;border-left:1px solid #E5E5E5">
+          <div style="color:#6B6B6B;font-size:14px">Funded Startups</div>
+          <div id="stat-funding" style="font-size:40px;font-weight:600;margin-top:4px">0</div>
+        </div>
+      </div>
+
+      <!-- Search & Presets Card -->
+      <div style="border:1px solid #E5E5E5;border-radius:14px;padding:26px;display:flex;flex-direction:column;gap:20px;background:#fff">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px">
+          <label style="display:flex;flex-direction:column;gap:7px;font-size:13px;font-weight:500;color:#6B6B6B">
+            Roles
+            <input id="in-roles" class="field-input" value="growth, marketing, gtm, founder's office, content, community" placeholder="e.g. growth, engineer, all" />
+          </label>
+          <label style="display:flex;flex-direction:column;gap:7px;font-size:13px;font-weight:500;color:#6B6B6B">
+            Industry / topics
+            <input id="in-topics" class="field-input" value="ai, saas, fintech, b2b" placeholder="e.g. ai, fintech, all" />
+          </label>
+          <label style="display:flex;flex-direction:column;gap:7px;font-size:13px;font-weight:500;color:#6B6B6B">
+            Locations
+            <input id="in-locations" class="field-input" value="remote, india, global" placeholder="e.g. remote, india, any" />
+          </label>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+          <button class="chip active" data-preset="growth" onclick="runPreset('growth', this)">Growth &amp; GTM</button>
+          <button class="chip" data-preset="founders_office" onclick="runPreset('founders_office', this)">Founder's Office</button>
+          <button class="chip" data-preset="ai" onclick="runPreset('ai', this)">AI Startups</button>
+          <button class="chip" data-preset="product" onclick="runPreset('product', this)">Product &amp; Design</button>
+          <button class="chip" data-preset="creator" onclick="runPreset('creator', this)">Creator / UGC</button>
+          <button class="chip" data-preset="all_global" onclick="runPreset('all_global', this)">All Global Startups (1,000+)</button>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+          <button id="btn-run" class="b" onclick="runAutomation()" style="background:#111;color:#fff;font-weight:500;font-size:15px;padding:13px 24px;border-radius:10px">Start finding leads</button>
+          <span id="run-status" style="font-size:14px;color:#6B6B6B"></span>
+        </div>
+      </div>
+
+      <!-- Goal Mode + Timeframe + Source + Search Filters -->
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <button class="mode-pill active" data-goal="all" onclick="setGoal('all', this)">All Opportunities</button>
+          <button class="mode-pill" data-goal="jobs" onclick="setGoal('jobs', this)">Find Hidden Jobs &amp; Internships</button>
+          <button class="mode-pill" data-goal="funding" onclick="setGoal('funding', this)">Recently Funded Startups</button>
+
+          <div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            <select id="f-source" onchange="applyFilters()" style="padding:9px 12px;border:1px solid #E5E5E5;border-radius:8px;font-size:14px;background:#fff;color:#111;outline:none">
+              <option value="all">All Sources</option>
+              <option value="ashby">AshbyHQ</option>
+              <option value="greenhouse">Greenhouse</option>
+              <option value="hn">Hacker News</option>
+              <option value="YC Launch HN">YC Launch HN</option>
+              <option value="TechCrunch">TechCrunch</option>
+              <option value="Inc42">Inc42</option>
+              <option value="YourStory">YourStory</option>
+              <option value="Sifted">Sifted</option>
+              <option value="arbeitnow">Arbeitnow</option>
+              <option value="jobicy">Jobicy</option>
+              <option value="remotive">Remotive</option>
+              <option value="remoteok">RemoteOK</option>
+              <option value="himalayas">Himalayas</option>
+              <option value="workingnomads">Working Nomads</option>
+            </select>
+            <input id="f-search" oninput="applyFilters()" placeholder="Filter startup, role, contact..." style="padding:9px 14px;border:1px solid #E5E5E5;border-radius:8px;font-size:14px;min-width:220px;outline:none" />
+          </div>
+        </div>
+
+        <!-- Funding Timeframe Filter Row -->
+        <div id="timeframe-bar" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:12px 16px;border:1px solid #E5E5E5;border-radius:10px;background:#FAFAFC">
+          <span style="font-size:13px;font-weight:500;color:#6B6B6B;margin-right:4px">Funding timeframe:</span>
+          <button class="tf-pill active" data-tf="2026" onclick="setTimeframe('2026', this)">This Year (2026)</button>
+          <button class="tf-pill" data-tf="6m" onclick="setTimeframe('6m', this)">Last 6 Months</button>
+          <button class="tf-pill" data-tf="3m" onclick="setTimeframe('3m', this)">Last 3 Months</button>
+          <button class="tf-pill" data-tf="1m" onclick="setTimeframe('1m', this)">Last 1 Month</button>
+          <button class="tf-pill" data-tf="all" onclick="setTimeframe('all', this)">Any Time</button>
+        </div>
+      </div>
+
+      <!-- Results List -->
+      <div id="results-list" class="lst">
+        <div style="padding:40px 24px;text-align:center;color:#6B6B6B;font-size:15px">Loading startup leads...</div>
+      </div>
+
+      <!-- Pagination -->
+      <div id="pagination-bar" class="hidden" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+        <span id="showing-count" style="font-size:14px;color:#6B6B6B"></span>
+        <button id="btn-load-more" class="b" onclick="showMore()" style="border:1px solid #E5E5E5;background:#fff;border-radius:8px;padding:10px 20px;font-size:14px;font-weight:500">Load More</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" style="position:fixed;bottom:24px;right:24px;background:#111;color:#fff;padding:12px 18px;border-radius:10px;font-size:14px;font-weight:500;opacity:0;pointer-events:none;transition:opacity .2s ease;z-index:1000">Copied to clipboard</div>
 
   <script>
+    // ==================== STATE ====================
     let allRows = [];
     let filteredRows = [];
-    let hasLiveApi = false;
-    let activeGoal = "all";
+    let activeGoal = 'all';       // 'all' | 'jobs' | 'funding'
+    let activeTimeframe = '2026'; // '2026' | '6m' | '3m' | '1m' | 'all'
     let visibleLimit = 60;
+    const PAGE_SIZE = 60;
+    let hasBackend = false;
+    let initialLoadDone = false;
+
+    const PRESETS = {
+      growth: {
+        roles: "growth, marketing, gtm, founder's office, content, community",
+        topics: "ai, saas, fintech, b2b",
+        locations: "remote, india, global"
+      },
+      founders_office: {
+        roles: "founder's office, chief of staff, strategy, operations, generalist",
+        topics: "ai, saas, startup",
+        locations: "remote, india, us"
+      },
+      ai: {
+        roles: "ai, ml, engineer, growth, product",
+        topics: "ai, llm, agents, devtools",
+        locations: "any"
+      },
+      product: {
+        roles: "product manager, product designer, ui, ux, design",
+        topics: "ai, saas, consumer",
+        locations: "remote, global"
+      },
+      creator: {
+        roles: "creator, ugc, video, social media, brand, influencer",
+        topics: "ai, consumer, d2c, app",
+        locations: "any"
+      },
+      all_global: {
+        roles: "all",
+        topics: "all",
+        locations: "any"
+      }
+    };
+
+    // ==================== LANDING PARALLAX & SPOTLIGHT ====================
+    (function initBackdrop() {
+      const landing = document.getElementById('view-landing');
+      const maskEl = document.getElementById('bg-mask');
+      const glowEl = document.getElementById('bg-glow');
+      const layers = landing.querySelectorAll('[data-parallax]');
+
+      landing.addEventListener('mousemove', function(e) {
+        const r = landing.getBoundingClientRect();
+        const k = r.width ? landing.offsetWidth / r.width : 1;
+        const x = (e.clientX - r.left) * k;
+        const y = (e.clientY - r.top) * k;
+        const maskVal = 'radial-gradient(190px circle at ' + x + 'px ' + y + 'px,#000 0%,transparent 100%)';
+        maskEl.style.webkitMaskImage = maskVal;
+        maskEl.style.maskImage = maskVal;
+        glowEl.style.transform = 'translate(' + (x - 300) + 'px,' + (y - 300) + 'px)';
+
+        const nx = Math.max(-1, Math.min(1, (x - 680) / 680));
+        const ny = Math.max(-1, Math.min(1, (y - 500) / 700));
+        layers.forEach(function(el) {
+          const d = Number(el.getAttribute('data-parallax') || 0);
+          el.style.transform = 'translate(' + (-nx * d).toFixed(1) + 'px,' + (-ny * d).toFixed(1) + 'px)';
+        });
+      });
+    })();
+
+    // ==================== VIEW SWITCHING ====================
+    function openApp(goal) {
+      document.getElementById('view-landing').classList.add('hidden');
+      document.getElementById('view-app').classList.remove('hidden');
+      if (goal) {
+        const pill = document.querySelector('.mode-pill[data-goal="' + goal + '"]');
+        setGoal(goal, pill);
+      }
+      if (window.location.hash !== '#app') {
+        history.replaceState(null, '', '#app');
+      }
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      if (!initialLoadDone) {
+        initData();
+      }
+    }
+
+    function openLanding() {
+      document.getElementById('view-app').classList.add('hidden');
+      document.getElementById('view-landing').classList.remove('hidden');
+      history.replaceState(null, '', '#top');
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    // ==================== HELPERS ====================
+    function esc(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.opacity = '1';
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => { t.style.opacity = '0'; }, 2200);
+    }
+
+    function formatSource(rawSource, company) {
+      const s = String(rawSource || '').trim();
+      if (!s) return 'Startup Signal';
+      const lower = s.toLowerCase();
+      if (lower.startsWith('ashby:')) {
+        const name = company || s.slice(6);
+        return 'AshbyHQ · ' + name;
+      }
+      if (lower.startsWith('greenhouse:')) {
+        const name = company || s.slice(11);
+        return 'Greenhouse · ' + name;
+      }
+      const map = {
+        hn: 'Hacker News',
+        arbeitnow: 'Arbeitnow',
+        jobicy: 'Jobicy',
+        remotive: 'Remotive',
+        remoteok: 'RemoteOK',
+        himalayas: 'Himalayas',
+        workingnomads: 'Working Nomads'
+      };
+      return map[lower] || s;
+    }
+
+    function parseDateMs(dateStr) {
+      if (!dateStr) return 0;
+      const ms = Date.parse(dateStr);
+      return Number.isNaN(ms) ? 0 : ms;
+    }
+
+    function matchesTimeframe(row, tf) {
+      if (row.type !== 'funding' || tf === 'all') return true;
+      const d = parseDateMs(row.date);
+      if (!d) return tf === '2026';
+      const now = Date.now();
+      const dayMs = 86400000;
+      if (tf === '1m') return (now - d) <= 31 * dayMs;
+      if (tf === '3m') return (now - d) <= 92 * dayMs;
+      if (tf === '6m') return (now - d) <= 184 * dayMs;
+      if (tf === '2026') {
+        const yr = new Date(d).getUTCFullYear();
+        return yr >= 2026 || (now - d) <= 365 * dayMs;
+      }
+      return true;
+    }
 
     function parseCsv(text) {
-      const rows = [];
-      let row = [], val = "", inQuotes = false;
+      const lines = [];
+      let cur = [], field = '', inQ = false;
       for (let i = 0; i < text.length; i++) {
-        const c = text[i], next = text[i + 1];
-        if (c === '"' && inQuotes && next === '"') { val += '"'; i++; }
-        else if (c === '"') { inQuotes = !inQuotes; }
-        else if (c === ',' && !inQuotes) { row.push(val); val = ""; }
-        else if ((c === '\n' || c === '\r') && !inQuotes) {
-          if (c === '\r' && next === '\n') i++;
-          if (val !== "" || row.length) { row.push(val); rows.push(row); }
-          row = []; val = "";
-        } else { val += c; }
+        const c = text[i];
+        if (inQ) {
+          if (c === '"' && text[i + 1] === '"') { field += '"'; i++; }
+          else if (c === '"') inQ = false;
+          else field += c;
+        } else {
+          if (c === '"') inQ = true;
+          else if (c === ',') { cur.push(field); field = ''; }
+          else if (c === '\n' || c === '\r') {
+            if (c === '\r' && text[i + 1] === '\n') i++;
+            cur.push(field);
+            if (cur.some(x => x !== '')) lines.push(cur);
+            cur = []; field = '';
+          } else field += c;
+        }
       }
-      if (val !== "" || row.length) { row.push(val); rows.push(row); }
-      if (!rows.length) return [];
-      const headers = rows[0].map(h => h.trim());
-      return rows.slice(1).map(r => {
+      if (field !== '' || cur.length) {
+        cur.push(field);
+        if (cur.some(x => x !== '')) lines.push(cur);
+      }
+      if (lines.length < 2) return [];
+      const headers = lines[0].map(h => h.trim());
+      return lines.slice(1).map(cols => {
         const obj = {};
-        headers.forEach((h, idx) => obj[h] = (r[idx] || "").trim());
+        headers.forEach((h, idx) => { obj[h] = (cols[idx] || '').trim(); });
+        obj.score = Number(obj.score || 0);
         return obj;
       });
     }
 
-    function friendlySource(src) {
-      if (!src) return "Startup Source";
-      if (src.startsWith("ashby:")) return "AshbyHQ · " + src.slice(6).replace(/^./, c => c.toUpperCase());
-      if (src.startsWith("greenhouse:")) return "Greenhouse · " + src.slice(11).replace(/^./, c => c.toUpperCase());
-      const map = {
-        hn: "Hacker News",
-        remotive: "Remotive",
-        remoteok: "RemoteOK",
-        arbeitnow: "Arbeitnow",
-        himalayas: "Himalayas",
-        jobicy: "Jobicy",
-        workingnomads: "Working Nomads",
-      };
-      return map[src] || src;
-    }
-
-    function sourceGroup(src) {
-      if (!src) return "Other";
-      if (src.startsWith("ashby:")) return "AshbyHQ";
-      if (src.startsWith("greenhouse:")) return "Greenhouse";
-      return friendlySource(src);
-    }
-
-    function friendlyPriority(scoreStr) {
-      const s = parseInt(scoreStr || "0", 10);
-      if (s >= 6) return ["Top Match", "badge-top"];
-      if (s >= 4) return ["Strong Match", "badge-strong"];
-      return ["Good Match", "badge-source"];
-    }
-
-    async function loadCsv() {
-      const candidates = ["./prospects.csv", "../prospects.csv",
-        "https://raw.githubusercontent.com/aryaveerchauhan12/startup-prospects-finder/main/prospects.csv"];
-      for (const url of candidates) {
+    // ==================== BACKEND & DATA LOADING ====================
+    async function checkBackend() {
+      const endpoints = ['/api/health', '/api/run'];
+      for (const ep of endpoints) {
         try {
-          const res = await fetch(url + "?t=" + Date.now());
+          const res = await fetch(ep, { method: 'GET' });
           if (res.ok) {
-            allRows = parseCsv(await res.text());
-            populateSourceFilter();
-            applyFilters();
-            return;
+            const data = await res.json();
+            if (data && data.ok) {
+              hasBackend = true;
+              return true;
+            }
           }
         } catch (_) {}
       }
+      hasBackend = false;
+      return false;
     }
 
-    async function checkLiveApi() {
-      for (const ep of ["/api/health", "/api/run"]) {
+    async function loadFallbackCsv() {
+      const urls = [
+        './prospects.csv',
+        '../prospects.csv',
+        'https://raw.githubusercontent.com/aryaveerchauhan12/startup-prospects-finder/main/prospects.csv'
+      ];
+      for (const url of urls) {
         try {
-          const res = await fetch(ep);
+          const res = await fetch(url);
           if (res.ok) {
-            hasLiveApi = true;
-            document.getElementById("status-msg").textContent = "Ready — loading 2026 startups & roles...";
-            runAutomation();
-            return;
+            const txt = await res.text();
+            const parsed = parseCsv(txt);
+            if (parsed.length) return parsed;
           }
         } catch (_) {}
       }
+      return [];
     }
 
-    function setGoal(goal) {
-      activeGoal = goal;
-      ["all", "hiring", "funding"].forEach(g => {
-        document.getElementById("goal-" + g).classList.toggle("active", g === goal);
-      });
-      document.getElementById("f-timeframe").style.display = goal === "hiring" ? "none" : "inline-block";
-      applyFilters();
+    async function initData() {
+      initialLoadDone = true;
+      const statusPill = document.getElementById('status-pill');
+      const runStatus = document.getElementById('run-status');
+      statusPill.textContent = 'Connecting...';
+
+      await checkBackend();
+      if (hasBackend) {
+        statusPill.textContent = 'Live Engine';
+        await runAutomation();
+      } else {
+        statusPill.textContent = 'Cached Snapshot';
+        runStatus.textContent = 'Loaded snapshot from prospects.csv';
+        allRows = await loadFallbackCsv();
+        applyFilters();
+      }
     }
 
-    function runPreset(roles, topics, locations) {
-      document.getElementById("in-roles").value = roles;
-      document.getElementById("in-topics").value = topics;
-      document.getElementById("in-locations").value = locations;
+    function runPreset(key, el) {
+      const p = PRESETS[key];
+      if (!p) return;
+      document.getElementById('in-roles').value = p.roles;
+      document.getElementById('in-topics').value = p.topics;
+      document.getElementById('in-locations').value = p.locations;
+      document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      if (el) el.classList.add('active');
       runAutomation();
     }
 
     async function runAutomation() {
-      if (!hasLiveApi) {
-        window.open("https://github.com/aryaveerchauhan12/startup-prospects-finder/actions/workflows/prospects.yml", "_blank");
-        return;
-      }
-      const btn = document.getElementById("btn-run");
-      const msg = document.getElementById("status-msg");
-      btn.disabled = true;
-      msg.textContent = "Scanning startup portals & funding news...";
-      document.getElementById("cards").innerHTML = '<div class="empty">Finding startups &amp; contact targets...</div>';
-      try {
-        const res = await fetch("/api/run", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            roles: document.getElementById("in-roles").value,
-            topics: document.getElementById("in-topics").value,
-            locations: document.getElementById("in-locations").value
-          })
-        });
-        const rawText = await res.text();
-        let data;
-        try { data = JSON.parse(rawText); }
-        catch (_) { throw new Error(rawText.slice(0, 140) || `HTTP ${res.status}`); }
-        if (!res.ok || data.ok === false) throw new Error(data.summary || `HTTP ${res.status}`);
+      const btn = document.getElementById('btn-run');
+      const runStatus = document.getElementById('run-status');
+      const statusPill = document.getElementById('status-pill');
+      const roles = document.getElementById('in-roles').value.trim() || 'all';
+      const topics = document.getElementById('in-topics').value.trim() || 'all';
+      const locations = document.getElementById('in-locations').value.trim() || 'any';
 
-        msg.textContent = data.summary || "Done!";
-        if (Array.isArray(data.rows)) {
-          allRows = data.rows.map(r => Object.assign({}, r, { score: String(r.score || "") }));
-          populateSourceFilter();
+      btn.disabled = true;
+      btn.textContent = 'Searching live sources...';
+      runStatus.textContent = 'Scanning ATS boards, HN & funding feeds...';
+      statusPill.textContent = 'Scanning...';
+
+      try {
+        const res = await fetch('/api/run', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ roles, topics, locations })
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (!data.ok || !Array.isArray(data.rows)) throw new Error(data.error || 'Invalid response');
+
+        allRows = data.rows;
+        statusPill.textContent = 'Live (' + allRows.length + ')';
+        runStatus.textContent = data.summary || ('Found ' + allRows.length + ' prospects');
+        visibleLimit = PAGE_SIZE;
+        applyFilters();
+      } catch (err) {
+        statusPill.textContent = 'Snapshot Mode';
+        runStatus.textContent = 'Live API unavailable (' + err.message + '), showing snapshot.';
+        if (!allRows.length) {
+          allRows = await loadFallbackCsv();
           applyFilters();
         }
-      } catch (e) {
-        msg.textContent = "Error: " + e.message;
-        applyFilters();
       } finally {
         btn.disabled = false;
+        btn.textContent = 'Start finding leads';
       }
     }
 
-    function populateSourceFilter() {
-      const sel = document.getElementById("f-source");
-      const current = sel.value;
-      const labels = [...new Set(allRows.map(r => sourceGroup(r.source)).filter(Boolean))].sort();
-      sel.innerHTML = '<option value="all">All Sources</option>' +
-        labels.map(s => `<option value="${s}">${s}</option>`).join("");
-      if (labels.includes(current)) sel.value = current;
+    // ==================== FILTERING & RENDERING ====================
+    function setGoal(goal, el) {
+      activeGoal = goal;
+      document.querySelectorAll('.mode-pill').forEach(p => p.classList.remove('active'));
+      if (el) el.classList.add('active');
+
+      const tfBar = document.getElementById('timeframe-bar');
+      if (goal === 'jobs') {
+        tfBar.classList.add('hidden');
+      } else {
+        tfBar.classList.remove('hidden');
+      }
+      visibleLimit = PAGE_SIZE;
+      applyFilters();
+    }
+
+    function setTimeframe(tf, el) {
+      activeTimeframe = tf;
+      document.querySelectorAll('.tf-pill').forEach(p => p.classList.remove('active'));
+      if (el) el.classList.add('active');
+      visibleLimit = PAGE_SIZE;
+      applyFilters();
     }
 
     function applyFilters() {
-      const q = document.getElementById("f-search").value.toLowerCase();
-      const src = document.getElementById("f-source").value;
-      const tf = document.getElementById("f-timeframe").value;
-      const now = Date.now();
-      const jan1 = Date.UTC(new Date().getUTCFullYear(), 0, 1);
+      const srcFilter = document.getElementById('f-source').value;
+      const q = document.getElementById('f-search').value.trim().toLowerCase();
 
-      filteredRows = allRows.filter(r => {
-        if (activeGoal !== "all" && r.type !== activeGoal) return false;
-        if (src !== "all" && sourceGroup(r.source) !== src) return false;
-        if (r.type === "funding") {
-          const ts = Date.parse(r.date || "");
-          if (!isNaN(ts)) {
-            if (tf === "year" && ts < jan1) return false;
-            if (tf !== "year" && (now - ts) > parseInt(tf, 10) * 86400000) return false;
+      let jobCount = 0;
+      let fundCount = 0;
+
+      filteredRows = allRows.filter(row => {
+        if (activeGoal === 'jobs' && row.type === 'funding') return false;
+        if (activeGoal === 'funding' && row.type !== 'funding') return false;
+        if (!matchesTimeframe(row, activeTimeframe)) return false;
+
+        if (srcFilter !== 'all') {
+          const rs = String(row.source || '').toLowerCase();
+          const fLower = srcFilter.toLowerCase();
+          if (fLower === 'ashby' || fLower === 'greenhouse') {
+            if (!rs.startsWith(fLower + ':')) return false;
+          } else if (rs !== fLower) {
+            return false;
           }
         }
+
         if (q) {
-          const hay = `${r.company} ${r.headline} ${r.contact_target} ${r.email} ${r.source}`.toLowerCase();
+          const hay = [
+            row.company, row.headline, row.source, row.contact_target,
+            row.signals, row.found_on, row.website
+          ].join(' ').toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
       });
-      if (activeGoal === "funding") {
-        filteredRows.sort((a, b) => (Date.parse(b.date || "") || 0) - (Date.parse(a.date || "") || 0));
+
+      filteredRows.forEach(r => {
+        if (r.type === 'funding') fundCount++;
+        else jobCount++;
+      });
+
+      document.getElementById('stat-total').textContent = filteredRows.length;
+      document.getElementById('stat-jobs').textContent = jobCount;
+      document.getElementById('stat-funding').textContent = fundCount;
+
+      renderResults();
+    }
+
+    function renderResults() {
+      const container = document.getElementById('results-list');
+      const pagBar = document.getElementById('pagination-bar');
+      const countEl = document.getElementById('showing-count');
+      const moreBtn = document.getElementById('btn-load-more');
+
+      if (!filteredRows.length) {
+        container.innerHTML = '<div style="padding:44px 24px;text-align:center;color:#6B6B6B;font-size:15px">No matching leads found for these filters. Try widening your timeframe or clicking <b>All Global Startups (1,000+)</b>.</div>';
+        pagBar.classList.add('hidden');
+        return;
       }
-      document.getElementById("stat-total").textContent = filteredRows.length;
-      document.getElementById("stat-hiring").textContent = filteredRows.filter(r => r.type === "hiring").length;
-      document.getElementById("stat-funding").textContent = filteredRows.filter(r => r.type === "funding").length;
-      visibleLimit = 60;
-      renderCards();
+
+      const slice = filteredRows.slice(0, visibleLimit);
+      container.innerHTML = slice.map((row, idx) => renderCardHtml(row, idx, idx === slice.length - 1)).join('');
+
+      pagBar.classList.remove('hidden');
+      countEl.textContent = 'Showing ' + slice.length + ' of ' + filteredRows.length + ' leads';
+      if (slice.length >= filteredRows.length) {
+        moreBtn.classList.add('hidden');
+      } else {
+        moreBtn.classList.remove('hidden');
+        moreBtn.textContent = 'Load More (' + Math.min(PAGE_SIZE, filteredRows.length - slice.length) + ' more)';
+      }
     }
 
     function showMore() {
-      visibleLimit += 60;
-      renderCards();
+      visibleLimit += PAGE_SIZE;
+      renderResults();
     }
 
-    function esc(s) {
-      return (s || "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
-    }
+    function renderCardHtml(row, idx, isLast) {
+      const isFunding = row.type === 'funding';
+      const sourceLabel = formatSource(row.source, row.company);
+      const company = row.company || 'Startup';
+      const headline = row.headline || (isFunding ? 'Recently funded startup' : 'Open role');
+      const contact = row.contact_target || 'Founder / Hiring Lead';
+      const dateStr = row.date ? row.date.slice(0, 10) : '';
+      const borderStyle = isLast ? '' : 'border-bottom:1px solid #E5E5E5;';
 
-    function buildPitch(r) {
-      if (r.type === "funding") {
-        return activeGoal === "funding"
-          ? `Hi — congrats to the ${r.company} team on the new funding! I help funded startups accelerate growth & execution without agency overhead. Open to a quick 10-min intro?`
-          : `Hi — congrats to the ${r.company} team on the funding news! I'd love to contribute on growth & partnerships as you scale. Open to a quick chat?`;
-      }
-      return `Hi — saw the "${r.headline.split("|")[0].trim()}" opening at ${r.company}. I have hands-on experience here and would love to share how I can help right away.`;
+      const liUrl = row.linkedin_search || ('https://www.linkedin.com/search/results/people/?keywords=' + encodeURIComponent(company + ' Founder'));
+      const mailHref = row.email
+        ? 'mailto:' + encodeURIComponent(row.email) + '?subject=' + encodeURIComponent('Quick note re: ' + company)
+        : '';
+
+      return (
+        '<div class="lst-row" style="padding:22px 24px;' + borderStyle + 'display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:16px">' +
+          '<div style="flex:1;min-width:260px;display:flex;flex-direction:column;gap:8px">' +
+            '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' +
+              '<span class="badge-tag ' + (isFunding ? 'green' : 'indigo') + '">' + (isFunding ? 'Funded Startup' : 'Hidden Job') + '</span>' +
+              '<span class="badge-tag">' + esc(sourceLabel) + '</span>' +
+              (dateStr ? '<span style="font-size:12px;color:#6B6B6B">' + esc(dateStr) + '</span>' : '') +
+            '</div>' +
+            '<div style="font-size:18px;font-weight:600;color:#111;line-height:1.35">' +
+              esc(company) + ' <span style="font-weight:400;color:#6B6B6B">·</span> <span style="font-weight:500">' + esc(headline) + '</span>' +
+            '</div>' +
+            '<div style="font-size:14px;color:#6B6B6B;display:flex;flex-wrap:wrap;gap:14px;align-items:center">' +
+              '<span><b style="color:#111;font-weight:500">Who to contact:</b> ' + esc(contact) + '</span>' +
+              (row.email ? '<span><b style="color:#111;font-weight:500">Email:</b> ' + esc(row.email) + '</span>' : '') +
+              (row.website ? '<a href="' + esc(row.website) + '" target="_blank" rel="noopener" style="color:#4F46E5;text-decoration:underline">Website</a>' : '') +
+            '</div>' +
+          '</div>' +
+          '<div style="display:flex;flex-direction:column;align-items:flex-end;gap:10px;min-width:220px">' +
+            '<b style="color:#4F46E5;font-size:15px">Score ' + esc(row.score || 0) + '</b>' +
+            '<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">' +
+              '<a class="lead-action" href="' + esc(liUrl) + '" target="_blank" rel="noopener">LinkedIn</a>' +
+              (mailHref ? '<a class="lead-action primary" href="' + esc(mailHref) + '">Email Now</a>' : '') +
+              '<button class="lead-action" onclick="copyOutreach(' + idx + ')">Copy Pitch</button>' +
+              (row.link ? '<a class="lead-action" href="' + esc(row.link) + '" target="_blank" rel="noopener">Source ↗</a>' : '') +
+            '</div>' +
+          '</div>' +
+        '</div>'
+      );
     }
 
     function copyOutreach(idx) {
-      navigator.clipboard.writeText(buildPitch(filteredRows[idx]));
-      const toast = document.getElementById("toast");
-      toast.style.display = "block";
-      setTimeout(() => toast.style.display = "none", 2200);
-    }
+      const row = filteredRows[idx];
+      if (!row) return;
+      const isFunding = row.type === 'funding';
+      const company = row.company || 'your team';
+      const pitch = isFunding
+        ? `Hi ${row.contact_target || 'team'},\n\nCongrats to ${company} on the recent milestone (${row.headline}). Teams at this stage usually want fast GTM / product execution without agency bloat — happy to share 2-3 quick ideas tailored to ${company}.\n\nOpen to a 10-min chat this week?`
+        : `Hi ${row.contact_target || 'team'},\n\nSaw ${company} is looking for "${row.headline}" (${formatSource(row.source, company)}). I've shipped similar work for early-stage startups and would love to jump in and help right away.\n\nHappy to send over relevant work — worth a quick intro?`;
 
-    function formatDate(d) {
-      const ts = Date.parse(d || "");
-      if (isNaN(ts)) return d || "Recent";
-      return new Date(ts).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
-    }
-
-    function renderCardHtml(r, idx) {
-      const pitch = buildPitch(r);
-      const [prioLabel, prioClass] = friendlyPriority(r.score);
-      const mailto = r.email
-        ? `mailto:${encodeURIComponent(r.email)}?subject=${encodeURIComponent("Re: " + r.company)}&body=${encodeURIComponent(pitch)}`
-        : "";
-      return `
-        <article class="card">
-          <div class="card-top">
-            <h2 class="company">${esc(r.company || "Startup")}</h2>
-            <span class="badge ${prioClass}">${prioLabel}</span>
-          </div>
-          <div class="pills">
-            <span class="badge ${r.type === "funding" ? "badge-funding" : "badge-hiring"}">${r.type === "funding" ? "Funded Startup" : "Open Role"}</span>
-            <span class="badge badge-source">Source: ${esc(friendlySource(r.source))}</span>
-            ${r.date ? `<span class="badge badge-source">${esc(formatDate(r.date))}</span>` : ""}
-          </div>
-          <p class="headline">${esc(r.headline)}</p>
-          <div class="contact-box">
-            <div><strong>Who to contact:</strong> ${esc(r.contact_target || "Founder / Hiring Manager")}</div>
-            ${r.email ? `<div><strong>Email:</strong> <a href="mailto:${esc(r.email)}" style="color:#6ee7b7">${esc(r.email)}</a></div>` : ""}
-            ${r.website ? `<div><strong>Website:</strong> <a href="${esc(r.website)}" target="_blank" style="color:#93c5fd">${esc(r.website)}</a></div>` : ""}
-          </div>
-          <div class="pitch-box"><strong>Ready-to-send pitch:</strong> ${esc(pitch)}</div>
-          <div class="card-actions">
-            ${mailto ? `<a class="btn btn-email btn-sm" href="${mailto}">Email Now</a>` : ""}
-            <a class="btn btn-linkedin btn-sm" href="${esc(r.linkedin_search)}" target="_blank">LinkedIn Contact</a>
-            <a class="btn btn-primary btn-sm" href="${esc(r.link)}" target="_blank">${r.type === "funding" ? "Read News" : "Apply / View"}</a>
-            <button class="btn-sm" onclick="copyOutreach(${idx})">Copy Pitch</button>
-          </div>
-        </article>`;
-    }
-
-    function renderCards() {
-      const el = document.getElementById("cards");
-      const moreBtn = document.getElementById("btn-more");
-      el.className = "cards";
-      if (!filteredRows.length) {
-        el.innerHTML = '<div class="empty">No leads matched those filters. Try another timeframe, preset, or clear Industry / Niche.</div>';
-        moreBtn.style.display = "none";
-        return;
-      }
-      const slice = filteredRows.slice(0, visibleLimit);
-      moreBtn.style.display = filteredRows.length > visibleLimit ? "inline-flex" : "none";
-      moreBtn.textContent = `Load More (Showing ${slice.length} of ${filteredRows.length})`;
-      el.innerHTML = slice.map((r, idx) => renderCardHtml(r, idx)).join("");
+      navigator.clipboard.writeText(pitch).then(() => {
+        showToast('Outreach pitch copied for ' + company);
+      }).catch(() => {
+        showToast('Could not access clipboard');
+      });
     }
 
     function downloadFilteredCsv() {
-      if (!filteredRows.length) return;
-      const cols = Object.keys(filteredRows[0]);
-      const lines = [cols.join(",")].concat(
-        filteredRows.map(r => cols.map(c => `"${(r[c] || "").replace(/"/g, '""')}"`).join(","))
+      if (!filteredRows.length) {
+        showToast('No leads to export');
+        return;
+      }
+      const cols = ['score', 'type', 'source', 'company', 'headline', 'contact_target', 'email', 'website', 'linkedin_search', 'link', 'date'];
+      const escCsv = v => '"' + String(v || '').replace(/"/g, '""') + '"';
+      const lines = [cols.join(',')].concat(
+        filteredRows.map(r => cols.map(c => escCsv(r[c])).join(','))
       );
-      const blob = new Blob([lines.join("\n")], { type: "text/csv" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "startup_prospects.csv";
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'startup_prospects_' + activeGoal + '.csv';
+      document.body.appendChild(a);
       a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('Exported ' + filteredRows.length + ' leads to CSV');
     }
 
-    ["f-search", "f-source", "f-timeframe"].forEach(id => {
-      document.getElementById(id).addEventListener("input", applyFilters);
-      document.getElementById(id).addEventListener("change", applyFilters);
-    });
-
-    checkLiveApi();
-    loadCsv();
+    // ==================== INIT ====================
+    if (window.location.hash === '#app') {
+      openApp('all');
+    }
   </script>
 </body>
 </html>
