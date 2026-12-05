@@ -1,23 +1,33 @@
 # Startup Prospect Finder
 
-Free, zero-API-key **on-demand** prospecting automation & Web UI that finds **recently funded startups** and **hidden/direct startup jobs** (AshbyHQ, Greenhouse, Hacker News, Remotive, RemoteOK, Arbeitnow) with decision-maker targets, emails, LinkedIn contact links, and draft outreach pitches.
+An open-source, zero-API-key tool that helps **job seekers**, **freelancers & agencies**, and **GTM teams** discover recently funded startups and hidden startup roles (often not promoted on LinkedIn)—complete with decision-maker targets, LinkedIn contact links, and ready-to-send outreach pitches.
 
-## 3 Ways Anyone Can Use This (On-Demand)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/aryaveerchauhan12/startup-prospects-finder)
 
-### 1. Vercel Web Dashboard (Click-to-Run)
-Deploy this repo on [Vercel](https://vercel.com/new) (zero configuration needed). Any user can pick a preset or enter their own **Roles**, **Startup Focus**, and **Regions**, then click **▶ Run Automation Now** to run the pipeline live.
+**Live Demo:** https://startup-prospects-finder.vercel.app
 
-### 2. Local Web UI (with Agent Reach Enrichment)
+## Who This Is For
+- **Job Seekers & Students**: Find hidden roles & internships directly on startup career portals (AshbyHQ, Greenhouse) and founder posts (Hacker News) before they get flooded on LinkedIn.
+- **Freelancers & Agencies**: Spot startups that **just raised funding** this week (fresh budget) and reach out directly to the Founder / CEO / Head of Growth.
+- **Founders & GTM Teams**: Run on-demand B2B prospecting and export clean CSVs or sync to n8n / Google Sheets.
+
+## Use It Without Coding
+1. Open the **[Live Web App](https://startup-prospects-finder.vercel.app)** (or deploy your own free copy with the **Deploy with Vercel** button above).
+2. Choose your goal (**Find Hidden Jobs**, **Pitch Funded Startups**, or **All Signals**).
+3. Pick your focus/region and click **Find Leads Now**.
+4. Use **LinkedIn Contact**, **Email Now**, or **Copy Pitch** directly from each card, or **Export CSV**.
+
+## Self-Host or Run Locally
 ```bash
+git clone https://github.com/aryaveerchauhan12/startup-prospects-finder.git
+cd startup-prospects-finder
 python server.py
 ```
-Opens `http://localhost:8765` in your browser. Runs on demand when you click **▶ Run Automation Now**, using [Agent Reach](https://github.com/Panniantong/agent-reach) (`--enrich`) if installed locally.
+Opens `http://localhost:8765` in your browser. If you have [Agent Reach](https://github.com/Panniantong/agent-reach) installed locally, `server.py` automatically uses it to enrich missing websites and contact emails.
 
-### 3. GitHub Actions or n8n (Manual Trigger Only)
-- **GitHub Actions**: Open **Actions → Find prospects → Run workflow** whenever you want to update [`prospects.csv`](prospects.csv) (no automatic daily cron runs).
-- **n8n**: Import [`n8n_workflow.json`](n8n_workflow.json) and click **Execute Workflow** when you want to pull and parse leads.
+## Optional: GitHub Actions & n8n
+- **GitHub Actions**: Run manually anytime under **Actions → Find prospects → Run workflow** to update [`prospects.csv`](prospects.csv) (or add `GOOGLE_SHEET_ID` and `GOOGLE_CREDENTIALS_JSON` secrets to sync to Google Sheets).
+- **n8n**: Import [`n8n_workflow.json`](n8n_workflow.json) and click **Execute Workflow**.
 
-## Optional: Sync to Google Sheets
-1. Create a Google Cloud service account with **Google Sheets API** enabled and download its JSON key.
-2. Share your Google Sheet with the service account email as **Editor**.
-3. Add `GOOGLE_SHEET_ID` and `GOOGLE_CREDENTIALS_JSON` under **Settings → Secrets and variables → Actions**.
+## License
+MIT — see [LICENSE](LICENSE). Contributions welcome via [CONTRIBUTING.md](CONTRIBUTING.md).

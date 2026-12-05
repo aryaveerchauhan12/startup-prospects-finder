@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Startup Prospecting Automation</title>
+  <title>Startup Prospect Finder — Open-Source Startup Leads &amp; Hidden Jobs</title>
   <style>
     :root {
       --bg: #0b0f19;
@@ -25,13 +25,14 @@
       color: var(--text);
       line-height: 1.5;
     }
-    .container { max-width: 1180px; margin: 0 auto; padding: 28px 20px 60px; }
+    .container { max-width: 1180px; margin: 0 auto; padding: 26px 20px 60px; }
     header {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      gap: 16px; margin-bottom: 22px; border-bottom: 1px solid var(--border); padding-bottom: 18px;
+      gap: 16px; margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 18px;
     }
     h1 { margin: 0; font-size: 1.65rem; letter-spacing: -0.02em; }
-    .subtitle { margin: 4px 0 0; color: var(--muted); font-size: 0.92rem; }
+    .subtitle { margin: 4px 0 0; color: var(--muted); font-size: 0.93rem; }
+    .header-links { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
     .stats { display: flex; gap: 10px; flex-wrap: wrap; }
     .stat {
       background: var(--card); border: 1px solid var(--border); border-radius: 10px;
@@ -39,20 +40,25 @@
     }
     .stat strong { color: var(--text); font-size: 1.05rem; margin-right: 4px; }
 
+    .goals {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px; margin-bottom: 18px;
+    }
+    .goal-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 14px 16px; cursor: pointer; text-align: left; transition: 0.15s;
+    }
+    .goal-card:hover { border-color: #4f5d7a; }
+    .goal-card.active {
+      border-color: var(--accent); background: rgba(99, 102, 241, 0.12);
+    }
+    .goal-title { font-weight: 700; font-size: 0.96rem; color: #fff; margin-bottom: 3px; }
+    .goal-desc { font-size: 0.8rem; color: var(--muted); margin: 0; }
+
     .panel {
       background: var(--card); border: 1px solid var(--border); border-radius: 14px;
       padding: 18px; margin-bottom: 20px;
     }
-    .pipeline-bar {
-      display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
-      justify-content: space-between; margin-bottom: 14px;
-    }
-    .step-pill {
-      display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem;
-      padding: 5px 11px; border-radius: 999px; background: #0d121d;
-      border: 1px solid var(--border); color: var(--muted);
-    }
-    .step-pill.active { border-color: var(--green); color: #6ee7b7; }
     .grid-inputs {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;
     }
@@ -95,8 +101,9 @@
     .badge {
       padding: 3px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 600; white-space: nowrap;
     }
-    .badge-score { background: rgba(99, 102, 241, 0.2); color: #a5b4fc; border: 1px solid rgba(99, 102, 241, 0.4); }
-    .badge-hiring { background: rgba(16, 185, 129, 0.15); color: #6ee7b7; }
+    .badge-top { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35); }
+    .badge-strong { background: rgba(99, 102, 241, 0.2); color: #a5b4fc; border: 1px solid rgba(99, 102, 241, 0.4); }
+    .badge-hiring { background: rgba(56, 189, 248, 0.14); color: #7dd3fc; }
     .badge-funding { background: rgba(245, 158, 11, 0.15); color: #fcd34d; }
     .badge-source { background: #1c2436; color: var(--muted); }
     .pills { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -123,43 +130,52 @@
   <div class="container">
     <header>
       <div>
-        <h1>Startup Prospecting Automation</h1>
-        <p class="subtitle">Automated pipeline: Detects funding &amp; hidden startup signals &rarr; Identifies decision-maker &rarr; Drafts outreach</p>
+        <h1>Startup Prospect Finder</h1>
+        <p class="subtitle">Open-source tool to find hidden startup roles, recently funded startups &amp; who to contact</p>
       </div>
-      <div class="stats">
-        <div class="stat"><strong id="stat-total">0</strong>Prospects</div>
-        <div class="stat"><strong id="stat-hiring">0</strong>Hiring Signals</div>
-        <div class="stat"><strong id="stat-funding">0</strong>Funding Signals</div>
+      <div class="header-links">
+        <div class="stats">
+          <div class="stat"><strong id="stat-total">0</strong>Leads</div>
+          <div class="stat"><strong id="stat-hiring">0</strong>Hidden Roles</div>
+          <div class="stat"><strong id="stat-funding">0</strong>Funded Startups</div>
+        </div>
+        <a class="btn btn-sm" href="https://github.com/aryaveerchauhan12/startup-prospects-finder" target="_blank">GitHub (MIT)</a>
       </div>
     </header>
 
-    <section class="panel">
-      <div class="pipeline-bar">
-        <div style="display:flex;flex-wrap:wrap;gap:8px">
-          <span class="step-pill active" id="step-1">1. Funding &amp; Hidden ATS Signals</span>
-          <span class="step-pill active" id="step-2">2. Decision Maker &amp; Contact</span>
-          <span class="step-pill active" id="step-3">3. Outreach Draft Ready</span>
-        </div>
-        <span style="font-size:0.8rem;color:var(--muted)">On-demand automation — runs only when you click Run</span>
+    <section class="goals">
+      <div class="goal-card active" id="goal-all" onclick="setGoal('all')">
+        <div class="goal-title">All Startup Opportunities</div>
+        <p class="goal-desc">For GTM teams &amp; builders: hidden jobs + freshly funded startups.</p>
       </div>
+      <div class="goal-card" id="goal-hiring" onclick="setGoal('hiring')">
+        <div class="goal-title">Find Hidden Jobs &amp; Internships</div>
+        <p class="goal-desc">For job seekers: direct startup career portals &amp; founder posts not on LinkedIn.</p>
+      </div>
+      <div class="goal-card" id="goal-funding" onclick="setGoal('funding')">
+        <div class="goal-title">Pitch Recently Funded Startups</div>
+        <p class="goal-desc">For freelancers &amp; agencies: startups with fresh funding &amp; new budget.</p>
+      </div>
+    </section>
 
+    <section class="panel">
       <div class="grid-inputs">
         <div>
-          <label for="in-roles">Target Roles / Skills</label>
+          <label for="in-roles">Role or Skill Focus</label>
           <input id="in-roles" value="growth, partnerships, founder's office, gtm, operations" />
         </div>
         <div>
-          <label for="in-topics">Startup Focus / Industry (optional)</label>
+          <label for="in-topics">Industry / Niche (optional)</label>
           <input id="in-topics" placeholder="e.g. ai, fintech, saas (blank = all)" />
         </div>
         <div>
-          <label for="in-locations">Target Regions</label>
+          <label for="in-locations">Preferred Regions</label>
           <input id="in-locations" value="worldwide, anywhere, global, india, remote" />
         </div>
       </div>
 
       <div class="actions-row" style="margin-top:10px">
-        <span style="font-size:0.8rem;color:var(--muted)">Automation Presets:</span>
+        <span style="font-size:0.8rem;color:var(--muted)">Quick Focus:</span>
         <button class="btn-sm" onclick="runPreset('growth, partnerships, gtm, founder\'s office, outbound', '', 'worldwide, anywhere, global, india, remote')">Growth &amp; GTM</button>
         <button class="btn-sm" onclick="runPreset('founder\'s office, operations, chief of staff, strategy', '', 'worldwide, anywhere, global, india, remote')">Founder's Office</button>
         <button class="btn-sm" onclick="runPreset('ai, ml, engineer, developer, backend, fullstack', 'ai', 'worldwide, anywhere, global, india, remote')">AI Startups</button>
@@ -169,16 +185,11 @@
       </div>
 
       <div class="actions-row">
-        <button class="btn-primary" id="btn-run" onclick="runAutomation()">&#9654; Run Automation Now</button>
-        <select id="f-type" style="width:auto">
-          <option value="all">All Signals</option>
-          <option value="funding">Funding Signals</option>
-          <option value="hiring">Hiring Signals</option>
-        </select>
+        <button class="btn-primary" id="btn-run" onclick="runAutomation()">&#9654; Find Leads Now</button>
         <select id="f-source" style="width:auto">
           <option value="all">All Sources</option>
         </select>
-        <input id="f-search" placeholder="Filter company or contact..." style="width:200px" />
+        <input id="f-search" placeholder="Search company, role, contact..." style="width:220px" />
         <button onclick="downloadFilteredCsv()">Export CSV</button>
         <span class="status-msg" id="status-msg"></span>
       </div>
@@ -189,12 +200,13 @@
       <button id="btn-more" style="display:none" onclick="showMore()">Load More Leads</button>
     </div>
   </div>
-  <div class="toast" id="toast">Copied outreach pitch!</div>
+  <div class="toast" id="toast">Copied personalized pitch!</div>
 
   <script>
     let allRows = [];
     let filteredRows = [];
     let hasLiveApi = false;
+    let activeGoal = "all";
     let visibleLimit = 60;
 
     function parseCsv(text) {
@@ -221,6 +233,21 @@
       });
     }
 
+    function friendlySource(src) {
+      if (!src) return "Startup Source";
+      if (src.startsWith("ashby:") || src.startsWith("greenhouse:")) return "Direct Startup Portal";
+      if (src === "hn") return "Founder Post (HN)";
+      if (src === "remotive" || src === "remoteok" || src === "arbeitnow") return "Remote Startup Board";
+      return src;
+    }
+
+    function friendlyPriority(scoreStr) {
+      const s = parseInt(scoreStr || "0", 10);
+      if (s >= 6) return ["Top Match", "badge-top"];
+      if (s >= 4) return ["Strong Match", "badge-strong"];
+      return ["Good Match", "badge-source"];
+    }
+
     async function loadCsv() {
       const candidates = ["./prospects.csv", "../prospects.csv",
         "https://raw.githubusercontent.com/aryaveerchauhan12/startup-prospects-finder/main/prospects.csv"];
@@ -243,11 +270,19 @@
           const res = await fetch(ep);
           if (res.ok) {
             hasLiveApi = true;
-            document.getElementById("status-msg").textContent = "Automation engine ready";
+            document.getElementById("status-msg").textContent = "Ready — pick your goal & click Find Leads Now";
             return;
           }
         } catch (_) {}
       }
+    }
+
+    function setGoal(goal) {
+      activeGoal = goal;
+      ["all", "hiring", "funding"].forEach(g => {
+        document.getElementById("goal-" + g).classList.toggle("active", g === goal);
+      });
+      applyFilters();
     }
 
     function runPreset(roles, topics, locations) {
@@ -265,8 +300,8 @@
       const btn = document.getElementById("btn-run");
       const msg = document.getElementById("status-msg");
       btn.disabled = true;
-      msg.textContent = "Step 1/3: Scanning funding feeds & startup portals...";
-      document.getElementById("cards").innerHTML = '<div class="empty">Running prospecting automation...</div>';
+      msg.textContent = "Scanning startup portals & funding news...";
+      document.getElementById("cards").innerHTML = '<div class="empty">Finding startups &amp; contact targets...</div>';
       try {
         const res = await fetch("/api/run", {
           method: "POST",
@@ -283,7 +318,7 @@
         catch (_) { throw new Error(rawText.slice(0, 140) || `HTTP ${res.status}`); }
         if (!res.ok || data.ok === false) throw new Error(data.summary || `HTTP ${res.status}`);
 
-        msg.textContent = (data.summary || "Done!") + " — Ready for outreach";
+        msg.textContent = data.summary || "Done!";
         if (Array.isArray(data.rows)) {
           allRows = data.rows.map(r => Object.assign({}, r, { score: String(r.score || "") }));
           populateSourceFilter();
@@ -300,19 +335,18 @@
     function populateSourceFilter() {
       const sel = document.getElementById("f-source");
       const current = sel.value;
-      const sources = [...new Set(allRows.map(r => (r.source || "").split(":")[0]).filter(Boolean))].sort();
+      const labels = [...new Set(allRows.map(r => friendlySource(r.source)).filter(Boolean))].sort();
       sel.innerHTML = '<option value="all">All Sources</option>' +
-        sources.map(s => `<option value="${s}">${s}</option>`).join("");
-      if (sources.includes(current)) sel.value = current;
+        labels.map(s => `<option value="${s}">${s}</option>`).join("");
+      if (labels.includes(current)) sel.value = current;
     }
 
     function applyFilters() {
       const q = document.getElementById("f-search").value.toLowerCase();
-      const t = document.getElementById("f-type").value;
       const src = document.getElementById("f-source").value;
       filteredRows = allRows.filter(r => {
-        if (t !== "all" && r.type !== t) return false;
-        if (src !== "all" && !(r.source || "").startsWith(src)) return false;
+        if (activeGoal !== "all" && r.type !== activeGoal) return false;
+        if (src !== "all" && friendlySource(r.source) !== src) return false;
         if (q) {
           const hay = `${r.company} ${r.headline} ${r.contact_target} ${r.email} ${r.source}`.toLowerCase();
           if (!hay.includes(q)) return false;
@@ -336,9 +370,12 @@
     }
 
     function buildPitch(r) {
-      return r.type === "funding"
-        ? `Hi — congrats to the ${r.company} team on the funding news! I'd love to help scale growth & partnerships as you expand. Open to a quick 10-min chat?`
-        : `Hi — saw "${r.headline.split("|")[0].trim()}" at ${r.company}. I'd love to share how I can contribute right away.`;
+      if (r.type === "funding") {
+        return activeGoal === "funding"
+          ? `Hi — congrats to the ${r.company} team on the new funding! I help funded startups accelerate growth & execution without agency overhead. Open to a quick 10-min intro?`
+          : `Hi — congrats to the ${r.company} team on the funding news! I'd love to contribute on growth & partnerships as you scale. Open to a quick chat?`;
+      }
+      return `Hi — saw the "${r.headline.split("|")[0].trim()}" opening at ${r.company}. I have hands-on experience here and would love to share how I can help right away.`;
     }
 
     function copyOutreach(idx) {
@@ -352,7 +389,7 @@
       const el = document.getElementById("cards");
       const moreBtn = document.getElementById("btn-more");
       if (!filteredRows.length) {
-        el.innerHTML = '<div class="empty">No prospects matched those filters. Try another preset or clear Startup Focus.</div>';
+        el.innerHTML = '<div class="empty">No leads matched those filters. Try another preset or clear Industry / Niche.</div>';
         moreBtn.style.display = "none";
         return;
       }
@@ -361,6 +398,7 @@
       moreBtn.textContent = `Load More (Showing ${slice.length} of ${filteredRows.length})`;
       el.innerHTML = slice.map((r, idx) => {
         const pitch = buildPitch(r);
+        const [prioLabel, prioClass] = friendlyPriority(r.score);
         const mailto = r.email
           ? `mailto:${encodeURIComponent(r.email)}?subject=${encodeURIComponent("Re: " + r.company)}&body=${encodeURIComponent(pitch)}`
           : "";
@@ -368,23 +406,23 @@
         <article class="card">
           <div class="card-top">
             <h2 class="company">${esc(r.company || "Startup")}</h2>
-            <span class="badge badge-score">Score ${esc(r.score)}</span>
+            <span class="badge ${prioClass}">${prioLabel}</span>
           </div>
           <div class="pills">
-            <span class="badge ${r.type === "funding" ? "badge-funding" : "badge-hiring"}">${r.type === "funding" ? "Funding Signal" : "Hiring Signal"}</span>
-            <span class="badge badge-source">${esc(r.source)}</span>
+            <span class="badge ${r.type === "funding" ? "badge-funding" : "badge-hiring"}">${r.type === "funding" ? "Just Raised Funding" : "Hidden / Direct Role"}</span>
+            <span class="badge badge-source">${esc(friendlySource(r.source))}</span>
           </div>
           <p class="headline">${esc(r.headline)}</p>
           <div class="contact-box">
-            <div><strong>Decision Maker:</strong> ${esc(r.contact_target || "Founder / Hiring Manager")}</div>
+            <div><strong>Who to contact:</strong> ${esc(r.contact_target || "Founder / Hiring Manager")}</div>
             ${r.email ? `<div><strong>Email:</strong> <a href="mailto:${esc(r.email)}" style="color:#6ee7b7">${esc(r.email)}</a></div>` : ""}
             ${r.website ? `<div><strong>Website:</strong> <a href="${esc(r.website)}" target="_blank" style="color:#93c5fd">${esc(r.website)}</a></div>` : ""}
           </div>
-          <div class="pitch-box"><strong>Draft Pitch:</strong> ${esc(pitch)}</div>
+          <div class="pitch-box"><strong>Ready-to-send pitch:</strong> ${esc(pitch)}</div>
           <div class="card-actions">
             ${mailto ? `<a class="btn btn-email btn-sm" href="${mailto}">Email Now</a>` : ""}
             <a class="btn btn-linkedin btn-sm" href="${esc(r.linkedin_search)}" target="_blank">LinkedIn Contact</a>
-            <a class="btn btn-primary btn-sm" href="${esc(r.link)}" target="_blank">${r.type === "funding" ? "Read Signal" : "View Post"}</a>
+            <a class="btn btn-primary btn-sm" href="${esc(r.link)}" target="_blank">${r.type === "funding" ? "Read News" : "Apply / View"}</a>
             <button class="btn-sm" onclick="copyOutreach(${idx})">Copy Pitch</button>
           </div>
         </article>`;
@@ -400,11 +438,11 @@
       const blob = new Blob([lines.join("\n")], { type: "text/csv" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = "prospects_export.csv";
+      a.download = "startup_prospects.csv";
       a.click();
     }
 
-    ["f-search", "f-type", "f-source"].forEach(id => {
+    ["f-search", "f-source"].forEach(id => {
       document.getElementById(id).addEventListener("input", applyFilters);
       document.getElementById(id).addEventListener("change", applyFilters);
     });
