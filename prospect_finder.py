@@ -660,7 +660,8 @@ def rank(records, cfg, strong_role_rx, geo_rx, entry_rx, topic_rx=None):
     seen, seen_funding, out = set(), [], []
     min_score = cfg["min_score"]
     for r in records:
-        comp_key = re.sub(r"[^a-z0-9]", "", r["company"].lower())
+        comp_clean = re.sub(r"\b(?:\d+(?:\.\d+)?[mbk]|seed|series\s*[a-d]|round|funding)\b", "", r["company"].lower())
+        comp_key = re.sub(r"[^a-z0-9]", "", comp_clean)
         if not comp_key:
             continue
         if r["type"] == "funding":

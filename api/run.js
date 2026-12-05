@@ -661,7 +661,10 @@ function isDupFunding(r, ck, seenFunding, ranked) {
     const ranked = [];
     for (const r of [...funding, ...hiring]) {
       if (r.type === "funding" && /^[$€£₹\d]/.test(r.company)) continue;
-      const ck = r.company.toLowerCase().replace(/[^a-z0-9]/g, "");
+      const ck = r.company
+        .toLowerCase()
+        .replace(/\b(?:\d+(?:\.\d+)?[mbk]|seed|series\s*[a-d]|round|funding)\b/g, "")
+        .replace(/[^a-z0-9]/g, "");
       if (!ck) continue;
       if (r.type === "funding") {
         if (isDupFunding(r, ck, seenFunding, ranked)) continue;
