@@ -122,26 +122,27 @@ SEEKER_RX = re.compile(
     re.I,
 )
 FUNDING_TITLE_RX = re.compile(
-    r"\b(raises?|raised|secures?|lands?|closes?|bags|nabs|snags|seed|series [a-d]|pre-seed)\b",
+    r"\b(raises?|raised|secures?|lands?|closes?|bags|nabs|snags|seed round|series [a-d]|pre-seed)\b",
     re.I,
 )
 VC_FUND_RX = re.compile(
     r"\b(?:(?:new|debut|second|third|fourth|venture|seed|growth)\s+funds?|across\s+\w+\s+funds?|"
-    r"to\s+(?:back|fund|invest\s+in)\s+(?:early-stage|late-stage|europe|india|ai|climate)?\s*startups?|"
-    r"for\s+late-stage\s+startups)\b|"
+    r"to\s+(?:back|fund|invest\s+in)\s+(?:early-stage|late-stage|europe|india|ai|climate)?(?:'s|’s)?\s*(?:next\s+)?(?:startups?|moonshots?)|"
+    r"for\s+late-stage\s+startups|startups?\s+raised\s+about)\b|"
     r"\b(?:ventures?|capital|partners|t\.\s*rowe\s+price)\s+(?:files?\s+to\s+)?(?:raises?|closes?)\b",
     re.I,
 )
 COMPANY_SPLIT_RX = re.compile(
-    r"^(.+?)\s+(?:announces?|files\s+to\s+raise|raises|raised|secures|lands|closes|bags|nabs|gets|snags)\b",
+    r"^(.+?)\s+(?:announces?|files\s+to\s+raise|raises|raised|secures|lands|closes|bags|nabs|gets|snags|eyes)\b",
     re.I,
 )
+BACK_SPLIT_RX = re.compile(r"\bback\s+([A-Z][A-Za-z0-9.-]+(?:\s+[A-Z][A-Za-z0-9.-]+)?)\s+in\b")
 COMPANY_PREFIX_RX = re.compile(
-    r"^(?:.*?:|"
+    r"^(?:.*?\bstartup\s+|.*?:|"
     r"(?:(?:ai|b2b|saas|fintech|consumer|dutch|french|german|british|indian|uk|us|european|"
     r"spend management|healthtech|edtech|climate|crypto|web3|robotics|biotech|rollup|new|"
     r"[a-z]+(?:'s|’s))\s+)*?"
-    r"(?:startup|platform|company|firm|maker|app|backer|ventures?|studio)\s+)",
+    r"(?:platform|company|firm|maker|app|backer|ventures?|studio)\s+)",
     re.I,
 )
 
@@ -281,8 +282,9 @@ def parse_funding(xml_text, source_name, topic_rx=None):
             continue
         if topic_rx and not topic_rx.search(f"{title} {desc}"):
             continue
+        bm = BACK_SPLIT_RX.search(title)
         m = COMPANY_SPLIT_RX.match(title)
-        raw_comp = m.group(1).strip() if m else " ".join(title.split()[:3])
+        raw_comp = bm.group(1) if bm else (m.group(1).strip() if m else " ".join(title.split()[:3]))
         company = clean_company_name(raw_comp)
         email_m = EMAIL_RX.search(desc)
         founder = extract_founder(f"{title}. {desc}")
