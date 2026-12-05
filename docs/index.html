@@ -167,8 +167,8 @@
         <p class="goal-desc">For job seekers: direct startup career portals &amp; founder posts not on LinkedIn.</p>
       </div>
       <div class="goal-card" id="goal-funding" onclick="setGoal('funding')">
-        <div class="goal-title">Funded Timeline (2026)</div>
-        <p class="goal-desc">Chronological timeline of startups funded &amp; launched this year.</p>
+        <div class="goal-title">Recently Funded Startups</div>
+        <p class="goal-desc">Filter startups funded in the last 1m, 3m, 6m, or all of 2026.</p>
       </div>
     </section>
 
@@ -200,6 +200,12 @@
 
       <div class="actions-row">
         <button class="btn-primary" id="btn-run" onclick="runAutomation()">&#9654; Find Leads Now</button>
+        <select id="f-timeframe" style="width:auto">
+          <option value="year">Funded: This Year (2026)</option>
+          <option value="180">Funded: Last 6 Months</option>
+          <option value="90">Funded: Last 3 Months</option>
+          <option value="30">Funded: Last 1 Month</option>
+        </select>
         <select id="f-source" style="width:auto">
           <option value="all">All Sources</option>
         </select>
@@ -299,7 +305,8 @@
           const res = await fetch(ep);
           if (res.ok) {
             hasLiveApi = true;
-            document.getElementById("status-msg").textContent = "Ready — pick your goal & click Find Leads Now";
+            document.getElementById("status-msg").textContent = "Ready — loading 2026 startups & roles...";
+            runAutomation();
             return;
           }
         } catch (_) {}
@@ -311,6 +318,7 @@
       ["all", "hiring", "funding"].forEach(g => {
         document.getElementById("goal-" + g).classList.toggle("active", g === goal);
       });
+      document.getElementById("f-timeframe").style.display = goal === "hiring" ? "none" : "inline-block";
       applyFilters();
     }
 
@@ -373,15 +381,29 @@
     function applyFilters() {
       const q = document.getElementById("f-search").value.toLowerCase();
       const src = document.getElementById("f-source").value;
+      const tf = document.getElementById("f-timeframe").value;
+      const now = Date.now();
+      const jan1 = Date.UTC(new Date().getUTCFullYear(), 0, 1);
+
       filteredRows = allRows.filter(r => {
         if (activeGoal !== "all" && r.type !== activeGoal) return false;
         if (src !== "all" && sourceGroup(r.source) !== src) return false;
+        if (r.type === "funding") {
+          const ts = Date.parse(r.date || "");
+          if (!isNaN(ts)) {
+            if (tf === "year" && ts < jan1) return false;
+            if (tf !== "year" && (now - ts) > parseInt(tf, 10) * 86400000) return false;
+          }
+        }
         if (q) {
           const hay = `${r.company} ${r.headline} ${r.contact_target} ${r.email} ${r.source}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
       });
+      if (activeGoal === "funding") {
+        filteredRows.sort((a, b) => (Date.parse(b.date || "") || 0) - (Date.parse(a.date || "") || 0));
+      }
       document.getElementById("stat-total").textContent = filteredRows.length;
       document.getElementById("stat-hiring").textContent = filteredRows.filter(r => r.type === "hiring").length;
       document.getElementById("stat-funding").textContent = filteredRows.filter(r => r.type === "funding").length;
@@ -435,6 +457,7 @@
           <div class="pills">
             <span class="badge ${r.type === "funding" ? "badge-funding" : "badge-hiring"}">${r.type === "funding" ? "Funded Startup" : "Open Role"}</span>
             <span class="badge badge-source">Source: ${esc(friendlySource(r.source))}</span>
+            ${r.date ? `<span class="badge badge-source">${esc(formatDate(r.date))}</span>` : ""}
           </div>
           <p class="headline">${esc(r.headline)}</p>
           <div class="contact-box">
@@ -455,28 +478,12 @@
     function renderCards() {
       const el = document.getElementById("cards");
       const moreBtn = document.getElementById("btn-more");
+      el.className = "cards";
       if (!filteredRows.length) {
-        el.className = "cards";
-        el.innerHTML = '<div class="empty">No leads matched those filters. Try another preset or clear Industry / Niche.</div>';
+        el.innerHTML = '<div class="empty">No leads matched those filters. Try another timeframe, preset, or clear Industry / Niche.</div>';
         moreBtn.style.display = "none";
         return;
       }
-      if (activeGoal === "funding") {
-        filteredRows.sort((a, b) => (Date.parse(b.date || "") || 0) - (Date.parse(a.date || "") || 0));
-        const slice = filteredRows.slice(0, visibleLimit);
-        moreBtn.style.display = filteredRows.length > visibleLimit ? "inline-flex" : "none";
-        moreBtn.textContent = `Load More (Showing ${slice.length} of ${filteredRows.length})`;
-        el.className = "timeline";
-        el.innerHTML = slice.map((r, idx) => `
-          <div class="timeline-item">
-            <span class="timeline-dot"></span>
-            <div class="timeline-date">${esc(formatDate(r.date))}</div>
-            ${renderCardHtml(r, idx)}
-          </div>
-        `).join("");
-        return;
-      }
-      el.className = "cards";
       const slice = filteredRows.slice(0, visibleLimit);
       moreBtn.style.display = filteredRows.length > visibleLimit ? "inline-flex" : "none";
       moreBtn.textContent = `Load More (Showing ${slice.length} of ${filteredRows.length})`;
@@ -496,7 +503,7 @@
       a.click();
     }
 
-    ["f-search", "f-source"].forEach(id => {
+    ["f-search", "f-source", "f-timeframe"].forEach(id => {
       document.getElementById(id).addEventListener("input", applyFilters);
       document.getElementById(id).addEventListener("change", applyFilters);
     });
