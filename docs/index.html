@@ -165,6 +165,7 @@
         <button class="btn-sm" onclick="runPreset('ai, ml, engineer, developer, backend, fullstack', 'ai', 'worldwide, anywhere, global, india, remote')">AI Startups</button>
         <button class="btn-sm" onclick="runPreset('product manager, product designer, design', '', 'worldwide, anywhere, global, india, remote')">Product &amp; Design</button>
         <button class="btn-sm" onclick="runPreset('creator, ugc, community, social, content', '', 'worldwide, anywhere, global, india, remote')">Creator / UGC</button>
+        <button class="btn-sm" onclick="runPreset('all', '', 'any')">All Global Startups (1,000+)</button>
       </div>
 
       <div class="actions-row">
@@ -184,6 +185,9 @@
     </section>
 
     <section class="cards" id="cards"></section>
+    <div style="text-align:center;margin-top:20px">
+      <button id="btn-more" style="display:none" onclick="showMore()">Load More Leads</button>
+    </div>
   </div>
   <div class="toast" id="toast">Copied outreach pitch!</div>
 
@@ -191,6 +195,7 @@
     let allRows = [];
     let filteredRows = [];
     let hasLiveApi = false;
+    let visibleLimit = 60;
 
     function parseCsv(text) {
       const rows = [];
@@ -317,6 +322,12 @@
       document.getElementById("stat-total").textContent = filteredRows.length;
       document.getElementById("stat-hiring").textContent = filteredRows.filter(r => r.type === "hiring").length;
       document.getElementById("stat-funding").textContent = filteredRows.filter(r => r.type === "funding").length;
+      visibleLimit = 60;
+      renderCards();
+    }
+
+    function showMore() {
+      visibleLimit += 60;
       renderCards();
     }
 
@@ -339,11 +350,16 @@
 
     function renderCards() {
       const el = document.getElementById("cards");
+      const moreBtn = document.getElementById("btn-more");
       if (!filteredRows.length) {
         el.innerHTML = '<div class="empty">No prospects matched those filters. Try another preset or clear Startup Focus.</div>';
+        moreBtn.style.display = "none";
         return;
       }
-      el.innerHTML = filteredRows.map((r, idx) => {
+      const slice = filteredRows.slice(0, visibleLimit);
+      moreBtn.style.display = filteredRows.length > visibleLimit ? "inline-flex" : "none";
+      moreBtn.textContent = `Load More (Showing ${slice.length} of ${filteredRows.length})`;
+      el.innerHTML = slice.map((r, idx) => {
         const pitch = buildPitch(r);
         const mailto = r.email
           ? `mailto:${encodeURIComponent(r.email)}?subject=${encodeURIComponent("Re: " + r.company)}&body=${encodeURIComponent(pitch)}`

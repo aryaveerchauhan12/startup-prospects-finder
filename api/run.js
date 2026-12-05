@@ -102,7 +102,8 @@ function roleContactTarget(title, company) {
   return [`Hiring Manager / Recruiter at ${company}`, "Hiring Manager OR Recruiter"];
 }
 
-function locationOk(loc, isRemote, geoRx, badGeoRx) {
+function locationOk(loc, isRemote, geoRx, badGeoRx, allowAnyLocation) {
+  if (allowAnyLocation) return true;
   if (badGeoRx.test(loc || "")) return false;
   if (geoRx.test(loc || "")) return true;
   if (isRemote && ["remote", "anywhere", ""].includes((loc || "").trim().toLowerCase())) return true;
@@ -168,15 +169,15 @@ function parseRss(xml, sourceName, topicRx) {
   return out;
 }
 
-async function fetchHn(since, roleRx, geoRx, badGeoRx) {
+async function fetchHn(since, roleRx, geoRx, badGeoRx, allowAnyLoc) {
   const stories = await fetchJson("https://hn.algolia.com/api/v1/search_by_date?tags=story,author_whoishiring&hitsPerPage=3");
   const urls = [];
   for (const s of (stories && stories.hits) || []) {
     if ((s.title || "").toLowerCase().includes("who is hiring") && s.objectID) {
-      urls.push({ kind: "story", sid: String(s.objectID), url: `https://hn.algolia.com/api/v1/search_by_date?tags=comment,story_${s.objectID}&hitsPerPage=300` });
+      urls.push({ kind: "story", sid: String(s.objectID), url: `https://hn.algolia.com/api/v1/search_by_date?tags=comment,story_${s.objectID}&hitsPerPage=500` });
     }
   }
-  urls.push({ kind: "query", sid: "", url: `https://hn.algolia.com/api/v1/search_by_date?tags=comment&hitsPerPage=80&query=${encodeURIComponent("remote worldwide")}&numericFilters=created_at_i%3E${since}` });
+  urls.push({ kind: "query", sid: "", url: `https://hn.algolia.com/api/v1/search_by_date?tags=comment&hitsPerPage=150&query=${encodeURIComponent("remote worldwide")}&numericFilters=created_at_i%3E${since}` });
 
   const results = await Promise.allSettled(urls.map((u) => fetchJson(u.url, 3500)));
   const hitsById = new Map();
@@ -197,7 +198,7 @@ async function fetchHn(since, roleRx, geoRx, badGeoRx) {
     if ((h.story_title || "").toLowerCase().includes("who wants to be hired")) continue;
     const text = clean(h.comment_text);
     if (!text || SEEKER_RX.test(text)) continue;
-    if (!roleRx.test(text) || !geoRx.test(text) || badGeoRx.test(text)) continue;
+    if (!roleRx.test(text) || (!allowAnyLoc && (!geoRx.test(text) || badGeoRx.test(text)))) continue;
     const em = text.match(EMAIL_RX);
     const um = text.match(URL_RX);
     const company = cleanCompany(text.split("|")[0].slice(0, 60));
@@ -220,14 +221,14 @@ async function fetchHn(since, roleRx, geoRx, badGeoRx) {
   return out;
 }
 
-async function fetchAshby(slug, roleRx, geoRx, badGeoRx) {
+async function fetchAshby(slug, roleRx, geoRx, badGeoRx, allowAnyLoc) {
   const data = await fetchJson(`https://api.ashbyhq.com/posting-api/job-board/${encodeURIComponent(slug)}`, 3500);
   const company = slug.charAt(0).toUpperCase() + slug.slice(1);
   const out = [];
   for (const j of (data && data.jobs) || []) {
     const title = clean(j.title);
     const loc = clean(j.location);
-    if (!roleRx.test(title) || !locationOk(loc, Boolean(j.isRemote), geoRx, badGeoRx)) continue;
+    if (!roleRx.test(title) || !locationOk(loc, Boolean(j.isRemote), geoRx, badGeoRx, allowAnyLoc)) continue;
     const [target, liHint] = roleContactTarget(title, company);
     const em = clean(j.descriptionPlain).slice(0, 600).match(EMAIL_RX);
     out.push({
@@ -248,13 +249,13 @@ async function fetchAshby(slug, roleRx, geoRx, badGeoRx) {
   return out;
 }
 
-async function fetchGreenhouse(slug, roleRx, geoRx, badGeoRx) {
+async function fetchGreenhouse(slug, roleRx, geoRx, badGeoRx, allowAnyLoc) {
   const data = await fetchJson(`https://boards-api.greenhouse.io/v1/boards/${encodeURIComponent(slug)}/jobs`, 3500);
   const out = [];
   for (const j of (data && data.jobs) || []) {
     const title = clean(j.title);
     const loc = clean(j.location && j.location.name);
-    if (!roleRx.test(title) || !locationOk(loc, false, geoRx, badGeoRx)) continue;
+    if (!roleRx.test(title) || !locationOk(loc, false, geoRx, badGeoRx, allowAnyLoc)) continue;
     const company = clean(j.company_name) || slug.charAt(0).toUpperCase() + slug.slice(1);
     const [target, liHint] = roleContactTarget(title, company);
     out.push({
@@ -275,13 +276,13 @@ async function fetchGreenhouse(slug, roleRx, geoRx, badGeoRx) {
   return out;
 }
 
-async function fetchRemotive(roleRx, geoRx, badGeoRx) {
-  const data = await fetchJson("https://remotive.com/api/remote-jobs?limit=200", 4000);
+async function fetchRemotive(roleRx, geoRx, badGeoRx, allowAnyLoc) {
+  const data = await fetchJson("https://remotive.com/api/remote-jobs?limit=500", 4000);
   const out = [];
   for (const j of (data && data.jobs) || []) {
     const title = clean(j.title);
     const loc = clean(j.candidate_required_location);
-    if (!roleRx.test(title) || !locationOk(loc, true, geoRx, badGeoRx)) continue;
+    if (!roleRx.test(title) || !locationOk(loc, true, geoRx, badGeoRx, allowAnyLoc)) continue;
     const company = clean(j.company_name);
     const [target, liHint] = roleContactTarget(title, company);
     const salary = clean(j.salary);
@@ -303,15 +304,44 @@ async function fetchRemotive(roleRx, geoRx, badGeoRx) {
   return out;
 }
 
-async function fetchArbeitnow(roleRx, geoRx, badGeoRx) {
-  const data = await fetchJson("https://www.arbeitnow.com/api/job-board-api", 4000);
+async function fetchRemoteOK(roleRx, geoRx, badGeoRx, allowAnyLoc) {
+  const data = await fetchJson("https://remoteok.com/api", 4000);
+  if (!Array.isArray(data)) return [];
+  const out = [];
+  for (const j of data.slice(1)) {
+    if (!j || typeof j !== "object") continue;
+    const title = clean(j.position);
+    const loc = clean(j.location);
+    if (!title || !roleRx.test(title) || !locationOk(loc, true, geoRx, badGeoRx, allowAnyLoc)) continue;
+    const company = clean(j.company);
+    const [target, liHint] = roleContactTarget(title, company);
+    out.push({
+      type: "hiring",
+      source: "remoteok",
+      company,
+      headline: `${title} | ${loc || "Remote"}`,
+      contact_target: target,
+      email: "",
+      website: "",
+      linkedin_search: linkedinUrl(company, liHint),
+      link: (j.url || "").trim(),
+      date: (j.date || "").slice(0, 10),
+      signals: "remoteok",
+      ats_funded: false,
+    });
+  }
+  return out;
+}
+
+async function fetchArbeitnow(page, roleRx, geoRx, badGeoRx, allowAnyLoc) {
+  const data = await fetchJson(`https://www.arbeitnow.com/api/job-board-api?page=${page}`, 4000);
   const out = [];
   for (const j of (data && data.data) || []) {
     const title = clean(j.title);
     const loc = clean(j.location);
     const isRemote = Boolean(j.remote);
     if (!title || !roleRx.test(title)) continue;
-    if (!locationOk(isRemote && !loc ? "Remote" : loc, isRemote, geoRx, badGeoRx)) continue;
+    if (!locationOk(isRemote && !loc ? "Remote" : loc, isRemote, geoRx, badGeoRx, allowAnyLoc)) continue;
     const company = clean(j.company_name);
     const [target, liHint] = roleContactTarget(title, company);
     out.push({
@@ -377,7 +407,8 @@ module.exports = async (req, res) => {
     if (topics.length) cfg.topics = topics;
     cfg.locations = locations.length ? locations : ["worldwide", "anywhere", "global", "india", "remote"];
 
-    const roleRx = compileRx(cfg.roles);
+    const allowAnyLoc = cfg.locations.some((x) => ["any", "all", "*"].includes(x.toLowerCase()));
+    const roleRx = roles.some((x) => ["any", "all", "*"].includes(x.toLowerCase())) ? /.+/ : compileRx(cfg.roles);
     const strongRx = compileRx(cfg.strong_roles);
     const geoRx = compileRx(cfg.locations, false);
     const badGeoRx = compileRx(cfg.exclude_locations, false);
@@ -392,11 +423,14 @@ module.exports = async (req, res) => {
         tasks.push(fetchText(f.url, 4000).then((xml) => ({ kind: "funding", rows: parseRss(xml, f.name, topicRx) })));
       }
     }
-    if (src.hn_hiring) tasks.push(fetchHn(since, roleRx, geoRx, badGeoRx).then((rows) => ({ kind: "hiring", rows })));
-    for (const s of src.ashby || []) tasks.push(fetchAshby(s, roleRx, geoRx, badGeoRx).then((rows) => ({ kind: "hiring", rows })));
-    for (const s of src.greenhouse || []) tasks.push(fetchGreenhouse(s, roleRx, geoRx, badGeoRx).then((rows) => ({ kind: "hiring", rows })));
-    if (src.remotive) tasks.push(fetchRemotive(roleRx, geoRx, badGeoRx).then((rows) => ({ kind: "hiring", rows })));
-    tasks.push(fetchArbeitnow(roleRx, geoRx, badGeoRx).then((rows) => ({ kind: "hiring", rows })));
+    if (src.hn_hiring) tasks.push(fetchHn(since, roleRx, geoRx, badGeoRx, allowAnyLoc).then((rows) => ({ kind: "hiring", rows })));
+    for (const s of src.ashby || []) tasks.push(fetchAshby(s, roleRx, geoRx, badGeoRx, allowAnyLoc).then((rows) => ({ kind: "hiring", rows })));
+    for (const s of src.greenhouse || []) tasks.push(fetchGreenhouse(s, roleRx, geoRx, badGeoRx, allowAnyLoc).then((rows) => ({ kind: "hiring", rows })));
+    if (src.remotive) tasks.push(fetchRemotive(roleRx, geoRx, badGeoRx, allowAnyLoc).then((rows) => ({ kind: "hiring", rows })));
+    tasks.push(fetchRemoteOK(roleRx, geoRx, badGeoRx, allowAnyLoc).then((rows) => ({ kind: "hiring", rows })));
+    for (const pg of [1, 2, 3, 4]) {
+      tasks.push(fetchArbeitnow(pg, roleRx, geoRx, badGeoRx, allowAnyLoc).then((rows) => ({ kind: "hiring", rows })));
+    }
 
     const settled = await Promise.allSettled(tasks);
     const funding = [];
