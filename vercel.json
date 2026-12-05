@@ -3,9 +3,9 @@
     { "source": "/", "destination": "/docs/index.html" }
   ],
   "functions": {
-    "api/run.py": {
+    "api/run.js": {
       "maxDuration": 10,
-      "includeFiles": "{prospect_finder.py,config.json}"
+      "includeFiles": "config.json"
     }
   }
 }
