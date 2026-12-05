@@ -130,8 +130,8 @@ MONEY_OR_ROUND_RX = re.compile(
     re.I,
 )
 NON_FUNDING_RX = re.compile(
-    r"\b(?:raises?\s+(?:prices?|concerns?|taxes?|tariffs?|awareness|questions?|alarms?|rates?|wages?)|"
-    r"\$0\s+raised|show\s+hn|ask\s+hn|in\s+talks\s+to\s+raise|looks\s+to\s+raise|ipo\b)\b",
+    r"\b(?:raises?\s+(?:[\w'\u2019-]+\s+){0,3}(?:prices?|concerns?|taxes?|tariffs?|awareness|questions?|alarms?|rates?|wages?)|"
+    r"\$0\s+raised|show\s+hn|ask\s+hn|in\s+talks\s+to\s+raise|looks\s+to\s+raise|plans\s+to\s+raise|aims\s+to\s+raise|seeks\s+to\s+raise|ipo\b|\blisting\b)\b",
     re.I,
 )
 VC_FUND_RX = re.compile(
@@ -147,7 +147,7 @@ COMPANY_SPLIT_RX = re.compile(
 )
 BACK_SPLIT_RX = re.compile(r"\bback\s+([A-Z][A-Za-z0-9.-]+(?:\s+[A-Z][A-Za-z0-9.-]+)?)\s+in\b")
 COMPANY_PREFIX_RX = re.compile(
-    r"^(?:.*?\b(?:startup|maker|chipmaker|platform|crm|company|firm|app|backer|studio|rollup)\s+|.*?:)",
+    r"^(?:.*\b(?:startup|maker|chipmaker|platform|crm|company|firm|app|backer|studio|rollup)\s+|.*?:)",
     re.I,
 )
 

@@ -52,11 +52,11 @@ const PAY_RX = /(\$\s?\d|\u20b9|usd|eur|salary)/i;
 const FUNDED_RX = /(seed|series [a-d]|raised|funded|y combinator|\byc\b)/i;
 const FUNDING_TITLE_RX = /\b(raises?|raised|secures?|lands?|closes?|bags|nabs|snags|seed round|series [a-d]|pre-seed)\b/i;
 const MONEY_OR_ROUND_RX = /(\$\s?\d|€\s?\d|£\s?\d|₹\s?\d|\b(?:seed|series [a-d]|pre-seed|funding|valuation|y combinator)\b)/i;
-const NON_FUNDING_RX = /\b(?:raises?\s+(?:prices?|concerns?|taxes?|tariffs?|awareness|questions?|alarms?|rates?|wages?)|\$0\s+raised|show\s+hn|ask\s+hn|in\s+talks\s+to\s+raise|looks\s+to\s+raise|ipo\b)\b/i;
+const NON_FUNDING_RX = /\b(?:raises?\s+(?:[\w'\u2019-]+\s+){0,3}(?:prices?|concerns?|taxes?|tariffs?|awareness|questions?|alarms?|rates?|wages?)|\$0\s+raised|show\s+hn|ask\s+hn|in\s+talks\s+to\s+raise|looks\s+to\s+raise|plans\s+to\s+raise|aims\s+to\s+raise|seeks\s+to\s+raise|ipo\b|\blisting\b)\b/i;
 const VC_FUND_RX = /\b(?:(?:new|debut|second|third|fourth|venture|seed|growth)\s+funds?|across\s+\w+\s+funds?|to\s+(?:back|fund|invest\s+in)\s+(?:early-stage|late-stage|europe|india|ai|climate)?(?:'s|’s)?\s*(?:next\s+)?(?:startups?|moonshots?)|for\s+late-stage\s+startups|startups?\s+raised\s+about)\b|\b(?:ventures?|capital|partners|t\.\s*rowe\s+price)\s+(?:files?\s+to\s+)?(?:raises?|closes?)\b/i;
 const COMPANY_SPLIT_RX = /^(.+?)\s+(?:announces?|files\s+to\s+raise|raises|raised|secures|lands|closes|bags|nabs|gets|snags|eyes)\b/i;
 const BACK_SPLIT_RX = /\bback\s+([A-Z][A-Za-z0-9.-]+(?:\s+[A-Z][A-Za-z0-9.-]+)?)\s+in\b/;
-const COMPANY_PREFIX_RX = /^(?:.*?\b(?:startup|maker|chipmaker|platform|crm|company|firm|app|backer|studio|rollup)\s+|.*?:)/i;
+const COMPANY_PREFIX_RX = /^(?:.*\b(?:startup|maker|chipmaker|platform|crm|company|firm|app|backer|studio|rollup)\s+|.*?:)/i;
 const FOUNDER_RX = /(?:co-?founders?(?:\s+and\s+(?:CEO|CTO|COO))?|CEO|founded by)\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+){1,2})|^([A-Z][a-z]+\s+[A-Z][a-z]+)(?:'s|’s)\s+(?:new|startup|ai|fintech|company)/m;
 const SEEKER_RX = /(^\s*location:\s*.*\bremote:\s*yes\b|\bseeking\s+(contract\s+)?work\b|\bwilling to relocate\b)/i;
 
@@ -627,21 +627,31 @@ function fundingTokens(r) {
   return { words: new Set(words), amt };
 }
 
-function isDupFunding(r, ck, seenFunding) {
+function isDupFunding(r, ck, seenFunding, ranked) {
   const tok = fundingTokens(r);
   for (const prev of seenFunding) {
-    if (prev.ck === ck || (prev.ck.length >= 5 && ck.includes(prev.ck)) || (ck.length >= 5 && prev.ck.includes(ck))) {
-      return true;
-    }
-    let overlap = 0;
-    for (const w of tok.words) {
-      if (prev.words.has(w)) overlap++;
-    }
-    if (overlap >= 2 || (tok.amt && tok.amt === prev.amt && overlap >= 1)) {
+    if (
+      prev.ck === ck ||
+      (prev.ck.length >= 5 && ck.includes(prev.ck)) ||
+      (ck.length >= 5 && prev.ck.includes(ck)) ||
+      (() => {
+        let overlap = 0;
+        for (const w of tok.words) {
+          if (prev.words.has(w)) overlap++;
+        }
+        return overlap >= 2 || (tok.amt && tok.amt === prev.amt && overlap >= 1);
+      })()
+    ) {
+      if (r.headline.length > ranked[prev.idx].headline.length && !/startup$/i.test(r.company)) {
+        ranked[prev.idx] = { ...r, score: ranked[prev.idx].score, signals: ranked[prev.idx].signals, found_on: ranked[prev.idx].found_on };
+        prev.ck = ck;
+        prev.words = tok.words;
+        prev.amt = tok.amt;
+      }
       return true;
     }
   }
-  seenFunding.push({ ck, words: tok.words, amt: tok.amt });
+  seenFunding.push({ ck, words: tok.words, amt: tok.amt, idx: ranked.length });
   return false;
 }
 
@@ -650,10 +660,11 @@ function isDupFunding(r, ck, seenFunding) {
     const seenFunding = [];
     const ranked = [];
     for (const r of [...funding, ...hiring]) {
+      if (r.type === "funding" && /^[$€£₹\d]/.test(r.company)) continue;
       const ck = r.company.toLowerCase().replace(/[^a-z0-9]/g, "");
       if (!ck) continue;
       if (r.type === "funding") {
-        if (isDupFunding(r, ck, seenFunding)) continue;
+        if (isDupFunding(r, ck, seenFunding, ranked)) continue;
       } else {
         const rk = r.headline.slice(0, 40).toLowerCase().replace(/[^a-z0-9]/g, "");
         const key = `hiring|${ck}|${rk}`;
