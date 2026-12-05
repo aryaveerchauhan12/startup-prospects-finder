@@ -125,6 +125,15 @@ FUNDING_TITLE_RX = re.compile(
     r"\b(raises?|raised|secures?|lands?|closes?|bags|nabs|snags|seed round|series [a-d]|pre-seed)\b",
     re.I,
 )
+MONEY_OR_ROUND_RX = re.compile(
+    r"(\$\s?\d|€\s?\d|£\s?\d|₹\s?\d|\b(?:seed|series [a-d]|pre-seed|funding|valuation|y combinator)\b)",
+    re.I,
+)
+NON_FUNDING_RX = re.compile(
+    r"\b(?:raises?\s+(?:prices?|concerns?|taxes?|tariffs?|awareness|questions?|alarms?|rates?|wages?)|"
+    r"\$0\s+raised|show\s+hn|ask\s+hn|in\s+talks\s+to\s+raise|looks\s+to\s+raise|ipo\b)\b",
+    re.I,
+)
 VC_FUND_RX = re.compile(
     r"\b(?:(?:new|debut|second|third|fourth|venture|seed|growth)\s+funds?|across\s+\w+\s+funds?|"
     r"to\s+(?:back|fund|invest\s+in)\s+(?:early-stage|late-stage|europe|india|ai|climate)?(?:'s|’s)?\s*(?:next\s+)?(?:startups?|moonshots?)|"
@@ -138,11 +147,7 @@ COMPANY_SPLIT_RX = re.compile(
 )
 BACK_SPLIT_RX = re.compile(r"\bback\s+([A-Z][A-Za-z0-9.-]+(?:\s+[A-Z][A-Za-z0-9.-]+)?)\s+in\b")
 COMPANY_PREFIX_RX = re.compile(
-    r"^(?:.*?\bstartup\s+|.*?:|"
-    r"(?:(?:ai|b2b|saas|fintech|consumer|dutch|french|german|british|indian|uk|us|european|"
-    r"spend management|healthtech|edtech|climate|crypto|web3|robotics|biotech|rollup|new|"
-    r"[a-z]+(?:'s|’s))\s+)*?"
-    r"(?:platform|company|firm|maker|app|backer|ventures?|studio)\s+)",
+    r"^(?:.*?\b(?:startup|maker|chipmaker|platform|crm|company|firm|app|backer|studio)\s+|.*?:)",
     re.I,
 )
 
@@ -278,7 +283,7 @@ def parse_funding(xml_text, source_name, topic_rx=None):
     for item in root.iter("item"):
         title = clean(item.findtext("title"))
         desc = clean(item.findtext("description"))
-        if not FUNDING_TITLE_RX.search(title) or VC_FUND_RX.search(title):
+        if not FUNDING_TITLE_RX.search(title) or not MONEY_OR_ROUND_RX.search(title) or NON_FUNDING_RX.search(title) or VC_FUND_RX.search(title):
             continue
         if topic_rx and not topic_rx.search(f"{title} {desc}"):
             continue

@@ -51,10 +51,12 @@ const URL_RX = /https?:\/\/[^\s<>"')]+/i;
 const PAY_RX = /(\$\s?\d|\u20b9|usd|eur|salary)/i;
 const FUNDED_RX = /(seed|series [a-d]|raised|funded|y combinator|\byc\b)/i;
 const FUNDING_TITLE_RX = /\b(raises?|raised|secures?|lands?|closes?|bags|nabs|snags|seed round|series [a-d]|pre-seed)\b/i;
+const MONEY_OR_ROUND_RX = /(\$\s?\d|€\s?\d|£\s?\d|₹\s?\d|\b(?:seed|series [a-d]|pre-seed|funding|valuation|y combinator)\b)/i;
+const NON_FUNDING_RX = /\b(?:raises?\s+(?:prices?|concerns?|taxes?|tariffs?|awareness|questions?|alarms?|rates?|wages?)|\$0\s+raised|show\s+hn|ask\s+hn|in\s+talks\s+to\s+raise|looks\s+to\s+raise|ipo\b)\b/i;
 const VC_FUND_RX = /\b(?:(?:new|debut|second|third|fourth|venture|seed|growth)\s+funds?|across\s+\w+\s+funds?|to\s+(?:back|fund|invest\s+in)\s+(?:early-stage|late-stage|europe|india|ai|climate)?(?:'s|’s)?\s*(?:next\s+)?(?:startups?|moonshots?)|for\s+late-stage\s+startups|startups?\s+raised\s+about)\b|\b(?:ventures?|capital|partners|t\.\s*rowe\s+price)\s+(?:files?\s+to\s+)?(?:raises?|closes?)\b/i;
 const COMPANY_SPLIT_RX = /^(.+?)\s+(?:announces?|files\s+to\s+raise|raises|raised|secures|lands|closes|bags|nabs|gets|snags|eyes)\b/i;
 const BACK_SPLIT_RX = /\bback\s+([A-Z][A-Za-z0-9.-]+(?:\s+[A-Z][A-Za-z0-9.-]+)?)\s+in\b/;
-const COMPANY_PREFIX_RX = /^(?:.*?\bstartup\s+|.*?:|(?:(?:ai|b2b|saas|fintech|consumer|dutch|french|german|british|indian|uk|us|european|spend management|healthtech|edtech|climate|crypto|web3|robotics|biotech|rollup|new|[a-z]+(?:'s|’s))\s+)*?(?:platform|company|firm|maker|app|backer|ventures?|studio)\s+)/i;
+const COMPANY_PREFIX_RX = /^(?:.*?\b(?:startup|maker|chipmaker|platform|crm|company|firm|app|backer|studio)\s+|.*?:)/i;
 const FOUNDER_RX = /(?:co-?founders?(?:\s+and\s+(?:CEO|CTO|COO))?|CEO|founded by)\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+){1,2})|^([A-Z][a-z]+\s+[A-Z][a-z]+)(?:'s|’s)\s+(?:new|startup|ai|fintech|company)/m;
 const SEEKER_RX = /(^\s*location:\s*.*\bremote:\s*yes\b|\bseeking\s+(contract\s+)?work\b|\bwilling to relocate\b)/i;
 
@@ -156,7 +158,7 @@ function parseRss(xml, sourceName, topicRx) {
     };
     const title = tag("title");
     const desc = tag("description");
-    if (!FUNDING_TITLE_RX.test(title) || VC_FUND_RX.test(title)) continue;
+    if (!FUNDING_TITLE_RX.test(title) || !MONEY_OR_ROUND_RX.test(title) || NON_FUNDING_RX.test(title) || VC_FUND_RX.test(title)) continue;
     if (topicRx && !topicRx.test(`${title} ${desc}`)) continue;
     const bm = title.match(BACK_SPLIT_RX);
     const cm = title.match(COMPANY_SPLIT_RX);
@@ -223,7 +225,7 @@ async function fetchHnFundingYear(topicRx) {
           ats_funded: false,
         });
       } else {
-        if (!FUNDING_TITLE_RX.test(title) || VC_FUND_RX.test(title)) continue;
+        if (!FUNDING_TITLE_RX.test(title) || !MONEY_OR_ROUND_RX.test(title) || NON_FUNDING_RX.test(title) || VC_FUND_RX.test(title)) continue;
         if (topicRx && !topicRx.test(title)) continue;
         const bm = title.match(BACK_SPLIT_RX);
         const cm = title.match(COMPANY_SPLIT_RX);
