@@ -404,6 +404,41 @@
       z-index: 999;
     }
 
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(17,17,17,.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 900;
+    }
+    .modal-card {
+      background: #fff;
+      border: 1px solid #EDEDF2;
+      border-radius: 16px;
+      max-width: 660px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 28px;
+      box-shadow: 0 24px 60px rgba(17,17,17,.22);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .pitch-box {
+      background: #FAFAFC;
+      border: 1px solid #E5E5E5;
+      border-radius: 10px;
+      padding: 14px;
+      font-size: 13px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      color: #111;
+    }
+
     @media (max-width: 1000px) { .bgx { display: none; } }
     @media (max-width: 720px) {
       .hero h1 { font-size: 46px !important; }
@@ -694,6 +729,51 @@
   </div>
 
   <div id="toast"></div>
+
+  <!-- 3-Step Cold Email Playbook Modal -->
+  <div id="pitch-modal" class="modal-backdrop hidden" onclick="if(event.target===this)closePitchModal()">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+        <div>
+          <div style="font-size:18px;font-weight:600">Cold Email Sequence</div>
+          <div id="pm-subtitle" style="font-size:13px;color:#6B6B6B;margin-top:2px">Plain text · ~75 words · Zero AI fluff</div>
+        </div>
+        <button type="button" class="lead-action" onclick="closePitchModal()">Close</button>
+      </div>
+      <label style="display:flex;align-items:center;gap:10px;font-size:13px;font-weight:500">
+        Your name:
+        <input id="pm-sender" class="ctrl-input" placeholder="e.g. Aryaveer" oninput="saveSenderName(this.value)" style="flex:1">
+      </label>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span style="font-size:13px;font-weight:600">Subject line <span style="color:#6B6B6B;font-weight:400">(under 50 chars, lowercase)</span></span>
+          <button type="button" class="lead-action" onclick="copyPitchPart('subject')">Copy subject</button>
+        </div>
+        <div id="pm-subject" class="pitch-box" style="padding:10px 14px;font-weight:500"></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span style="font-size:13px;font-weight:600">Email 1 <span id="pm-wc" class="badge-tag indigo" style="margin-left:6px"></span></span>
+          <button type="button" class="lead-action dark" onclick="copyPitchPart('email1')">Copy Email 1</button>
+        </div>
+        <div id="pm-email1" class="pitch-box"></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span style="font-size:13px;font-weight:600">Follow-up 2 (Day 3 · same thread)</span>
+          <button type="button" class="lead-action" onclick="copyPitchPart('followup2')">Copy Follow-up 2</button>
+        </div>
+        <div id="pm-followup2" class="pitch-box"></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span style="font-size:13px;font-weight:600">Follow-up 3 (Day 6 · better person 1-liner)</span>
+          <button type="button" class="lead-action" onclick="copyPitchPart('followup3')">Copy Follow-up 3</button>
+        </div>
+        <div id="pm-followup3" class="pitch-box"></div>
+      </div>
+    </div>
+  </div>
 
   <script>
     // ==================== STATE ====================
@@ -1105,10 +1185,11 @@
       const contact = row.contact_target || 'Founder / Hiring Lead';
       const dateStr = row.date ? row.date.slice(0, 10) : '';
       const primaryLabel = isFunding ? 'Read news' : (String(row.source || '').toLowerCase() === 'hn' ? 'Open post' : 'View job');
+      const pitchObj = buildOutreach(row);
 
       const liUrl = row.linkedin_search || ('https://www.linkedin.com/search/results/people/?keywords=' + encodeURIComponent(company + ' Founder'));
       const mailHref = row.email
-        ? 'mailto:' + encodeURIComponent(row.email) + '?subject=' + encodeURIComponent('Quick note re: ' + company)
+        ? 'mailto:' + encodeURIComponent(row.email) + '?subject=' + encodeURIComponent(pitchObj.subject) + '&body=' + encodeURIComponent(pitchObj.email1)
         : '';
 
       return (
@@ -1134,22 +1215,177 @@
             (mailHref ? '<a class="lead-action indigo" href="' + esc(mailHref) + '">Email Now</a>' : '') +
             '<a class="lead-action" href="' + esc(liUrl) + '" target="_blank" rel="noopener">LinkedIn</a>' +
             '<button type="button" class="lead-action" onclick="copyOutreach(' + idx + ')">Copy outreach</button>' +
+            '<button type="button" class="lead-action" onclick="openPitchModal(' + idx + ')">3-step sequence</button>' +
           '</div>' +
         '</div>'
       );
     }
 
+    let activePitchIdx = -1;
+
+    function getSenderName() {
+      return localStorage.getItem('pf_sender_name') || 'Your Name';
+    }
+
+    function saveSenderName(val) {
+      localStorage.setItem('pf_sender_name', val.trim() || 'Your Name');
+      if (activePitchIdx >= 0) renderPitchModal(activePitchIdx);
+    }
+
+    function cleanCompanyName(name) {
+      return String(name || 'your team')
+        .replace(/,?\s*\b(Inc|LLC|Ltd|Corp|Co|Pvt|Limited)\b\.?/gi, '')
+        .replace(/[™®©]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim() || 'your team';
+    }
+
+    function extractFirstName(contactTarget) {
+      const c = String(contactTarget || '').trim();
+      if (!c) return '';
+      const generic = /(founder|hiring|team|ceo|cto|lead|head|director|manager|growth|recruiter|talent|people|ops|unknown)/i;
+      if (generic.test(c)) return '';
+      const first = c.split(/[\s,]+/)[0].replace(/[^a-zA-Z'-]/g, '');
+      return first.length >= 2 ? first : '';
+    }
+
+    function isRecentFunding(row) {
+      const ms = parseDateMs(row.date);
+      if (!ms) return false;
+      return (Date.now() - ms) <= 75 * 86400000;
+    }
+
+    function inferTrackLabel(headline) {
+      const h = String(headline || '').toLowerCase();
+      if (/(design|ui|ux|brand|creative)/.test(h)) return 'product and design';
+      if (/(engineer|developer|ml|ai|backend|frontend|full stack|devops)/.test(h)) return 'product and engineering';
+      if (/(creator|ugc|video|social|content|community)/.test(h)) return 'content and distribution';
+      return 'growth and GTM';
+    }
+
+    function countEmailWords(body) {
+      const withoutPs = body.split(/\nP\.S\./i)[0];
+      const lines = withoutPs.trim().split('\n');
+      // Exclude signature ("Best," and sender name)
+      const bodyOnly = lines.slice(0, Math.max(1, lines.length - 2)).join(' ');
+      return bodyOnly.trim().split(/\s+/).filter(Boolean).length;
+    }
+
+    function buildOutreach(row) {
+      const cleanCo = cleanCompanyName(row.company);
+      const firstName = extractFirstName(row.contact_target);
+      const greetName = firstName || 'team';
+      const senderName = getSenderName();
+      const isFunding = row.type === 'funding';
+      const isHn = String(row.source || '').toLowerCase() === 'hn';
+      const headline = String(row.headline || '').trim();
+      const shortRole = headline.replace(/\s*\(.*?\)\s*/g, '').slice(0, 32).trim() || 'key';
+      const trackLabel = inferTrackLabel(headline);
+
+      let subject = '';
+      let email1 = '';
+
+      if (isFunding) {
+        if (isRecentFunding(row)) {
+          subject = ('post-round growth at ' + cleanCo).toLowerCase().slice(0, 48);
+          email1 =
+            `Hey ${greetName},\n\n` +
+            `Saw ${cleanCo} just closed a new round. Post-round growth usually slows down when hiring lags behind the new targets.\n\n` +
+            `I can put together 3 ${trackLabel} plays tailored to ${cleanCo} before you scale headcount, free of charge. No call needed, you keep the notes either way.\n\n` +
+            `Reply with "yes" and I'll send them over.\n\n` +
+            `Best,\n${senderName}\n\n` +
+            `P.S. If this isn't relevant, reply with "nope" and I won't send you more notes.`;
+        } else {
+          // Older round: lead with the problem instead and leave the round out
+          subject = ('pipeline at ' + cleanCo).toLowerCase().slice(0, 48);
+          email1 =
+            `Hey ${greetName},\n\n` +
+            `Does ${cleanCo} still handle early pipeline and outbound manually across the team? That eats founder hours every week while good leads go cold.\n\n` +
+            `I can put together 3 ${trackLabel} plays tailored to ${cleanCo} for free, no call needed. You keep the full breakdown either way.\n\n` +
+            `Reply with "yes" and I'll send it over.\n\n` +
+            `Best,\n${senderName}\n\n` +
+            `P.S. If this isn't relevant, reply with "nope" and I won't send you more notes.`;
+        }
+      } else if (isHn) {
+        subject = ('hn post at ' + cleanCo).toLowerCase().slice(0, 48);
+        email1 =
+          `Hey ${greetName},\n\n` +
+          `Saw your Hacker News post for ${cleanCo}. Hiring for ${shortRole} takes weeks while roadmap and growth work pile up.\n\n` +
+          `I can put together 3 ${trackLabel} plays tailored to ${cleanCo} so you can test traction before the hire starts, free of charge.\n\n` +
+          `Reply with "yes" and I'll send them over.\n\n` +
+          `Best,\n${senderName}\n\n` +
+          `P.S. If this isn't relevant, reply with "nope" and I won't send you more notes.`;
+      } else {
+        subject = (shortRole + ' role at ' + cleanCo).toLowerCase().slice(0, 48);
+        email1 =
+          `Hey ${greetName},\n\n` +
+          `Are you still hiring a ${shortRole} at ${cleanCo}? Leaving that seat open for months slows down shipping while the team stretches thin.\n\n` +
+          `I can put together 3 ${trackLabel} plays tailored to ${cleanCo} for free so you get momentum now. You keep the playbook either way.\n\n` +
+          `Reply with "yes" and I'll send it over.\n\n` +
+          `Best,\n${senderName}\n\n` +
+          `P.S. If this isn't relevant, reply with "nope" and I won't send you more notes.`;
+      }
+
+      const followup2 =
+        `Hey ${greetName},\n\n` +
+        `Most teams at ${cleanCo}'s stage lose a few weeks testing channels that don't convert. Happy to send over a 1-page breakdown of what's working for similar startups, free.\n\n` +
+        `Should I send it here or on LinkedIn?\n\n` +
+        `Best,\n${senderName}`;
+
+      const followup3 = `Hey ${greetName}, is there anyone better at ${cleanCo} to reach out to about this?`;
+
+      return {
+        subject,
+        email1,
+        followup2,
+        followup3,
+        wordCount: countEmailWords(email1)
+      };
+    }
+
     function copyOutreach(idx) {
       const row = filteredRows[idx];
       if (!row) return;
-      const isFunding = row.type === 'funding';
-      const company = row.company || 'your team';
-      const pitch = isFunding
-        ? `Hi ${row.contact_target || 'team'},\n\nCongrats to ${company} on the recent milestone (${row.headline}). Teams at this stage usually want fast GTM / product execution without agency bloat — happy to share 2-3 quick ideas tailored to ${company}.\n\nOpen to a 10-min chat this week?`
-        : `Hi ${row.contact_target || 'team'},\n\nSaw ${company} is looking for "${row.headline}" (${formatSource(row.source, company)}). I've shipped similar work for early-stage startups and would love to jump in and help right away.\n\nHappy to send over relevant work — worth a quick intro?`;
+      const p = buildOutreach(row);
+      const text = 'Subject: ' + p.subject + '\n\n' + p.email1;
+      navigator.clipboard.writeText(text).then(() => {
+        showToast('Copied Email 1 for ' + cleanCompanyName(row.company) + ' (' + p.wordCount + ' words)');
+      }).catch(() => {
+        showToast('Could not access clipboard');
+      });
+    }
 
-      navigator.clipboard.writeText(pitch).then(() => {
-        showToast('Outreach pitch copied for ' + company);
+    function openPitchModal(idx) {
+      activePitchIdx = idx;
+      document.getElementById('pm-sender').value = getSenderName() === 'Your Name' ? '' : getSenderName();
+      renderPitchModal(idx);
+      document.getElementById('pitch-modal').classList.remove('hidden');
+    }
+
+    function renderPitchModal(idx) {
+      const row = filteredRows[idx];
+      if (!row) return;
+      const p = buildOutreach(row);
+      document.getElementById('pm-subtitle').textContent = cleanCompanyName(row.company) + ' · Plain text · No links · Zero AI fluff';
+      document.getElementById('pm-subject').textContent = p.subject;
+      document.getElementById('pm-email1').textContent = p.email1;
+      document.getElementById('pm-wc').textContent = p.wordCount + ' words';
+      document.getElementById('pm-followup2').textContent = p.followup2;
+      document.getElementById('pm-followup3').textContent = p.followup3;
+    }
+
+    function closePitchModal() {
+      document.getElementById('pitch-modal').classList.add('hidden');
+      activePitchIdx = -1;
+    }
+
+    function copyPitchPart(part) {
+      const row = filteredRows[activePitchIdx];
+      if (!row) return;
+      const p = buildOutreach(row);
+      const val = p[part] || '';
+      navigator.clipboard.writeText(val).then(() => {
+        showToast('Copied ' + part + ' to clipboard');
       }).catch(() => {
         showToast('Could not access clipboard');
       });
