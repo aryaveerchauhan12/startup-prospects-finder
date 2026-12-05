@@ -404,30 +404,27 @@
       z-index: 999;
     }
 
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(17,17,17,.45);
+    .select-box {
+      width: 18px;
+      height: 18px;
+      accent-color: #4F46E5;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .row.is-selected { background: #F5F6FF; }
+    .outreach-item {
+      padding: 12px 14px;
+      border-bottom: 1px solid #EDEDF2;
+      cursor: pointer;
       display: flex;
+      justify-content: space-between;
       align-items: center;
-      justify-content: center;
-      padding: 20px;
-      z-index: 900;
+      gap: 10px;
+      transition: background .15s;
     }
-    .modal-card {
-      background: #fff;
-      border: 1px solid #EDEDF2;
-      border-radius: 16px;
-      max-width: 660px;
-      width: 100%;
-      max-height: 88vh;
-      overflow-y: auto;
-      padding: 28px;
-      box-shadow: 0 24px 60px rgba(17,17,17,.22);
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-    }
+    .outreach-item:last-child { border-bottom: none; }
+    .outreach-item:hover { background: #F8F8FC; }
+    .outreach-item.active { background: #EEF0FF; }
     .pitch-box {
       background: #FAFAFC;
       border: 1px solid #E5E5E5;
@@ -621,13 +618,17 @@
         <span style="font-size:21px;letter-spacing:-0.03em">Prospect<span style="color:#4F46E5">Finder</span></span>
       </a>
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <div class="seg-bar">
+          <button type="button" id="tab-leads" class="mode-pill active" onclick="switchAppTab('leads')">Leads</button>
+          <button type="button" id="tab-outreach" class="mode-pill" onclick="switchAppTab('outreach')">Outreach (<span id="outreach-tab-count">0</span>)</button>
+        </div>
         <span id="status-pill" style="padding:8px 14px;border-radius:999px;font-size:13px;font-weight:500;background:#F3F3F7;color:#6B6B6B">Ready</span>
         <button class="b" onclick="downloadFilteredCsv()" style="border:1px solid #E5E5E5;background:#fff;color:#111;border-radius:8px;padding:10px 16px;font-size:14px;font-weight:500">Download CSV</button>
       </div>
     </div>
 
     <!-- Main Dashboard Container -->
-    <div class="pg" style="max-width:1200px;margin:0 auto;padding:48px 32px 80px;display:flex;flex-direction:column;gap:36px">
+    <div id="panel-leads" class="pg" style="max-width:1200px;margin:0 auto;padding:48px 32px 80px;display:flex;flex-direction:column;gap:36px">
       <!-- Title & Live Stats -->
       <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px">
         <div>
@@ -713,8 +714,15 @@
             <button type="button" class="tf-pill" onclick="setTimeframe('all', this)">Any Time</button>
           </div>
 
-          <!-- Count -->
-          <div id="showing-count" style="font-size:14px;color:#6B6B6B">Loading leads...</div>
+          <!-- Count & Selection Bar -->
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+            <div id="showing-count" style="font-size:14px;color:#6B6B6B">Loading leads...</div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <button type="button" class="lead-action" onclick="selectAllVisible()">Select visible</button>
+              <button type="button" id="btn-clear-sel" class="lead-action hidden" onclick="clearSelection()">Clear (<span id="sel-count-inline">0</span>)</button>
+              <button type="button" id="btn-go-outreach" class="b btn-primary-sheen hidden" onclick="switchAppTab('outreach')" style="font-size:13px;font-weight:500;padding:9px 16px;border-radius:8px">Do Outreach (<span id="sel-count-btn">0</span>) →</button>
+            </div>
+          </div>
 
           <!-- Results List -->
           <div id="results-list" style="border:1px solid #EDEDF2;border-radius:16px;overflow:hidden;background:#fff"></div>
@@ -726,54 +734,109 @@
         </div>
       </div>
     </div>
-  </div>
 
-  <div id="toast"></div>
-
-  <!-- 3-Step Cold Email Playbook Modal -->
-  <div id="pitch-modal" class="modal-backdrop hidden" onclick="if(event.target===this)closePitchModal()">
-    <div class="modal-card">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+    <!-- Outreach Studio Panel -->
+    <div id="panel-outreach" class="pg hidden" style="max-width:1200px;margin:0 auto;padding:48px 32px 80px;display:flex;flex-direction:column;gap:28px">
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px">
         <div>
-          <div style="font-size:18px;font-weight:600">Cold Email Sequence</div>
-          <div id="pm-subtitle" style="font-size:13px;color:#6B6B6B;margin-top:2px">Plain text · ~75 words · Zero AI fluff</div>
+          <h1 style="margin:0;font-size:36px;font-weight:600;letter-spacing:-0.03em">Outreach Studio</h1>
+          <p style="margin:8px 0 0;color:#6B6B6B;font-size:15px">Personalize 3-step cold email sequences for your selected postings, built on the Cold Email Playbook.</p>
         </div>
-        <button type="button" class="lead-action" onclick="closePitchModal()">Close</button>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button type="button" class="lead-action" onclick="switchAppTab('leads')">← Back to Leads</button>
+          <button type="button" class="b btn-primary-sheen" onclick="exportOutreachCsv()" style="font-size:14px;font-weight:500;padding:10px 18px;border-radius:8px">Export Selected Outreach CSV</button>
+        </div>
       </div>
-      <label style="display:flex;align-items:center;gap:10px;font-size:13px;font-weight:500">
-        Your name:
-        <input id="pm-sender" class="ctrl-input" placeholder="e.g. Aryaveer" oninput="saveSenderName(this.value)" style="flex:1">
-      </label>
-      <div style="display:flex;flex-direction:column;gap:8px">
-        <div style="display:flex;justify-content:space-between;align-items:center">
-          <span style="font-size:13px;font-weight:600">Subject line <span style="color:#6B6B6B;font-weight:400">(under 50 chars, lowercase)</span></span>
-          <button type="button" class="lead-action" onclick="copyPitchPart('subject')">Copy subject</button>
-        </div>
-        <div id="pm-subject" class="pitch-box" style="padding:10px 14px;font-weight:500"></div>
+
+      <div id="outreach-empty" style="border:1px solid #EDEDF2;border-radius:16px;padding:56px 28px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px">
+        <div style="font-size:18px;font-weight:600">No postings selected yet</div>
+        <div style="color:#6B6B6B;font-size:14px;max-width:440px">Go back to Leads, check the postings you want to pitch, and click <b>Do Outreach</b> to craft personalized sequences for each startup.</div>
+        <button type="button" class="b btn-primary-sheen" onclick="switchAppTab('leads')" style="font-size:14px;font-weight:500;padding:11px 20px;border-radius:8px">Browse &amp; Select Leads</button>
       </div>
-      <div style="display:flex;flex-direction:column;gap:8px">
-        <div style="display:flex;justify-content:space-between;align-items:center">
-          <span style="font-size:13px;font-weight:600">Email 1 <span id="pm-wc" class="badge-tag indigo" style="margin-left:6px"></span></span>
-          <button type="button" class="lead-action dark" onclick="copyPitchPart('email1')">Copy Email 1</button>
+
+      <div id="outreach-workspace" class="hidden" style="display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap">
+        <!-- Left Column: Selected Postings + Global Personalization -->
+        <div style="flex:0 0 330px;max-width:100%;display:flex;flex-direction:column;gap:20px">
+          <div style="border:1px solid #EDEDF2;border-radius:16px;overflow:hidden">
+            <div style="padding:16px 18px;border-bottom:1px solid #EDEDF2;display:flex;justify-content:space-between;align-items:center">
+              <span style="font-size:15px;font-weight:600">Selected postings (<span id="outreach-list-count">0</span>)</span>
+              <button type="button" class="lead-action" style="padding:5px 10px;font-size:12px" onclick="clearSelection()">Clear all</button>
+            </div>
+            <div id="outreach-selected-list" style="max-height:320px;overflow-y:auto"></div>
+          </div>
+
+          <div style="border:1px solid #EDEDF2;border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:14px">
+            <div style="font-size:15px;font-weight:600">Your Personalization</div>
+            <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:500">
+              Your name
+              <input id="out-sender" class="sidebar-input" style="padding:10px 12px;font-size:14px" placeholder="e.g. Aryaveer" oninput="savePersonalization()">
+            </label>
+            <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:500">
+              Free slice offer (what you give in Email 1)
+              <input id="out-offer" class="sidebar-input" style="padding:10px 12px;font-size:14px" placeholder="e.g. 3 growth and GTM plays" oninput="savePersonalization()">
+            </label>
+            <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:500">
+              Real proof line (optional, never invent numbers)
+              <input id="out-proof" class="sidebar-input" style="padding:10px 12px;font-size:14px" placeholder="e.g. I helped Acme book 14 calls in 3 weeks." oninput="savePersonalization()">
+            </label>
+          </div>
         </div>
-        <div id="pm-email1" class="pitch-box"></div>
-      </div>
-      <div style="display:flex;flex-direction:column;gap:8px">
-        <div style="display:flex;justify-content:space-between;align-items:center">
-          <span style="font-size:13px;font-weight:600">Follow-up 2 (Day 3 · same thread)</span>
-          <button type="button" class="lead-action" onclick="copyPitchPart('followup2')">Copy Follow-up 2</button>
+
+        <!-- Right Column: Active Lead Sequence Editor -->
+        <div style="flex:1 1 520px;min-width:0;border:1px solid #EDEDF2;border-radius:16px;padding:28px;display:flex;flex-direction:column;gap:18px">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;border-bottom:1px solid #EDEDF2;padding-bottom:16px">
+            <div>
+              <div id="ow-title" style="font-size:20px;font-weight:600">Select a posting</div>
+              <div id="ow-meta" style="font-size:13px;color:#6B6B6B;margin-top:4px"></div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <a id="ow-mailto" class="lead-action indigo hidden" href="#">Open in Email App</a>
+              <a id="ow-linkedin" class="lead-action" href="#" target="_blank" rel="noopener">LinkedIn</a>
+            </div>
+          </div>
+
+          <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:500">
+            Custom first line / pain note for this startup (optional)
+            <input id="ow-custom-note" class="ctrl-input" placeholder="e.g. Saw you're hiring a founding growth lead while launching v2." oninput="savePerLeadNote(this.value)">
+          </label>
+
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <span style="font-size:13px;font-weight:600">Subject line <span style="color:#6B6B6B;font-weight:400">(under 50 chars, lowercase)</span></span>
+              <button type="button" class="lead-action" onclick="copyOutreachPart('subject')">Copy subject</button>
+            </div>
+            <div id="ow-subject" class="pitch-box" style="padding:10px 14px;font-weight:500"></div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <span style="font-size:13px;font-weight:600">Email 1 <span id="ow-wc" class="badge-tag indigo" style="margin-left:6px"></span></span>
+              <button type="button" class="lead-action dark" onclick="copyOutreachPart('email1')">Copy Email 1</button>
+            </div>
+            <div id="ow-email1" class="pitch-box"></div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <span style="font-size:13px;font-weight:600">Follow-up 2 (Day 3 · same thread)</span>
+              <button type="button" class="lead-action" onclick="copyOutreachPart('followup2')">Copy Follow-up 2</button>
+            </div>
+            <div id="ow-followup2" class="pitch-box"></div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <span style="font-size:13px;font-weight:600">Follow-up 3 (Day 6 · better person 1-liner)</span>
+              <button type="button" class="lead-action" onclick="copyOutreachPart('followup3')">Copy Follow-up 3</button>
+            </div>
+            <div id="ow-followup3" class="pitch-box"></div>
+          </div>
         </div>
-        <div id="pm-followup2" class="pitch-box"></div>
-      </div>
-      <div style="display:flex;flex-direction:column;gap:8px">
-        <div style="display:flex;justify-content:space-between;align-items:center">
-          <span style="font-size:13px;font-weight:600">Follow-up 3 (Day 6 · better person 1-liner)</span>
-          <button type="button" class="lead-action" onclick="copyPitchPart('followup3')">Copy Follow-up 3</button>
-        </div>
-        <div id="pm-followup3" class="pitch-box"></div>
       </div>
     </div>
   </div>
+
+  <div id="toast"></div>
 
   <script>
     // ==================== STATE ====================
@@ -1185,16 +1248,18 @@
       const contact = row.contact_target || 'Founder / Hiring Lead';
       const dateStr = row.date ? row.date.slice(0, 10) : '';
       const primaryLabel = isFunding ? 'Read news' : (String(row.source || '').toLowerCase() === 'hn' ? 'Open post' : 'View job');
-      const pitchObj = buildOutreach(row);
+      const key = getRowKey(row);
+      const isSel = selectedMap.has(key);
 
       const liUrl = row.linkedin_search || ('https://www.linkedin.com/search/results/people/?keywords=' + encodeURIComponent(company + ' Founder'));
       const mailHref = row.email
-        ? 'mailto:' + encodeURIComponent(row.email) + '?subject=' + encodeURIComponent(pitchObj.subject) + '&body=' + encodeURIComponent(pitchObj.email1)
+        ? 'mailto:' + encodeURIComponent(row.email) + '?subject=' + encodeURIComponent(buildOutreach(row).subject)
         : '';
 
       return (
-        '<div class="row">' +
-          '<div style="flex:1 1 260px;min-width:0">' +
+        '<div class="row' + (isSel ? ' is-selected' : '') + '">' +
+          '<input type="checkbox" class="select-box" ' + (isSel ? 'checked ' : '') + 'onchange="toggleSelectRow(' + idx + ', this.checked)" title="Select for Outreach">' +
+          '<div style="flex:1 1 250px;min-width:0">' +
             '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">' +
               '<span class="badge-tag ' + (isFunding ? 'green' : 'indigo') + '">' + (isFunding ? 'Funding signal' : 'Hidden job') + '</span>' +
               '<span class="badge-tag">' + esc(sourceLabel) + '</span>' +
@@ -1214,22 +1279,125 @@
             (row.link ? '<a class="lead-action dark" href="' + esc(row.link) + '" target="_blank" rel="noopener">' + primaryLabel + '</a>' : '') +
             (mailHref ? '<a class="lead-action indigo" href="' + esc(mailHref) + '">Email Now</a>' : '') +
             '<a class="lead-action" href="' + esc(liUrl) + '" target="_blank" rel="noopener">LinkedIn</a>' +
-            '<button type="button" class="lead-action" onclick="copyOutreach(' + idx + ')">Copy outreach</button>' +
-            '<button type="button" class="lead-action" onclick="openPitchModal(' + idx + ')">3-step sequence</button>' +
           '</div>' +
         '</div>'
       );
     }
 
-    let activePitchIdx = -1;
+    // ==================== SELECTION & OUTREACH STUDIO ====================
+    const selectedMap = new Map();
+    const perLeadNotes = {};
+    let activeOutreachKey = null;
+
+    function getRowKey(row) {
+      return [row.company || '', row.headline || '', row.link || ''].join('|');
+    }
+
+    function updateSelectionUi() {
+      const n = selectedMap.size;
+      document.getElementById('outreach-tab-count').textContent = n;
+      document.getElementById('sel-count-inline').textContent = n;
+      document.getElementById('sel-count-btn').textContent = n;
+      const clearBtn = document.getElementById('btn-clear-sel');
+      const goBtn = document.getElementById('btn-go-outreach');
+      if (n > 0) {
+        clearBtn.classList.remove('hidden');
+        goBtn.classList.remove('hidden');
+      } else {
+        clearBtn.classList.add('hidden');
+        goBtn.classList.add('hidden');
+      }
+    }
+
+    function toggleSelectRow(idx, checked) {
+      const row = filteredRows[idx];
+      if (!row) return;
+      const key = getRowKey(row);
+      if (checked) {
+        selectedMap.set(key, row);
+        if (!activeOutreachKey) activeOutreachKey = key;
+      } else {
+        selectedMap.delete(key);
+        if (activeOutreachKey === key) {
+          activeOutreachKey = selectedMap.size ? selectedMap.keys().next().value : null;
+        }
+      }
+      updateSelectionUi();
+      renderResults();
+    }
+
+    function selectAllVisible() {
+      const slice = filteredRows.slice(0, visibleLimit);
+      slice.forEach(row => {
+        const key = getRowKey(row);
+        selectedMap.set(key, row);
+        if (!activeOutreachKey) activeOutreachKey = key;
+      });
+      updateSelectionUi();
+      renderResults();
+      showToast('Selected ' + slice.length + ' postings for Outreach');
+    }
+
+    function clearSelection() {
+      selectedMap.clear();
+      activeOutreachKey = null;
+      updateSelectionUi();
+      renderResults();
+      renderOutreachWorkspace();
+    }
+
+    function removeSelected(key, e) {
+      if (e) e.stopPropagation();
+      selectedMap.delete(key);
+      if (activeOutreachKey === key) {
+        activeOutreachKey = selectedMap.size ? selectedMap.keys().next().value : null;
+      }
+      updateSelectionUi();
+      renderResults();
+      renderOutreachWorkspace();
+    }
+
+    function switchAppTab(tab) {
+      const leadsPanel = document.getElementById('panel-leads');
+      const outreachPanel = document.getElementById('panel-outreach');
+      const tabLeads = document.getElementById('tab-leads');
+      const tabOutreach = document.getElementById('tab-outreach');
+      if (tab === 'outreach') {
+        leadsPanel.classList.add('hidden');
+        outreachPanel.classList.remove('hidden');
+        tabLeads.classList.remove('active');
+        tabOutreach.classList.add('active');
+        renderOutreachWorkspace();
+      } else {
+        outreachPanel.classList.add('hidden');
+        leadsPanel.classList.remove('hidden');
+        tabOutreach.classList.remove('active');
+        tabLeads.classList.add('active');
+      }
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
 
     function getSenderName() {
       return localStorage.getItem('pf_sender_name') || 'Your Name';
     }
+    function getOfferSlice() {
+      return localStorage.getItem('pf_offer_slice') || '';
+    }
+    function getRealProof() {
+      return localStorage.getItem('pf_real_proof') || '';
+    }
 
-    function saveSenderName(val) {
-      localStorage.setItem('pf_sender_name', val.trim() || 'Your Name');
-      if (activePitchIdx >= 0) renderPitchModal(activePitchIdx);
+    function savePersonalization() {
+      localStorage.setItem('pf_sender_name', document.getElementById('out-sender').value.trim() || 'Your Name');
+      localStorage.setItem('pf_offer_slice', document.getElementById('out-offer').value.trim());
+      localStorage.setItem('pf_real_proof', document.getElementById('out-proof').value.trim());
+      renderActiveOutreachDetail();
+    }
+
+    function savePerLeadNote(val) {
+      if (!activeOutreachKey) return;
+      perLeadNotes[activeOutreachKey] = val;
+      renderActiveOutreachDetail();
     }
 
     function cleanCompanyName(name) {
@@ -1266,65 +1434,55 @@
     function countEmailWords(body) {
       const withoutPs = body.split(/\nP\.S\./i)[0];
       const lines = withoutPs.trim().split('\n');
-      // Exclude signature ("Best," and sender name)
       const bodyOnly = lines.slice(0, Math.max(1, lines.length - 2)).join(' ');
       return bodyOnly.trim().split(/\s+/).filter(Boolean).length;
     }
 
-    function buildOutreach(row) {
+    function buildOutreach(row, key) {
       const cleanCo = cleanCompanyName(row.company);
       const firstName = extractFirstName(row.contact_target);
       const greetName = firstName || 'team';
       const senderName = getSenderName();
+      const customOffer = getOfferSlice();
+      const realProof = getRealProof();
+      const customHook = key && perLeadNotes[key] ? perLeadNotes[key].trim() : '';
+
       const isFunding = row.type === 'funding';
       const isHn = String(row.source || '').toLowerCase() === 'hn';
       const headline = String(row.headline || '').trim();
       const shortRole = headline.replace(/\s*\(.*?\)\s*/g, '').slice(0, 32).trim() || 'key';
       const trackLabel = inferTrackLabel(headline);
+      const offerText = customOffer || ('3 ' + trackLabel + ' plays');
 
       let subject = '';
-      let email1 = '';
+      let opening = '';
 
       if (isFunding) {
         if (isRecentFunding(row)) {
           subject = ('post-round growth at ' + cleanCo).toLowerCase().slice(0, 48);
-          email1 =
-            `Hey ${greetName},\n\n` +
-            `Saw ${cleanCo} just closed a new round. Post-round growth usually slows down when hiring lags behind the new targets.\n\n` +
-            `I can put together 3 ${trackLabel} plays tailored to ${cleanCo} before you scale headcount, free of charge. No call needed, you keep the notes either way.\n\n` +
-            `Reply with "yes" and I'll send them over.\n\n` +
-            `Best,\n${senderName}\n\n` +
-            `P.S. If this isn't relevant, reply with "nope" and I won't send you more notes.`;
+          opening = customHook || `Saw ${cleanCo} just closed a new round. Post-round growth usually slows down when hiring lags behind the new targets.`;
         } else {
-          // Older round: lead with the problem instead and leave the round out
           subject = ('pipeline at ' + cleanCo).toLowerCase().slice(0, 48);
-          email1 =
-            `Hey ${greetName},\n\n` +
-            `Does ${cleanCo} still handle early pipeline and outbound manually across the team? That eats founder hours every week while good leads go cold.\n\n` +
-            `I can put together 3 ${trackLabel} plays tailored to ${cleanCo} for free, no call needed. You keep the full breakdown either way.\n\n` +
-            `Reply with "yes" and I'll send it over.\n\n` +
-            `Best,\n${senderName}\n\n` +
-            `P.S. If this isn't relevant, reply with "nope" and I won't send you more notes.`;
+          opening = customHook || `Does ${cleanCo} still handle early pipeline and outbound manually across the team? That eats founder hours every week while good leads go cold.`;
         }
       } else if (isHn) {
         subject = ('hn post at ' + cleanCo).toLowerCase().slice(0, 48);
-        email1 =
-          `Hey ${greetName},\n\n` +
-          `Saw your Hacker News post for ${cleanCo}. Hiring for ${shortRole} takes weeks while roadmap and growth work pile up.\n\n` +
-          `I can put together 3 ${trackLabel} plays tailored to ${cleanCo} so you can test traction before the hire starts, free of charge.\n\n` +
-          `Reply with "yes" and I'll send them over.\n\n` +
-          `Best,\n${senderName}\n\n` +
-          `P.S. If this isn't relevant, reply with "nope" and I won't send you more notes.`;
+        opening = customHook || `Saw your Hacker News post for ${cleanCo}. Hiring for ${shortRole} takes weeks while roadmap and growth work pile up.`;
       } else {
         subject = (shortRole + ' role at ' + cleanCo).toLowerCase().slice(0, 48);
-        email1 =
-          `Hey ${greetName},\n\n` +
-          `Are you still hiring a ${shortRole} at ${cleanCo}? Leaving that seat open for months slows down shipping while the team stretches thin.\n\n` +
-          `I can put together 3 ${trackLabel} plays tailored to ${cleanCo} for free so you get momentum now. You keep the playbook either way.\n\n` +
-          `Reply with "yes" and I'll send it over.\n\n` +
-          `Best,\n${senderName}\n\n` +
-          `P.S. If this isn't relevant, reply with "nope" and I won't send you more notes.`;
+        opening = customHook || `Are you still hiring a ${shortRole} at ${cleanCo}? Leaving that seat open for months slows down shipping while the team stretches thin.`;
       }
+
+      const proofPart = realProof ? `${realProof}\n\n` : '';
+      const offerPart = `I can put together ${offerText} tailored to ${cleanCo} for free, no call needed. You keep the notes either way.`;
+
+      const email1 =
+        `Hey ${greetName},\n\n` +
+        `${opening}\n\n` +
+        `${proofPart}${offerPart}\n\n` +
+        `Reply with "yes" and I'll send it over.\n\n` +
+        `Best,\n${senderName}\n\n` +
+        `P.S. If this isn't relevant, reply with "nope" and I won't send you more notes.`;
 
       const followup2 =
         `Hey ${greetName},\n\n` +
@@ -1343,52 +1501,123 @@
       };
     }
 
-    function copyOutreach(idx) {
-      const row = filteredRows[idx];
-      if (!row) return;
-      const p = buildOutreach(row);
-      const text = 'Subject: ' + p.subject + '\n\n' + p.email1;
-      navigator.clipboard.writeText(text).then(() => {
-        showToast('Copied Email 1 for ' + cleanCompanyName(row.company) + ' (' + p.wordCount + ' words)');
-      }).catch(() => {
-        showToast('Could not access clipboard');
-      });
+    function renderOutreachWorkspace() {
+      const emptyEl = document.getElementById('outreach-empty');
+      const wsEl = document.getElementById('outreach-workspace');
+      const listEl = document.getElementById('outreach-selected-list');
+      document.getElementById('outreach-list-count').textContent = selectedMap.size;
+
+      document.getElementById('out-sender').value = getSenderName() === 'Your Name' ? '' : getSenderName();
+      document.getElementById('out-offer').value = getOfferSlice();
+      document.getElementById('out-proof').value = getRealProof();
+
+      if (!selectedMap.size) {
+        emptyEl.classList.remove('hidden');
+        wsEl.classList.add('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      wsEl.classList.remove('hidden');
+
+      if (!activeOutreachKey || !selectedMap.has(activeOutreachKey)) {
+        activeOutreachKey = selectedMap.keys().next().value;
+      }
+
+      listEl.innerHTML = Array.from(selectedMap.entries()).map(([key, row]) => {
+        const isAct = key === activeOutreachKey;
+        const safeKey = key.replace(/'/g, "\\'");
+        return (
+          '<div class="outreach-item' + (isAct ? ' active' : '') + '" onclick="selectActiveOutreach(\'' + safeKey + '\')">' +
+            '<div style="min-width:0">' +
+              '<div style="font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(cleanCompanyName(row.company)) + '</div>' +
+              '<div style="font-size:12px;color:#6B6B6B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(row.headline || '') + '</div>' +
+            '</div>' +
+            '<button type="button" class="lead-action" style="padding:3px 8px;font-size:12px" onclick="removeSelected(\'' + safeKey + '\', event)">×</button>' +
+          '</div>'
+        );
+      }).join('');
+
+      renderActiveOutreachDetail();
     }
 
-    function openPitchModal(idx) {
-      activePitchIdx = idx;
-      document.getElementById('pm-sender').value = getSenderName() === 'Your Name' ? '' : getSenderName();
-      renderPitchModal(idx);
-      document.getElementById('pitch-modal').classList.remove('hidden');
+    function selectActiveOutreach(key) {
+      activeOutreachKey = key;
+      renderOutreachWorkspace();
     }
 
-    function renderPitchModal(idx) {
-      const row = filteredRows[idx];
-      if (!row) return;
-      const p = buildOutreach(row);
-      document.getElementById('pm-subtitle').textContent = cleanCompanyName(row.company) + ' · Plain text · No links · Zero AI fluff';
-      document.getElementById('pm-subject').textContent = p.subject;
-      document.getElementById('pm-email1').textContent = p.email1;
-      document.getElementById('pm-wc').textContent = p.wordCount + ' words';
-      document.getElementById('pm-followup2').textContent = p.followup2;
-      document.getElementById('pm-followup3').textContent = p.followup3;
+    function renderActiveOutreachDetail() {
+      if (!activeOutreachKey || !selectedMap.has(activeOutreachKey)) return;
+      const row = selectedMap.get(activeOutreachKey);
+      const p = buildOutreach(row, activeOutreachKey);
+      const cleanCo = cleanCompanyName(row.company);
+
+      document.getElementById('ow-title').textContent = cleanCo + ' · ' + (row.headline || '');
+      document.getElementById('ow-meta').textContent =
+        (row.contact_target || 'Founder / Hiring Lead') +
+        (row.email ? ' · ' + row.email : '') +
+        ' · ' + formatSource(row.source, row.company);
+
+      document.getElementById('ow-custom-note').value = perLeadNotes[activeOutreachKey] || '';
+      document.getElementById('ow-subject').textContent = p.subject;
+      document.getElementById('ow-email1').textContent = p.email1;
+      document.getElementById('ow-wc').textContent = p.wordCount + ' words';
+      document.getElementById('ow-followup2').textContent = p.followup2;
+      document.getElementById('ow-followup3').textContent = p.followup3;
+
+      const mailEl = document.getElementById('ow-mailto');
+      if (row.email) {
+        mailEl.href = 'mailto:' + encodeURIComponent(row.email) + '?subject=' + encodeURIComponent(p.subject) + '&body=' + encodeURIComponent(p.email1);
+        mailEl.classList.remove('hidden');
+      } else {
+        mailEl.classList.add('hidden');
+      }
+      document.getElementById('ow-linkedin').href = row.linkedin_search || ('https://www.linkedin.com/search/results/people/?keywords=' + encodeURIComponent(cleanCo + ' Founder'));
     }
 
-    function closePitchModal() {
-      document.getElementById('pitch-modal').classList.add('hidden');
-      activePitchIdx = -1;
-    }
-
-    function copyPitchPart(part) {
-      const row = filteredRows[activePitchIdx];
-      if (!row) return;
-      const p = buildOutreach(row);
+    function copyOutreachPart(part) {
+      if (!activeOutreachKey || !selectedMap.has(activeOutreachKey)) return;
+      const p = buildOutreach(selectedMap.get(activeOutreachKey), activeOutreachKey);
       const val = p[part] || '';
       navigator.clipboard.writeText(val).then(() => {
         showToast('Copied ' + part + ' to clipboard');
       }).catch(() => {
         showToast('Could not access clipboard');
       });
+    }
+
+    function exportOutreachCsv() {
+      if (!selectedMap.size) {
+        showToast('Select at least one posting first');
+        return;
+      }
+      const cols = ['company', 'contact_target', 'email', 'website', 'source', 'subject', 'email_1', 'followup_2', 'followup_3'];
+      const escCsv = v => '"' + String(v || '').replace(/"/g, '""') + '"';
+      const rowsOut = Array.from(selectedMap.entries()).map(([key, row]) => {
+        const p = buildOutreach(row, key);
+        const rec = {
+          company: cleanCompanyName(row.company),
+          contact_target: row.contact_target || '',
+          email: row.email || '',
+          website: row.website || '',
+          source: formatSource(row.source, row.company),
+          subject: p.subject,
+          email_1: p.email1,
+          followup_2: p.followup2,
+          followup_3: p.followup3
+        };
+        return cols.map(c => escCsv(rec[c])).join(',');
+      });
+      const blob = new Blob([[cols.join(',')].concat(rowsOut).join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'outreach_sequences_selected.csv';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('Exported ' + selectedMap.size + ' personalized outreach sequences');
     }
 
     function downloadFilteredCsv() {
