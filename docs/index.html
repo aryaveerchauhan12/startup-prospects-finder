@@ -620,7 +620,7 @@
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
         <div class="seg-bar">
           <button type="button" id="tab-leads" class="mode-pill active" onclick="switchAppTab('leads')">Leads</button>
-          <button type="button" id="tab-prospects" class="mode-pill" onclick="switchAppTab('prospects')">Prospect List (<span id="prospects-tab-count">0</span>)</button>
+          <button type="button" id="tab-prospects" class="mode-pill" onclick="switchAppTab('prospects')">Prospect Search (<span id="prospects-tab-count">0</span>)</button>
           <button type="button" id="tab-outreach" class="mode-pill" onclick="switchAppTab('outreach')">Outreach (<span id="outreach-tab-count">0</span>)</button>
         </div>
         <span id="status-pill" style="padding:8px 14px;border-radius:999px;font-size:13px;font-weight:500;background:#F3F3F7;color:#6B6B6B">Ready</span>
@@ -836,18 +836,28 @@
       </div>
     </div>
 
-    <!-- Prospect List Directory Panel -->
-    <div id="panel-prospects" class="pg hidden" style="max-width:1200px;margin:0 auto;padding:48px 32px 80px;display:flex;flex-direction:column;gap:28px">
+    <!-- Prospect Search Directory Panel -->
+    <div id="panel-prospects" class="pg hidden" style="max-width:1200px;margin:0 auto;padding:48px 32px 80px;display:flex;flex-direction:column;gap:24px">
       <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px">
         <div>
-          <h1 style="margin:0;font-size:36px;font-weight:600;letter-spacing:-0.03em">Startup Prospect List</h1>
-          <p style="margin:8px 0 0;color:#6B6B6B;font-size:15px">Real team contacts, LinkedIn IDs, and general emails for startups listed here.</p>
+          <h1 style="margin:0;font-size:36px;font-weight:600;letter-spacing:-0.03em">Prospect Search</h1>
+          <p style="margin:8px 0 0;color:#6B6B6B;font-size:15px">Search real people across startups — CXOs, founders, employees, and investors with email &amp; LinkedIn IDs.</p>
         </div>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
-          <input id="p-search" class="ctrl-input" placeholder="Search startup, person, LinkedIn ID..." oninput="renderProspectsDirectory()" style="min-width:240px">
-          <button type="button" class="b btn-primary-sheen" onclick="exportProspectsDirectoryCsv()" style="font-size:14px;font-weight:500;padding:10px 18px;border-radius:8px">Export Prospect List CSV</button>
+        <button type="button" class="b btn-primary-sheen" onclick="exportProspectsDirectoryCsv()" style="font-size:14px;font-weight:500;padding:10px 18px;border-radius:8px">Export Prospect List CSV</button>
+      </div>
+
+      <!-- Google-style Search Bar & Tier Chips -->
+      <div style="display:flex;flex-direction:column;gap:14px;border:1px solid #EDEDF2;border-radius:16px;padding:22px;background:#FAFAFC">
+        <input id="p-search" class="sidebar-input" placeholder="Search person, role (CEO, Growth, Investor), startup, email, or LinkedIn ID..." oninput="renderProspectsDirectory()" style="font-size:16px;padding:14px 16px;background:#fff">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <span style="font-size:13px;color:#6B6B6B;font-weight:500;margin-right:4px">Filter by tier:</span>
+          <button type="button" class="tf-pill active" data-tier="all" onclick="setProspectTier('all', this)">All People</button>
+          <button type="button" class="tf-pill" data-tier="cxo" onclick="setProspectTier('cxo', this)">CXOs &amp; Founders</button>
+          <button type="button" class="tf-pill" data-tier="employee" onclick="setProspectTier('employee', this)">Employees</button>
+          <button type="button" class="tf-pill" data-tier="investor" onclick="setProspectTier('investor', this)">Investors &amp; Advisors</button>
         </div>
       </div>
+
       <div id="prospects-count" style="font-size:14px;color:#6B6B6B">Loading prospect directory...</div>
       <div id="prospects-dir-list" style="border:1px solid #EDEDF2;border-radius:16px;overflow:hidden;background:#fff"></div>
     </div>
@@ -1530,14 +1540,24 @@
         listEl.innerHTML = people.map((person, i) => {
           const border = i < people.length - 1 ? 'border-bottom:1px solid #EDEDF2;' : '';
           const liUrl = person.linkedin_url || ('https://www.linkedin.com/in/' + person.linkedin_id);
+          const cat = person.category || 'cxo';
+          const catLabel = cat === 'investor' ? 'Investor' : (cat === 'employee' ? 'Employee' : 'CXO');
+          const pEmail = person.email || '';
           return (
             '<div style="padding:14px 16px;' + border + 'display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">' +
               '<div>' +
-                '<div style="font-size:15px;font-weight:600;color:#111">' + esc(person.name) + '</div>' +
+                '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' +
+                  '<span style="font-size:15px;font-weight:600;color:#111">' + esc(person.name) + '</span>' +
+                  '<span class="badge-tag ' + (cat === 'investor' ? 'green' : 'indigo') + '">' + catLabel + '</span>' +
+                '</div>' +
                 '<div style="font-size:13px;color:#6B6B6B;margin-top:2px">' + esc(person.role) + '</div>' +
-                '<div style="font-size:12px;color:#4F46E5;margin-top:3px">LinkedIn ID: <b>' + esc(person.linkedin_id) + '</b></div>' +
+                '<div style="font-size:12px;color:#4F46E5;margin-top:3px;display:flex;gap:10px;flex-wrap:wrap">' +
+                  '<span>LinkedIn ID: <b>' + esc(person.linkedin_id) + '</b></span>' +
+                  (pEmail ? '<span>Email: <b>' + esc(pEmail) + '</b> (' + esc(person.email_status || 'public') + ')</span>' : '') +
+                '</div>' +
               '</div>' +
               '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+                (pEmail ? '<a class="lead-action indigo" href="mailto:' + encodeURIComponent(pEmail) + '">Email</a>' : '') +
                 '<button type="button" class="lead-action" onclick="copyTextVal(\'' + esc(person.linkedin_id) + '\', \'Copied LinkedIn ID: ' + esc(person.linkedin_id) + '\')">Copy ID</button>' +
                 '<a class="lead-action dark" href="' + esc(liUrl) + '" target="_blank" rel="noopener">LinkedIn ↗</a>' +
               '</div>' +
@@ -1560,75 +1580,148 @@
       document.getElementById('prospect-modal').classList.add('hidden');
     }
 
+    let activeProspectTier = 'all';
+
+    function setProspectTier(tier, el) {
+      activeProspectTier = tier;
+      document.querySelectorAll('#panel-prospects .tf-pill').forEach(b => b.classList.remove('active'));
+      if (el) el.classList.add('active');
+      renderProspectsDirectory();
+    }
+
+    function addPersonToOutreach(company, personName, personRole, personEmail, website) {
+      const pseudoRow = {
+        company: company,
+        headline: personRole || 'Team',
+        contact_target: personName,
+        email: personEmail || '',
+        website: website || '',
+        source: 'Prospect Search',
+        type: 'hiring',
+        link: ''
+      };
+      const key = getRowKey(pseudoRow);
+      selectedMap.set(key, pseudoRow);
+      activeOutreachKey = key;
+      updateSelectionUi();
+      showToast('Added ' + personName + ' (' + company + ') to Outreach');
+      switchAppTab('outreach');
+    }
+
     function renderProspectsDirectory() {
       const listEl = document.getElementById('prospects-dir-list');
       const countEl = document.getElementById('prospects-count');
       const q = (document.getElementById('p-search').value || '').trim().toLowerCase();
 
-      let entries = Object.values(prospectsDirectory);
-      // Deduplicate by company name
-      const seen = new Set();
-      entries = entries.filter(e => {
-        const k = (e.company || '').toLowerCase();
-        if (!k || seen.has(k)) return false;
-        seen.add(k);
-        return true;
+      const seenCo = new Set();
+      const peopleRows = [];
+      const fallbackStartups = [];
+
+      Object.values(prospectsDirectory).forEach(e => {
+        const coKey = (e.company || '').toLowerCase();
+        if (!coKey || seenCo.has(coKey)) return;
+        seenCo.add(coKey);
+
+        const ppl = e.people || [];
+        if (ppl.length) {
+          ppl.forEach(p => {
+            peopleRows.push({
+              company: e.company,
+              website: e.website || '',
+              general_email: e.general_email || '',
+              name: p.name || '',
+              role: p.role || '',
+              category: p.category || 'cxo',
+              email: p.email || '',
+              email_status: p.email_status || '',
+              linkedin_id: p.linkedin_id || '',
+              linkedin_url: p.linkedin_url || ('https://www.linkedin.com/in/' + (p.linkedin_id || ''))
+            });
+          });
+        } else {
+          fallbackStartups.push(e);
+        }
       });
 
-      // Sort startups with real people first, then alphabetically
-      entries.sort((a, b) => {
-        const ap = (a.people || []).length ? 1 : 0;
-        const bp = (b.people || []).length ? 1 : 0;
-        if (bp !== ap) return bp - ap;
-        return (a.company || '').localeCompare(b.company || '');
+      let matchedPeople = peopleRows.filter(p => {
+        if (activeProspectTier !== 'all' && p.category !== activeProspectTier) return false;
+        if (!q) return true;
+        const hay = [p.name, p.role, p.company, p.linkedin_id, p.email, p.general_email].join(' ').toLowerCase();
+        return hay.includes(q);
       });
 
+      // Rank exact/prefix matches first like a search engine
       if (q) {
-        entries = entries.filter(e => {
-          const hay = [
-            e.company, e.general_email, e.website,
-            ...(e.people || []).map(p => p.name + ' ' + p.role + ' ' + p.linkedin_id)
-          ].join(' ').toLowerCase();
-          return hay.includes(q);
+        matchedPeople.sort((a, b) => {
+          const aScore = (a.name.toLowerCase().startsWith(q) || a.company.toLowerCase().startsWith(q)) ? 1 : 0;
+          const bScore = (b.name.toLowerCase().startsWith(q) || b.company.toLowerCase().startsWith(q)) ? 1 : 0;
+          return bScore - aScore || a.company.localeCompare(b.company);
         });
       }
 
-      countEl.textContent = 'Showing ' + entries.length + ' startups with prospect contacts';
-      if (!entries.length) {
-        listEl.innerHTML = '<div style="padding:40px 24px;text-align:center;color:#6B6B6B;font-size:15px">No matching startups in the prospect list.</div>';
+      let matchedStartups = [];
+      if (activeProspectTier === 'all') {
+        matchedStartups = fallbackStartups.filter(e => {
+          if (!q) return true;
+          return [e.company, e.general_email, e.website].join(' ').toLowerCase().includes(q);
+        });
+      }
+
+      countEl.textContent = 'Found ' + matchedPeople.length + ' people' + (matchedStartups.length ? ' and ' + matchedStartups.length + ' startups with general email' : '');
+
+      if (!matchedPeople.length && !matchedStartups.length) {
+        listEl.innerHTML = '<div style="padding:40px 24px;text-align:center;color:#6B6B6B;font-size:15px">No matching people or startups found. Try a broader name, role, or startup.</div>';
         return;
       }
 
-      listEl.innerHTML = entries.slice(0, 100).map(e => {
-        const people = e.people || [];
-        const peopleHtml = people.length
-          ? '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">' +
-              people.map(p =>
-                '<div style="border:1px solid #E5E5E5;border-radius:10px;padding:8px 12px;background:#FAFAFC;display:flex;align-items:center;gap:10px;flex-wrap:wrap">' +
-                  '<div>' +
-                    '<div style="font-size:13px;font-weight:600;color:#111">' + esc(p.name) + ' <span style="font-weight:400;color:#6B6B6B">· ' + esc(p.role) + '</span></div>' +
-                    '<div style="font-size:12px;color:#4F46E5">ID: ' + esc(p.linkedin_id) + '</div>' +
-                  '</div>' +
-                  '<a class="lead-action dark" style="padding:5px 10px;font-size:12px" href="' + esc(p.linkedin_url) + '" target="_blank" rel="noopener">LinkedIn ↗</a>' +
-                '</div>'
-              ).join('') +
-            '</div>'
-          : '<div style="font-size:13px;color:#6B6B6B;margin-top:6px"><a href="https://www.linkedin.com/search/results/people/?keywords=' + encodeURIComponent((e.company || '') + ' Founder') + '" target="_blank" rel="noopener" style="color:#4F46E5;text-decoration:underline">Search team on LinkedIn ↗</a></div>';
+      const peopleHtml = matchedPeople.slice(0, 120).map(p => {
+        const catLabel = p.category === 'investor' ? 'Investor' : (p.category === 'employee' ? 'Employee' : 'CXO');
+        const bestEmail = p.email || p.general_email;
+        const emailBadge = p.email
+          ? p.email + ' (' + (p.email_status || 'public') + ')'
+          : (p.general_email ? p.general_email + ' (general)' : '');
 
         return (
-          '<div class="row" style="align-items:flex-start">' +
-            '<div style="flex:1 1 340px;min-width:0">' +
-              '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">' +
-                '<span style="font-size:17px;font-weight:600;color:#111">' + esc(e.company) + '</span>' +
-                (e.general_email ? '<span class="badge-tag indigo">' + esc(e.general_email) + '</span>' : '') +
-                (e.website ? '<a href="' + esc(e.website) + '" target="_blank" rel="noopener" style="font-size:13px;color:#6B6B6B;text-decoration:underline">Website</a>' : '') +
+          '<div class="row">' +
+            '<div style="flex:1 1 280px;min-width:0">' +
+              '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' +
+                '<span style="font-size:17px;font-weight:600;color:#111">' + esc(p.name) + '</span>' +
+                '<span class="badge-tag ' + (p.category === 'investor' ? 'green' : 'indigo') + '">' + catLabel + '</span>' +
               '</div>' +
-              peopleHtml +
+              '<div style="font-size:14px;color:#6B6B6B;margin-top:3px">' + esc(p.role) + ' · <b style="color:#111;font-weight:500">' + esc(p.company) + '</b></div>' +
+              '<div style="font-size:13px;color:#6B6B6B;margin-top:4px;display:flex;flex-wrap:wrap;gap:12px;align-items:center">' +
+                '<span style="color:#4F46E5">LinkedIn ID: <b>' + esc(p.linkedin_id) + '</b></span>' +
+                (emailBadge ? '<span>Email: <b style="color:#111;font-weight:500">' + esc(emailBadge) + '</b></span>' : '') +
+              '</div>' +
             '</div>' +
-            (e.general_email ? '<a class="lead-action" href="mailto:' + encodeURIComponent(e.general_email) + '">Email General</a>' : '') +
+            '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+              (bestEmail ? '<a class="lead-action indigo" href="mailto:' + encodeURIComponent(bestEmail) + '">Email Now</a>' : '') +
+              (bestEmail ? '<button type="button" class="lead-action" onclick="copyTextVal(\'' + esc(bestEmail) + '\', \'Copied email: ' + esc(bestEmail) + '\')">Copy Email</button>' : '') +
+              '<button type="button" class="lead-action" onclick="copyTextVal(\'' + esc(p.linkedin_id) + '\', \'Copied LinkedIn ID: ' + esc(p.linkedin_id) + '\')">Copy ID</button>' +
+              '<a class="lead-action dark" href="' + esc(p.linkedin_url) + '" target="_blank" rel="noopener">LinkedIn ↗</a>' +
+              '<button type="button" class="lead-action" onclick="addPersonToOutreach(\'' + esc(p.company).replace(/'/g, "\\'") + '\', \'' + esc(p.name).replace(/'/g, "\\'") + '\', \'' + esc(p.role).replace(/'/g, "\\'") + '\', \'' + esc(bestEmail || '').replace(/'/g, "\\'") + '\', \'' + esc(p.website || '').replace(/'/g, "\\'") + '\')">+ Outreach</button>' +
+            '</div>' +
           '</div>'
         );
       }).join('');
+
+      const startupHtml = matchedStartups.slice(0, 40).map(e => (
+        '<div class="row">' +
+          '<div style="flex:1 1 280px;min-width:0">' +
+            '<div style="font-size:17px;font-weight:600;color:#111">' + esc(e.company) + '</div>' +
+            '<div style="font-size:13px;color:#6B6B6B;margin-top:4px">' +
+              (e.general_email ? 'General email: <b style="color:#111;font-weight:500">' + esc(e.general_email) + '</b>' : 'Startup contact via LinkedIn') +
+              (e.website ? ' · <a href="' + esc(e.website) + '" target="_blank" rel="noopener" style="color:#4F46E5;text-decoration:underline">Website</a>' : '') +
+            '</div>' +
+          '</div>' +
+          '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+            (e.general_email ? '<a class="lead-action indigo" href="mailto:' + encodeURIComponent(e.general_email) + '">Email General</a>' : '') +
+            '<a class="lead-action dark" href="https://www.linkedin.com/search/results/people/?keywords=' + encodeURIComponent((e.company || '') + ' Founder') + '" target="_blank" rel="noopener">Find People ↗</a>' +
+          '</div>' +
+        '</div>'
+      )).join('');
+
+      listEl.innerHTML = peopleHtml + startupHtml;
     }
 
     function exportProspectsDirectoryCsv() {
@@ -1637,7 +1730,7 @@
         showToast('No prospects loaded yet');
         return;
       }
-      const cols = ['company', 'general_email', 'website', 'person_name', 'person_role', 'linkedin_id', 'linkedin_url'];
+      const cols = ['company', 'general_email', 'website', 'person_name', 'person_role', 'category', 'email', 'email_status', 'linkedin_id', 'linkedin_url'];
       const escCsv = v => '"' + String(v || '').replace(/"/g, '""') + '"';
       const lines = [cols.join(',')];
       entries.forEach(e => {
@@ -1649,6 +1742,9 @@
             escCsv(e.website),
             escCsv(p.name || ''),
             escCsv(p.role || ''),
+            escCsv(p.category || ''),
+            escCsv(p.email || ''),
+            escCsv(p.email_status || ''),
             escCsv(p.linkedin_id || ''),
             escCsv(p.linkedin_url || '')
           ].join(','));

@@ -7,14 +7,38 @@
       {
         "name": "James Hawkins",
         "role": "Co-founder & Co-CEO",
+        "category": "cxo",
+        "email": "james@posthog.com",
+        "email_status": "public",
         "linkedin_id": "j-hawkins",
         "linkedin_url": "https://www.linkedin.com/in/j-hawkins"
       },
       {
         "name": "Tim Glaser",
         "role": "Co-founder & Co-CEO",
+        "category": "cxo",
+        "email": "tim@posthog.com",
+        "email_status": "public",
         "linkedin_id": "t-glaser",
         "linkedin_url": "https://www.linkedin.com/in/t-glaser"
+      },
+      {
+        "name": "Tyson Clark",
+        "role": "General Partner, GV (Investor)",
+        "category": "investor",
+        "email": "",
+        "email_status": "",
+        "linkedin_id": "tyson-clark-gv",
+        "linkedin_url": "https://www.linkedin.com/in/tyson-clark-gv"
+      },
+      {
+        "name": "Ali Rowghani",
+        "role": "Managing Partner, YC Continuity (Board Investor)",
+        "category": "investor",
+        "email": "",
+        "email_status": "",
+        "linkedin_id": "ali-rowghani",
+        "linkedin_url": "https://www.linkedin.com/in/ali-rowghani"
       }
     ]
   },
@@ -27,13 +51,19 @@
         "name": "Thomas Paul Mann",
         "role": "Co-founder & CEO",
         "linkedin_id": "thomaspaulmann",
-        "linkedin_url": "https://www.linkedin.com/in/thomaspaulmann"
+        "linkedin_url": "https://www.linkedin.com/in/thomaspaulmann",
+        "category": "cxo",
+        "email": "",
+        "email_status": ""
       },
       {
         "name": "Petr Nikolaev",
         "role": "Co-founder",
         "linkedin_id": "petr-nikolaev",
-        "linkedin_url": "https://www.linkedin.com/in/petr-nikolaev"
+        "linkedin_url": "https://www.linkedin.com/in/petr-nikolaev",
+        "category": "cxo",
+        "email": "",
+        "email_status": ""
       }
     ]
   },
@@ -46,25 +76,37 @@
         "name": "Aravind Srinivas",
         "role": "Co-founder & CEO",
         "linkedin_id": "aravindsrinivas",
-        "linkedin_url": "https://www.linkedin.com/in/aravindsrinivas"
+        "linkedin_url": "https://www.linkedin.com/in/aravindsrinivas",
+        "category": "cxo",
+        "email": "",
+        "email_status": ""
       },
       {
         "name": "Denis Yarats",
         "role": "Co-founder & CTO",
         "linkedin_id": "denis-yarats",
-        "linkedin_url": "https://www.linkedin.com/in/denis-yarats"
+        "linkedin_url": "https://www.linkedin.com/in/denis-yarats",
+        "category": "cxo",
+        "email": "",
+        "email_status": ""
       },
       {
         "name": "Johnny Ho",
         "role": "Co-founder & CSO",
         "linkedin_id": "johnny-ho-a53b5035",
-        "linkedin_url": "https://www.linkedin.com/in/johnny-ho-a53b5035"
+        "linkedin_url": "https://www.linkedin.com/in/johnny-ho-a53b5035",
+        "category": "cxo",
+        "email": "",
+        "email_status": ""
       },
       {
         "name": "Andy Konwinski",
         "role": "Co-founder",
         "linkedin_id": "andy-konwinski-7934781",
-        "linkedin_url": "https://www.linkedin.com/in/andy-konwinski-7934781"
+        "linkedin_url": "https://www.linkedin.com/in/andy-konwinski-7934781",
+        "category": "cxo",
+        "email": "",
+        "email_status": ""
       }
     ]
   },
@@ -76,14 +118,29 @@
       {
         "name": "Paul Copplestone",
         "role": "Co-founder & CEO",
+        "category": "cxo",
+        "email": "",
+        "email_status": "",
         "linkedin_id": "paulcopplestone",
         "linkedin_url": "https://www.linkedin.com/in/paulcopplestone"
       },
       {
         "name": "Ant Wilson",
         "role": "Co-founder & CTO",
+        "category": "cxo",
+        "email": "",
+        "email_status": "",
         "linkedin_id": "ant-wilson-46179937",
         "linkedin_url": "https://www.linkedin.com/in/ant-wilson-46179937"
+      },
+      {
+        "name": "Caryn Marooney",
+        "role": "General Partner, Coatue (Board Investor)",
+        "category": "investor",
+        "email": "",
+        "email_status": "",
+        "linkedin_id": "carynmarooney",
+        "linkedin_url": "https://www.linkedin.com/in/carynmarooney"
       }
     ]
   },
@@ -95,20 +152,38 @@
       {
         "name": "Eric Glyman",
         "role": "Co-founder & Co-CEO",
+        "category": "cxo",
+        "email": "",
+        "email_status": "",
         "linkedin_id": "eric-glyman",
         "linkedin_url": "https://www.linkedin.com/in/eric-glyman"
       },
       {
         "name": "Karim Atiyeh",
         "role": "Co-founder & Co-CEO",
+        "category": "cxo",
+        "email": "",
+        "email_status": "",
         "linkedin_id": "karim-atiyeh",
         "linkedin_url": "https://www.linkedin.com/in/karim-atiyeh"
       },
       {
         "name": "Gene Lee",
         "role": "Co-founder",
+        "category": "cxo",
+        "email": "",
+        "email_status": "",
         "linkedin_id": "gene-lee-12b40632",
         "linkedin_url": "https://www.linkedin.com/in/gene-lee-12b40632"
+      },
+      {
+        "name": "George Bonaci",
+        "role": "VP of Growth & Demand Gen",
+        "category": "employee",
+        "email": "",
+        "email_status": "",
+        "linkedin_id": "georgebonaci",
+        "linkedin_url": "https://www.linkedin.com/in/georgebonaci"
       }
     ]
   },
@@ -121,19 +196,28 @@
         "name": "Karri Saarinen",
         "role": "Co-founder & CEO",
         "linkedin_id": "karrisaarinen",
-        "linkedin_url": "https://www.linkedin.com/in/karrisaarinen"
+        "linkedin_url": "https://www.linkedin.com/in/karrisaarinen",
+        "category": "cxo",
+        "email": "",
+        "email_status": ""
       },
       {
         "name": "Jori Lallo",
         "role": "Co-founder & CPO",
         "linkedin_id": "jorilallo",
-        "linkedin_url": "https://www.linkedin.com/in/jorilallo"
+        "linkedin_url": "https://www.linkedin.com/in/jorilallo",
+        "category": "cxo",
+        "email": "",
+        "email_status": ""
       },
       {
         "name": "Tuomas Artman",
         "role": "Co-founder & CTO",
         "linkedin_id": "artman",
-        "linkedin_url": "https://www.linkedin.com/in/artman"
+        "linkedin_url": "https://www.linkedin.com/in/artman",
+        "category": "cxo",
+        "email": "",
+        "email_status": ""
       }
     ]
   },
@@ -146,13 +230,19 @@
         "name": "Mati Staniszewski",
         "role": "Co-founder & CEO",
         "linkedin_id": "matiii",
-        "linkedin_url": "https://www.linkedin.com/in/matiii"
+        "linkedin_url": "https://www.linkedin.com/in/matiii",
+        "category": "cxo",
+        "email": "",
+        "email_status": ""
       },
       {
         "name": "Piotr Dabkowski",
         "role": "Co-founder & CTO",
         "linkedin_id": "piotr-dabkowski",
-        "linkedin_url": "https://www.linkedin.com/in/piotr-dabkowski"
+        "linkedin_url": "https://www.linkedin.com/in/piotr-dabkowski",
+        "category": "cxo",
+        "email": "",
+        "email_status": ""
       }
     ]
   },
@@ -165,7 +255,10 @@
         "name": "Harrison Chase",
         "role": "Co-founder & CEO",
         "linkedin_id": "harrison-chase-961287118",
-        "linkedin_url": "https://www.linkedin.com/in/harrison-chase-961287118"
+        "linkedin_url": "https://www.linkedin.com/in/harrison-chase-961287118",
+        "category": "cxo",
+        "email": "",
+        "email_status": ""
       }
     ]
   },
@@ -177,8 +270,29 @@
       {
         "name": "Guillermo Rauch",
         "role": "Founder & CEO",
+        "category": "cxo",
+        "email": "rauchg@gmail.com",
+        "email_status": "public",
         "linkedin_id": "rauchg",
         "linkedin_url": "https://www.linkedin.com/in/rauchg"
+      },
+      {
+        "name": "Keith Messick",
+        "role": "Chief Marketing Officer (CMO)",
+        "category": "cxo",
+        "email": "",
+        "email_status": "",
+        "linkedin_id": "keithmessick",
+        "linkedin_url": "https://www.linkedin.com/in/keithmessick"
+      },
+      {
+        "name": "Tyson Clark",
+        "role": "General Partner, GV (Investor)",
+        "category": "investor",
+        "email": "",
+        "email_status": "",
+        "linkedin_id": "tyson-clark-gv",
+        "linkedin_url": "https://www.linkedin.com/in/tyson-clark-gv"
       }
     ]
   },
@@ -191,7 +305,10 @@
         "name": "Erik Bernhardsson",
         "role": "Co-founder & CEO",
         "linkedin_id": "erik-bernhardsson",
-        "linkedin_url": "https://www.linkedin.com/in/erik-bernhardsson"
+        "linkedin_url": "https://www.linkedin.com/in/erik-bernhardsson",
+        "category": "cxo",
+        "email": "",
+        "email_status": ""
       }
     ]
   },
@@ -204,7 +321,10 @@
         "name": "Christina Cacioppo",
         "role": "Co-founder & CEO",
         "linkedin_id": "ccacioppo",
-        "linkedin_url": "https://www.linkedin.com/in/ccacioppo"
+        "linkedin_url": "https://www.linkedin.com/in/ccacioppo",
+        "category": "cxo",
+        "email": "",
+        "email_status": ""
       }
     ]
   },
@@ -217,13 +337,19 @@
         "name": "Alex Bouaziz",
         "role": "Co-founder & CEO",
         "linkedin_id": "alex-bouaziz",
-        "linkedin_url": "https://www.linkedin.com/in/alex-bouaziz"
+        "linkedin_url": "https://www.linkedin.com/in/alex-bouaziz",
+        "category": "cxo",
+        "email": "",
+        "email_status": ""
       },
       {
         "name": "Shuo Wang",
         "role": "Co-founder & CRO",
         "linkedin_id": "shuo-wang-a07b7b35",
-        "linkedin_url": "https://www.linkedin.com/in/shuo-wang-a07b7b35"
+        "linkedin_url": "https://www.linkedin.com/in/shuo-wang-a07b7b35",
+        "category": "cxo",
+        "email": "",
+        "email_status": ""
       }
     ]
   },
@@ -236,13 +362,19 @@
         "name": "Patrick Collison",
         "role": "Co-founder & CEO",
         "linkedin_id": "patrickcollison",
-        "linkedin_url": "https://www.linkedin.com/in/patrickcollison"
+        "linkedin_url": "https://www.linkedin.com/in/patrickcollison",
+        "category": "cxo",
+        "email": "",
+        "email_status": ""
       },
       {
         "name": "John Collison",
         "role": "Co-founder & President",
         "linkedin_id": "johncollison",
-        "linkedin_url": "https://www.linkedin.com/in/johncollison"
+        "linkedin_url": "https://www.linkedin.com/in/johncollison",
+        "category": "cxo",
+        "email": "",
+        "email_status": ""
       }
     ]
   },
@@ -255,7 +387,10 @@
         "name": "Dylan Field",
         "role": "Co-founder & CEO",
         "linkedin_id": "dylanfield",
-        "linkedin_url": "https://www.linkedin.com/in/dylanfield"
+        "linkedin_url": "https://www.linkedin.com/in/dylanfield",
+        "category": "cxo",
+        "email": "",
+        "email_status": ""
       }
     ]
   },
@@ -268,19 +403,28 @@
         "name": "Dario Amodei",
         "role": "Co-founder & CEO",
         "linkedin_id": "dario-amodei",
-        "linkedin_url": "https://www.linkedin.com/in/dario-amodei"
+        "linkedin_url": "https://www.linkedin.com/in/dario-amodei",
+        "category": "cxo",
+        "email": "",
+        "email_status": ""
       },
       {
         "name": "Daniela Amodei",
         "role": "Co-founder & President",
         "linkedin_id": "daniela-amodei",
-        "linkedin_url": "https://www.linkedin.com/in/daniela-amodei"
+        "linkedin_url": "https://www.linkedin.com/in/daniela-amodei",
+        "category": "cxo",
+        "email": "",
+        "email_status": ""
       },
       {
         "name": "Jack Clark",
         "role": "Co-founder",
         "linkedin_id": "jack-clark-92265035",
-        "linkedin_url": "https://www.linkedin.com/in/jack-clark-92265035"
+        "linkedin_url": "https://www.linkedin.com/in/jack-clark-92265035",
+        "category": "cxo",
+        "email": "",
+        "email_status": ""
       }
     ]
   },
@@ -293,19 +437,28 @@
         "name": "Ali Ghodsi",
         "role": "Co-founder & CEO",
         "linkedin_id": "alighodsi",
-        "linkedin_url": "https://www.linkedin.com/in/alighodsi"
+        "linkedin_url": "https://www.linkedin.com/in/alighodsi",
+        "category": "cxo",
+        "email": "",
+        "email_status": ""
       },
       {
         "name": "Matei Zaharia",
         "role": "Co-founder & Chief Technologist",
         "linkedin_id": "mateiz",
-        "linkedin_url": "https://www.linkedin.com/in/mateiz"
+        "linkedin_url": "https://www.linkedin.com/in/mateiz",
+        "category": "cxo",
+        "email": "",
+        "email_status": ""
       },
       {
         "name": "Reynold Xin",
         "role": "Co-founder",
         "linkedin_id": "reynoldxin",
-        "linkedin_url": "https://www.linkedin.com/in/reynoldxin"
+        "linkedin_url": "https://www.linkedin.com/in/reynoldxin",
+        "category": "cxo",
+        "email": "",
+        "email_status": ""
       }
     ]
   },
@@ -318,13 +471,19 @@
         "name": "Alexandr Wang",
         "role": "Co-founder",
         "linkedin_id": "alexandr-wang",
-        "linkedin_url": "https://www.linkedin.com/in/alexandr-wang"
+        "linkedin_url": "https://www.linkedin.com/in/alexandr-wang",
+        "category": "cxo",
+        "email": "",
+        "email_status": ""
       },
       {
         "name": "Lucy Guo",
         "role": "Co-founder",
         "linkedin_id": "lucy-guo",
-        "linkedin_url": "https://www.linkedin.com/in/lucy-guo"
+        "linkedin_url": "https://www.linkedin.com/in/lucy-guo",
+        "category": "cxo",
+        "email": "",
+        "email_status": ""
       }
     ]
   },
@@ -337,19 +496,28 @@
         "name": "Howie Liu",
         "role": "Co-founder & CEO",
         "linkedin_id": "howieliu",
-        "linkedin_url": "https://www.linkedin.com/in/howieliu"
+        "linkedin_url": "https://www.linkedin.com/in/howieliu",
+        "category": "cxo",
+        "email": "",
+        "email_status": ""
       },
       {
         "name": "Andrew Ofstad",
         "role": "Co-founder",
         "linkedin_id": "andrew-ofstad",
-        "linkedin_url": "https://www.linkedin.com/in/andrew-ofstad"
+        "linkedin_url": "https://www.linkedin.com/in/andrew-ofstad",
+        "category": "cxo",
+        "email": "",
+        "email_status": ""
       },
       {
         "name": "Emmett Nicholas",
         "role": "Co-founder",
         "linkedin_id": "emmettnicholas",
-        "linkedin_url": "https://www.linkedin.com/in/emmettnicholas"
+        "linkedin_url": "https://www.linkedin.com/in/emmettnicholas",
+        "category": "cxo",
+        "email": "",
+        "email_status": ""
       }
     ]
   },
@@ -362,13 +530,19 @@
         "name": "Brian Armstrong",
         "role": "Co-founder & CEO",
         "linkedin_id": "brian-armstrong-64197334",
-        "linkedin_url": "https://www.linkedin.com/in/brian-armstrong-64197334"
+        "linkedin_url": "https://www.linkedin.com/in/brian-armstrong-64197334",
+        "category": "cxo",
+        "email": "",
+        "email_status": ""
       },
       {
         "name": "Fred Ehrsam",
         "role": "Co-founder",
         "linkedin_id": "fred-ehrsam-0b730922",
-        "linkedin_url": "https://www.linkedin.com/in/fred-ehrsam-0b730922"
+        "linkedin_url": "https://www.linkedin.com/in/fred-ehrsam-0b730922",
+        "category": "cxo",
+        "email": "",
+        "email_status": ""
       }
     ]
   },
@@ -381,13 +555,19 @@
         "name": "Pedro Franceschi",
         "role": "Co-founder & CEO",
         "linkedin_id": "pedrofranceschi",
-        "linkedin_url": "https://www.linkedin.com/in/pedrofranceschi"
+        "linkedin_url": "https://www.linkedin.com/in/pedrofranceschi",
+        "category": "cxo",
+        "email": "",
+        "email_status": ""
       },
       {
         "name": "Henrique Dubugras",
         "role": "Co-founder & Chairman",
         "linkedin_id": "hdubugras",
-        "linkedin_url": "https://www.linkedin.com/in/hdubugras"
+        "linkedin_url": "https://www.linkedin.com/in/hdubugras",
+        "category": "cxo",
+        "email": "",
+        "email_status": ""
       }
     ]
   },
@@ -400,7 +580,10 @@
         "name": "Amjad Masad",
         "role": "Co-founder & CEO",
         "linkedin_id": "amjadmasad",
-        "linkedin_url": "https://www.linkedin.com/in/amjadmasad"
+        "linkedin_url": "https://www.linkedin.com/in/amjadmasad",
+        "category": "cxo",
+        "email": "",
+        "email_status": ""
       }
     ]
   },
@@ -413,19 +596,28 @@
         "name": "Aidan Gomez",
         "role": "Co-founder & CEO",
         "linkedin_id": "aidangomez",
-        "linkedin_url": "https://www.linkedin.com/in/aidangomez"
+        "linkedin_url": "https://www.linkedin.com/in/aidangomez",
+        "category": "cxo",
+        "email": "",
+        "email_status": ""
       },
       {
         "name": "Ivan Zhang",
         "role": "Co-founder & CTO",
         "linkedin_id": "ivan-zhang-133b32104",
-        "linkedin_url": "https://www.linkedin.com/in/ivan-zhang-133b32104"
+        "linkedin_url": "https://www.linkedin.com/in/ivan-zhang-133b32104",
+        "category": "cxo",
+        "email": "",
+        "email_status": ""
       },
       {
         "name": "Nick Frosst",
         "role": "Co-founder",
         "linkedin_id": "nicholas-frosst-37299084",
-        "linkedin_url": "https://www.linkedin.com/in/nicholas-frosst-37299084"
+        "linkedin_url": "https://www.linkedin.com/in/nicholas-frosst-37299084",
+        "category": "cxo",
+        "email": "",
+        "email_status": ""
       }
     ]
   },
@@ -438,13 +630,19 @@
         "name": "Ivan Zhao",
         "role": "Co-founder & CEO",
         "linkedin_id": "ivan-zhao-a9791136",
-        "linkedin_url": "https://www.linkedin.com/in/ivan-zhao-a9791136"
+        "linkedin_url": "https://www.linkedin.com/in/ivan-zhao-a9791136",
+        "category": "cxo",
+        "email": "",
+        "email_status": ""
       },
       {
         "name": "Akshay Kothari",
         "role": "Co-founder & COO",
         "linkedin_id": "akshaykothari",
-        "linkedin_url": "https://www.linkedin.com/in/akshaykothari"
+        "linkedin_url": "https://www.linkedin.com/in/akshaykothari",
+        "category": "cxo",
+        "email": "",
+        "email_status": ""
       }
     ]
   },
@@ -462,18 +660,27 @@
       {
         "name": "Zeno Rocha",
         "role": "Founder & CEO",
+        "category": "cxo",
+        "email": "zeno@resend.com",
+        "email_status": "public",
         "linkedin_id": "zenorocha",
         "linkedin_url": "https://www.linkedin.com/in/zenorocha"
       },
       {
         "name": "Bu Kinoshita",
         "role": "Co-founder",
+        "category": "cxo",
+        "email": "",
+        "email_status": "",
         "linkedin_id": "bukinoshita",
         "linkedin_url": "https://www.linkedin.com/in/bukinoshita"
       },
       {
         "name": "Jonni Lundy",
         "role": "Co-founder",
+        "category": "cxo",
+        "email": "jonni@resend.com",
+        "email_status": "public",
         "linkedin_id": "jonnilundy",
         "linkedin_url": "https://www.linkedin.com/in/jonnilundy"
       }
@@ -488,7 +695,10 @@
         "name": "Anurag Goel",
         "role": "Founder & CEO",
         "linkedin_id": "anuragoel",
-        "linkedin_url": "https://www.linkedin.com/in/anuragoel"
+        "linkedin_url": "https://www.linkedin.com/in/anuragoel",
+        "category": "cxo",
+        "email": "",
+        "email_status": ""
       }
     ]
   },
@@ -501,13 +711,19 @@
         "name": "Winston Weinberg",
         "role": "Co-founder & CEO",
         "linkedin_id": "winston-weinberg",
-        "linkedin_url": "https://www.linkedin.com/in/winston-weinberg"
+        "linkedin_url": "https://www.linkedin.com/in/winston-weinberg",
+        "category": "cxo",
+        "email": "",
+        "email_status": ""
       },
       {
         "name": "Gabriel Pereyra",
         "role": "Co-founder & President",
         "linkedin_id": "gabriel-pereyra-a31215112",
-        "linkedin_url": "https://www.linkedin.com/in/gabriel-pereyra-a31215112"
+        "linkedin_url": "https://www.linkedin.com/in/gabriel-pereyra-a31215112",
+        "category": "cxo",
+        "email": "",
+        "email_status": ""
       }
     ]
   },
@@ -520,19 +736,28 @@
         "name": "Brendan Foody",
         "role": "Co-founder & CEO",
         "linkedin_id": "brendan-foody",
-        "linkedin_url": "https://www.linkedin.com/in/brendan-foody"
+        "linkedin_url": "https://www.linkedin.com/in/brendan-foody",
+        "category": "cxo",
+        "email": "",
+        "email_status": ""
       },
       {
         "name": "Adarsh Hiremath",
         "role": "Co-founder & CTO",
         "linkedin_id": "adarsh-hiremath",
-        "linkedin_url": "https://www.linkedin.com/in/adarsh-hiremath"
+        "linkedin_url": "https://www.linkedin.com/in/adarsh-hiremath",
+        "category": "cxo",
+        "email": "",
+        "email_status": ""
       },
       {
         "name": "Surya Midha",
         "role": "Co-founder & Chairman",
         "linkedin_id": "suryamidha",
-        "linkedin_url": "https://www.linkedin.com/in/suryamidha"
+        "linkedin_url": "https://www.linkedin.com/in/suryamidha",
+        "category": "cxo",
+        "email": "",
+        "email_status": ""
       }
     ]
   },
@@ -545,13 +770,19 @@
         "name": "Jesse Zhang",
         "role": "Co-founder & CEO",
         "linkedin_id": "jesse-zhang-lowkey",
-        "linkedin_url": "https://www.linkedin.com/in/jesse-zhang-lowkey"
+        "linkedin_url": "https://www.linkedin.com/in/jesse-zhang-lowkey",
+        "category": "cxo",
+        "email": "",
+        "email_status": ""
       },
       {
         "name": "Ashwin Sreenivas",
         "role": "Co-founder & President",
         "linkedin_id": "ashwin-sreenivas",
-        "linkedin_url": "https://www.linkedin.com/in/ashwin-sreenivas"
+        "linkedin_url": "https://www.linkedin.com/in/ashwin-sreenivas",
+        "category": "cxo",
+        "email": "",
+        "email_status": ""
       }
     ]
   },
@@ -564,19 +795,28 @@
         "name": "Mikey Shulman",
         "role": "Co-founder & CEO",
         "linkedin_id": "mikey-shulman",
-        "linkedin_url": "https://www.linkedin.com/in/mikey-shulman"
+        "linkedin_url": "https://www.linkedin.com/in/mikey-shulman",
+        "category": "cxo",
+        "email": "",
+        "email_status": ""
       },
       {
         "name": "Georg Kucsko",
         "role": "Co-founder",
         "linkedin_id": "georg-kucsko",
-        "linkedin_url": "https://www.linkedin.com/in/georg-kucsko"
+        "linkedin_url": "https://www.linkedin.com/in/georg-kucsko",
+        "category": "cxo",
+        "email": "",
+        "email_status": ""
       },
       {
         "name": "Keenan Freyberg",
         "role": "Co-founder",
         "linkedin_id": "keenan-freyberg",
-        "linkedin_url": "https://www.linkedin.com/in/keenan-freyberg"
+        "linkedin_url": "https://www.linkedin.com/in/keenan-freyberg",
+        "category": "cxo",
+        "email": "",
+        "email_status": ""
       }
     ]
   },
@@ -589,19 +829,28 @@
         "name": "Vlad Magdalin",
         "role": "Co-founder",
         "linkedin_id": "vladmagdalin",
-        "linkedin_url": "https://www.linkedin.com/in/vladmagdalin"
+        "linkedin_url": "https://www.linkedin.com/in/vladmagdalin",
+        "category": "cxo",
+        "email": "",
+        "email_status": ""
       },
       {
         "name": "Sergie Magdalin",
         "role": "Co-founder",
         "linkedin_id": "sergiemagdalin",
-        "linkedin_url": "https://www.linkedin.com/in/sergiemagdalin"
+        "linkedin_url": "https://www.linkedin.com/in/sergiemagdalin",
+        "category": "cxo",
+        "email": "",
+        "email_status": ""
       },
       {
         "name": "Bryant Chou",
         "role": "Co-founder",
         "linkedin_id": "bryantchou",
-        "linkedin_url": "https://www.linkedin.com/in/bryantchou"
+        "linkedin_url": "https://www.linkedin.com/in/bryantchou",
+        "category": "cxo",
+        "email": "",
+        "email_status": ""
       }
     ]
   },
@@ -614,19 +863,28 @@
         "name": "Josh Reeves",
         "role": "Co-founder & CEO",
         "linkedin_id": "joshreeves",
-        "linkedin_url": "https://www.linkedin.com/in/joshreeves"
+        "linkedin_url": "https://www.linkedin.com/in/joshreeves",
+        "category": "cxo",
+        "email": "",
+        "email_status": ""
       },
       {
         "name": "Edward Kim",
         "role": "Co-founder",
         "linkedin_id": "edward-kim-gusto",
-        "linkedin_url": "https://www.linkedin.com/in/edward-kim-gusto"
+        "linkedin_url": "https://www.linkedin.com/in/edward-kim-gusto",
+        "category": "cxo",
+        "email": "",
+        "email_status": ""
       },
       {
         "name": "Tomer London",
         "role": "Co-founder & CPO",
         "linkedin_id": "tomerlondon",
-        "linkedin_url": "https://www.linkedin.com/in/tomerlondon"
+        "linkedin_url": "https://www.linkedin.com/in/tomerlondon",
+        "category": "cxo",
+        "email": "",
+        "email_status": ""
       }
     ]
   },
@@ -639,13 +897,19 @@
         "name": "Jason Citron",
         "role": "Co-founder",
         "linkedin_id": "jasoncitron",
-        "linkedin_url": "https://www.linkedin.com/in/jasoncitron"
+        "linkedin_url": "https://www.linkedin.com/in/jasoncitron",
+        "category": "cxo",
+        "email": "",
+        "email_status": ""
       },
       {
         "name": "Stanislav Vishnevskiy",
         "role": "Co-founder & CTO",
         "linkedin_id": "stanislav-vishnevskiy-6a16b92",
-        "linkedin_url": "https://www.linkedin.com/in/stanislav-vishnevskiy-6a16b92"
+        "linkedin_url": "https://www.linkedin.com/in/stanislav-vishnevskiy-6a16b92",
+        "category": "cxo",
+        "email": "",
+        "email_status": ""
       }
     ]
   },
@@ -658,13 +922,19 @@
         "name": "Matthew Prince",
         "role": "Co-founder & CEO",
         "linkedin_id": "matthewbprince",
-        "linkedin_url": "https://www.linkedin.com/in/matthewbprince"
+        "linkedin_url": "https://www.linkedin.com/in/matthewbprince",
+        "category": "cxo",
+        "email": "",
+        "email_status": ""
       },
       {
         "name": "Michelle Zatlyn",
         "role": "Co-founder & President",
         "linkedin_id": "michellezatlyn",
-        "linkedin_url": "https://www.linkedin.com/in/michellezatlyn"
+        "linkedin_url": "https://www.linkedin.com/in/michellezatlyn",
+        "category": "cxo",
+        "email": "",
+        "email_status": ""
       }
     ]
   },
@@ -677,13 +947,19 @@
         "name": "Steve Huffman",
         "role": "Co-founder & CEO",
         "linkedin_id": "spez",
-        "linkedin_url": "https://www.linkedin.com/in/spez"
+        "linkedin_url": "https://www.linkedin.com/in/spez",
+        "category": "cxo",
+        "email": "",
+        "email_status": ""
       },
       {
         "name": "Alexis Ohanian",
         "role": "Co-founder",
         "linkedin_id": "alexisohanian",
-        "linkedin_url": "https://www.linkedin.com/in/alexisohanian"
+        "linkedin_url": "https://www.linkedin.com/in/alexisohanian",
+        "category": "cxo",
+        "email": "",
+        "email_status": ""
       }
     ]
   },
@@ -696,13 +972,19 @@
         "name": "David Cramer",
         "role": "Co-founder & CPO",
         "linkedin_id": "dmcramer",
-        "linkedin_url": "https://www.linkedin.com/in/dmcramer"
+        "linkedin_url": "https://www.linkedin.com/in/dmcramer",
+        "category": "cxo",
+        "email": "",
+        "email_status": ""
       },
       {
         "name": "Chris Jennings",
         "role": "Co-founder",
         "linkedin_id": "chriskjennings",
-        "linkedin_url": "https://www.linkedin.com/in/chriskjennings"
+        "linkedin_url": "https://www.linkedin.com/in/chriskjennings",
+        "category": "cxo",
+        "email": "",
+        "email_status": ""
       }
     ]
   },
@@ -739,13 +1021,19 @@
         "name": "Dustin Moskovitz",
         "role": "Co-founder",
         "linkedin_id": "dmoskov",
-        "linkedin_url": "https://www.linkedin.com/in/dmoskov"
+        "linkedin_url": "https://www.linkedin.com/in/dmoskov",
+        "category": "cxo",
+        "email": "",
+        "email_status": ""
       },
       {
         "name": "Justin Rosenstein",
         "role": "Co-founder",
         "linkedin_id": "justinrosenstein",
-        "linkedin_url": "https://www.linkedin.com/in/justinrosenstein"
+        "linkedin_url": "https://www.linkedin.com/in/justinrosenstein",
+        "category": "cxo",
+        "email": "",
+        "email_status": ""
       }
     ]
   },
@@ -758,13 +1046,19 @@
         "name": "Jack Altman",
         "role": "Co-founder",
         "linkedin_id": "jackaltman",
-        "linkedin_url": "https://www.linkedin.com/in/jackaltman"
+        "linkedin_url": "https://www.linkedin.com/in/jackaltman",
+        "category": "cxo",
+        "email": "",
+        "email_status": ""
       },
       {
         "name": "Eric Koslow",
         "role": "Co-founder",
         "linkedin_id": "erickoslow",
-        "linkedin_url": "https://www.linkedin.com/in/erickoslow"
+        "linkedin_url": "https://www.linkedin.com/in/erickoslow",
+        "category": "cxo",
+        "email": "",
+        "email_status": ""
       }
     ]
   },
@@ -795,19 +1089,28 @@
         "name": "Hristo Borisov",
         "role": "Co-founder & CEO",
         "linkedin_id": "hristoborisov",
-        "linkedin_url": "https://www.linkedin.com/in/hristoborisov"
+        "linkedin_url": "https://www.linkedin.com/in/hristoborisov",
+        "category": "cxo",
+        "email": "",
+        "email_status": ""
       },
       {
         "name": "Boyko Karadzhov",
         "role": "Co-founder & CTO",
         "linkedin_id": "boykokaradzhov",
-        "linkedin_url": "https://www.linkedin.com/in/boykokaradzhov"
+        "linkedin_url": "https://www.linkedin.com/in/boykokaradzhov",
+        "category": "cxo",
+        "email": "",
+        "email_status": ""
       },
       {
         "name": "Konstantin Dzhengozov",
         "role": "Co-founder & CFO",
         "linkedin_id": "konstantindzhengozov",
-        "linkedin_url": "https://www.linkedin.com/in/konstantindzhengozov"
+        "linkedin_url": "https://www.linkedin.com/in/konstantindzhengozov",
+        "category": "cxo",
+        "email": "",
+        "email_status": ""
       }
     ]
   },
@@ -820,7 +1123,10 @@
         "name": "Gaurav Munjal",
         "role": "Founder & CEO",
         "linkedin_id": "gauravmunjal",
-        "linkedin_url": "https://www.linkedin.com/in/gauravmunjal"
+        "linkedin_url": "https://www.linkedin.com/in/gauravmunjal",
+        "category": "cxo",
+        "email": "",
+        "email_status": ""
       }
     ]
   },
@@ -857,19 +1163,28 @@
         "name": "Tristan Menzinger",
         "role": "Co-founder & CEO",
         "linkedin_id": "tristan-menzinger",
-        "linkedin_url": "https://www.linkedin.com/in/tristan-menzinger"
+        "linkedin_url": "https://www.linkedin.com/in/tristan-menzinger",
+        "category": "cxo",
+        "email": "",
+        "email_status": ""
       },
       {
         "name": "Manuel Schneider",
         "role": "Co-founder",
         "linkedin_id": "lars-manuel-schneider",
-        "linkedin_url": "https://www.linkedin.com/in/lars-manuel-schneider"
+        "linkedin_url": "https://www.linkedin.com/in/lars-manuel-schneider",
+        "category": "cxo",
+        "email": "",
+        "email_status": ""
       },
       {
         "name": "Udo Sill",
         "role": "Co-founder",
         "linkedin_id": "udo-sill",
-        "linkedin_url": "https://www.linkedin.com/in/udo-sill"
+        "linkedin_url": "https://www.linkedin.com/in/udo-sill",
+        "category": "cxo",
+        "email": "",
+        "email_status": ""
       }
     ]
   },
@@ -883,7 +1198,35 @@
     "company": "Affitor",
     "website": "https://affitor.com/careers/engineer-intern?utm_source=hn",
     "general_email": "hello@affitor.com",
-    "people": []
+    "people": [
+      {
+        "name": "Son Piaz",
+        "role": "Founder & CEO",
+        "category": "cxo",
+        "email": "",
+        "email_status": "",
+        "linkedin_id": "sonpiaz",
+        "linkedin_url": "https://www.linkedin.com/in/sonpiaz"
+      },
+      {
+        "name": "Huy Nguyen Quang",
+        "role": "Operations & Partnership Manager",
+        "category": "employee",
+        "email": "",
+        "email_status": "",
+        "linkedin_id": "qhuylh",
+        "linkedin_url": "https://www.linkedin.com/in/qhuylh"
+      },
+      {
+        "name": "Phương Đinh",
+        "role": "Growth at Affitor",
+        "category": "employee",
+        "email": "",
+        "email_status": "",
+        "linkedin_id": "dinhphuong139",
+        "linkedin_url": "https://www.linkedin.com/in/dinhphuong139"
+      }
+    ]
   },
   "nevral forensics intelligence (nfi)": {
     "company": "Nevral Forensics Intelligence (NFI)",
@@ -996,13 +1339,19 @@
         "name": "Alexandr Wang",
         "role": "Co-founder",
         "linkedin_id": "alexandr-wang",
-        "linkedin_url": "https://www.linkedin.com/in/alexandr-wang"
+        "linkedin_url": "https://www.linkedin.com/in/alexandr-wang",
+        "category": "cxo",
+        "email": "",
+        "email_status": ""
       },
       {
         "name": "Lucy Guo",
         "role": "Co-founder",
         "linkedin_id": "lucy-guo",
-        "linkedin_url": "https://www.linkedin.com/in/lucy-guo"
+        "linkedin_url": "https://www.linkedin.com/in/lucy-guo",
+        "category": "cxo",
+        "email": "",
+        "email_status": ""
       }
     ]
   },
@@ -1015,19 +1364,28 @@
         "name": "Josh Reeves",
         "role": "Co-founder & CEO",
         "linkedin_id": "joshreeves",
-        "linkedin_url": "https://www.linkedin.com/in/joshreeves"
+        "linkedin_url": "https://www.linkedin.com/in/joshreeves",
+        "category": "cxo",
+        "email": "",
+        "email_status": ""
       },
       {
         "name": "Edward Kim",
         "role": "Co-founder",
         "linkedin_id": "edward-kim-gusto",
-        "linkedin_url": "https://www.linkedin.com/in/edward-kim-gusto"
+        "linkedin_url": "https://www.linkedin.com/in/edward-kim-gusto",
+        "category": "cxo",
+        "email": "",
+        "email_status": ""
       },
       {
         "name": "Tomer London",
         "role": "Co-founder & CPO",
         "linkedin_id": "tomerlondon",
-        "linkedin_url": "https://www.linkedin.com/in/tomerlondon"
+        "linkedin_url": "https://www.linkedin.com/in/tomerlondon",
+        "category": "cxo",
+        "email": "",
+        "email_status": ""
       }
     ]
   },
