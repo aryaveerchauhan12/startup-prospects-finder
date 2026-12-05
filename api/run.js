@@ -182,6 +182,72 @@ function parseRss(xml, sourceName, topicRx) {
   return out;
 }
 
+async function fetchHnFundingYear(topicRx) {
+  const year = new Date().getUTCFullYear();
+  const jan1 = Math.floor(Date.UTC(year, 0, 1) / 1000);
+  const queries = [
+    { kind: "launch", url: `https://hn.algolia.com/api/v1/search_by_date?tags=story&query=${encodeURIComponent('"Launch HN"')}&hitsPerPage=150&numericFilters=created_at_i%3E${jan1}` },
+    { kind: "raises", url: `https://hn.algolia.com/api/v1/search_by_date?tags=story&query=raises&hitsPerPage=150&numericFilters=created_at_i%3E${jan1}` },
+    { kind: "raises", url: `https://hn.algolia.com/api/v1/search_by_date?tags=story&query=${encodeURIComponent('"seed round"')}&hitsPerPage=100&numericFilters=created_at_i%3E${jan1}` },
+    { kind: "raises", url: `https://hn.algolia.com/api/v1/search_by_date?tags=story&query=${encodeURIComponent('"series a"')}&hitsPerPage=100&numericFilters=created_at_i%3E${jan1}` },
+  ];
+  const results = await Promise.allSettled(queries.map((q) => fetchJson(q.url, 4000)));
+  const seenIds = new Set();
+  const out = [];
+  results.forEach((res, idx) => {
+    if (res.status !== "fulfilled" || !res.value) return;
+    const kind = queries[idx].kind;
+    for (const h of res.value.hits || []) {
+      if (!h.objectID || seenIds.has(h.objectID)) continue;
+      seenIds.add(h.objectID);
+      const title = clean(h.title);
+      if (!title) continue;
+      if (kind === "launch") {
+        if (!/^Launch HN:/i.test(title)) continue;
+        if (topicRx && !topicRx.test(title)) continue;
+        const afterColon = title.replace(/^Launch HN:\s*/i, "");
+        const company = cleanCompany(afterColon.split(/\s*[–—(:-]\s*/)[0]);
+        const author = (h.author || "").trim();
+        out.push({
+          type: "funding",
+          source: "YC Launch HN",
+          company,
+          headline: afterColon,
+          contact_target: author ? `Founder: @${author} (YC)` : `Founder / CEO at ${company}`,
+          email: "",
+          website: (h.url || "").trim(),
+          linkedin_search: linkedinUrl(company, "Founder OR CEO"),
+          link: (h.url || `https://news.ycombinator.com/item?id=${h.objectID}`).trim(),
+          date: h.created_at || "",
+          signals: "yc launch, funded",
+          ats_funded: false,
+        });
+      } else {
+        if (!FUNDING_TITLE_RX.test(title) || VC_FUND_RX.test(title)) continue;
+        if (topicRx && !topicRx.test(title)) continue;
+        const bm = title.match(BACK_SPLIT_RX);
+        const cm = title.match(COMPANY_SPLIT_RX);
+        const company = cleanCompany(bm ? bm[1] : (cm ? cm[1] : title.split(/\s+/).slice(0, 3).join(" ")));
+        out.push({
+          type: "funding",
+          source: "Hacker News",
+          company,
+          headline: title,
+          contact_target: `Founder / CEO at ${company}`,
+          email: "",
+          website: (h.url || "").trim(),
+          linkedin_search: linkedinUrl(company, "Founder OR CEO"),
+          link: (h.url || `https://news.ycombinator.com/item?id=${h.objectID}`).trim(),
+          date: h.created_at || "",
+          signals: "recent funding",
+          ats_funded: false,
+        });
+      }
+    }
+  });
+  return out;
+}
+
 async function fetchHn(since, roleRx, geoRx, badGeoRx, allowAnyLoc) {
   const stories = await fetchJson("https://hn.algolia.com/api/v1/search_by_date?tags=story,author_whoishiring&hitsPerPage=3");
   const urls = [];
@@ -520,8 +586,14 @@ module.exports = async (req, res) => {
     for (const f of src.funding_feeds || []) {
       if (!f.url.includes("eu-startups")) {
         tasks.push(fetchText(f.url, 4000).then((xml) => ({ kind: "funding", rows: parseRss(xml, f.name, topicRx) })));
+        if (f.name === "Sifted") {
+          for (const pg of [2, 3]) {
+            tasks.push(fetchText(`${f.url}?paged=${pg}`, 4000).then((xml) => ({ kind: "funding", rows: parseRss(xml, f.name, topicRx) })));
+          }
+        }
       }
     }
+    tasks.push(fetchHnFundingYear(topicRx).then((rows) => ({ kind: "funding", rows })));
     if (src.hn_hiring) tasks.push(fetchHn(since, roleRx, geoRx, badGeoRx, allowAnyLoc).then((rows) => ({ kind: "hiring", rows })));
     for (const s of src.ashby || []) tasks.push(fetchAshby(s, roleRx, geoRx, badGeoRx, allowAnyLoc).then((rows) => ({ kind: "hiring", rows })));
     for (const s of src.greenhouse || []) tasks.push(fetchGreenhouse(s, roleRx, geoRx, badGeoRx, allowAnyLoc).then((rows) => ({ kind: "hiring", rows })));
