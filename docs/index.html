@@ -714,11 +714,11 @@
             <button type="button" class="tf-pill" onclick="setTimeframe('all', this)">Any Time</button>
           </div>
 
-          <!-- Count & Selection Bar -->
+          <!-- Count & Outreach Mode Bar -->
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
             <div id="showing-count" style="font-size:14px;color:#6B6B6B">Loading leads...</div>
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-              <button type="button" class="lead-action" onclick="selectAllVisible()">Select visible</button>
+              <button type="button" id="btn-outreach-mode" class="lead-action" onclick="toggleOutreachMode()">Outreach Mode</button>
               <button type="button" id="btn-clear-sel" class="lead-action hidden" onclick="clearSelection()">Clear (<span id="sel-count-inline">0</span>)</button>
               <button type="button" id="btn-go-outreach" class="b btn-primary-sheen hidden" onclick="switchAppTab('outreach')" style="font-size:13px;font-weight:500;padding:9px 16px;border-radius:8px">Do Outreach (<span id="sel-count-btn">0</span>) →</button>
             </div>
@@ -750,7 +750,7 @@
 
       <div id="outreach-empty" style="border:1px solid #EDEDF2;border-radius:16px;padding:56px 28px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px">
         <div style="font-size:18px;font-weight:600">No postings selected yet</div>
-        <div style="color:#6B6B6B;font-size:14px;max-width:440px">Go back to Leads, check the postings you want to pitch, and click <b>Do Outreach</b> to craft personalized sequences for each startup.</div>
+        <div style="color:#6B6B6B;font-size:14px;max-width:440px">Turn on <b>Outreach Mode</b> in Leads, select the postings you want to pitch, and click <b>Do Outreach</b> to craft personalized sequences for each startup.</div>
         <button type="button" class="b btn-primary-sheen" onclick="switchAppTab('leads')" style="font-size:14px;font-weight:500;padding:11px 20px;border-radius:8px">Browse &amp; Select Leads</button>
       </div>
 
@@ -1257,8 +1257,8 @@
         : '';
 
       return (
-        '<div class="row' + (isSel ? ' is-selected' : '') + '">' +
-          '<input type="checkbox" class="select-box" ' + (isSel ? 'checked ' : '') + 'onchange="toggleSelectRow(' + idx + ', this.checked)" title="Select for Outreach">' +
+        '<div class="row' + (outreachMode && isSel ? ' is-selected' : '') + '">' +
+          (outreachMode ? '<input type="checkbox" class="select-box" ' + (isSel ? 'checked ' : '') + 'onchange="toggleSelectRow(' + idx + ', this.checked)" title="Select for Outreach">' : '') +
           '<div style="flex:1 1 250px;min-width:0">' +
             '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">' +
               '<span class="badge-tag ' + (isFunding ? 'green' : 'indigo') + '">' + (isFunding ? 'Funding signal' : 'Hidden job') + '</span>' +
@@ -1285,9 +1285,24 @@
     }
 
     // ==================== SELECTION & OUTREACH STUDIO ====================
+    let outreachMode = false;
     const selectedMap = new Map();
     const perLeadNotes = {};
     let activeOutreachKey = null;
+
+    function toggleOutreachMode() {
+      outreachMode = !outreachMode;
+      const modeBtn = document.getElementById('btn-outreach-mode');
+      if (outreachMode) {
+        modeBtn.classList.add('indigo');
+        modeBtn.textContent = 'Outreach Mode: ON';
+        showToast('Outreach Mode ON — select postings to pitch');
+      } else {
+        modeBtn.classList.remove('indigo');
+        modeBtn.textContent = 'Outreach Mode';
+      }
+      renderResults();
+    }
 
     function getRowKey(row) {
       return [row.company || '', row.headline || '', row.link || ''].join('|');
