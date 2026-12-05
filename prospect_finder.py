@@ -630,6 +630,32 @@ def score(rec, strong_role_rx, geo_rx, entry_rx, topic_rx=None):
     return rec
 
 
+STOP_WORDS = {
+    "startup", "startups", "raises", "raised", "seed", "series", "round",
+    "funding", "million", "billion", "company", "platform", "ventures",
+    "capital", "with", "from", "that", "this", "for", "and", "the", "new",
+    "build", "make", "labs",
+}
+AMOUNT_RX = re.compile(r"(?:\$|€|£|₹)\s?\d+(?:\.\d+)?\s?[mbk]", re.I)
+
+
+def _is_dup_funding(r, comp_key, seen_funding):
+    words = {
+        w for w in re.sub(r"[^a-z0-9\s]", " ", f"{r['company']} {r['headline']}".lower()).split()
+        if len(w) >= 4 and w not in STOP_WORDS
+    }
+    amt_m = AMOUNT_RX.search(r["headline"])
+    amt = amt_m.group(0).lower().replace(" ", "") if amt_m else ""
+    for prev_ck, prev_words, prev_amt in seen_funding:
+        if prev_ck == comp_key or (len(prev_ck) >= 5 and prev_ck in comp_key) or (len(comp_key) >= 5 and comp_key in prev_ck):
+            return True
+        overlap = len(words & prev_words)
+        if overlap >= 2 or (amt and amt == prev_amt and overlap >= 1):
+            return True
+    seen_funding.append((comp_key, words, amt))
+    return False
+
+
 def rank(records, cfg, strong_role_rx, geo_rx, entry_rx, topic_rx=None):
     seen, seen_funding, out = set(), [], []
     min_score = cfg["min_score"]
@@ -638,12 +664,8 @@ def rank(records, cfg, strong_role_rx, geo_rx, entry_rx, topic_rx=None):
         if not comp_key:
             continue
         if r["type"] == "funding":
-            if any(
-                prev == comp_key or (len(prev) >= 5 and prev in comp_key) or (len(comp_key) >= 5 and comp_key in prev)
-                for prev in seen_funding
-            ):
+            if _is_dup_funding(r, comp_key, seen_funding):
                 continue
-            seen_funding.append(comp_key)
         else:
             role_key = re.sub(r"[^a-z0-9]", "", r["headline"][:40].lower())
             key = ("hiring", comp_key, role_key)

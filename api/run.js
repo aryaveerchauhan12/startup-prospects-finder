@@ -617,6 +617,34 @@ module.exports = async (req, res) => {
       else hiring.push(...s.value.rows);
     }
 
+const STOP_WORDS = new Set(["startup", "startups", "raises", "raised", "seed", "series", "round", "funding", "million", "billion", "company", "platform", "ventures", "capital", "with", "from", "that", "this", "for", "and", "the", "new", "build", "make", "labs"]);
+const AMOUNT_RX = /(?:\$|€|£|₹)\s?\d+(?:\.\d+)?\s?[mbk]/i;
+
+function fundingTokens(r) {
+  const words = `${r.company} ${r.headline}`.toLowerCase().replace(/[^a-z0-9\s]/g, " ").split(/\s+/)
+    .filter((w) => w.length >= 4 && !STOP_WORDS.has(w));
+  const amt = (r.headline.match(AMOUNT_RX) || [""])[0].toLowerCase().replace(/\s+/g, "");
+  return { words: new Set(words), amt };
+}
+
+function isDupFunding(r, ck, seenFunding) {
+  const tok = fundingTokens(r);
+  for (const prev of seenFunding) {
+    if (prev.ck === ck || (prev.ck.length >= 5 && ck.includes(prev.ck)) || (ck.length >= 5 && prev.ck.includes(ck))) {
+      return true;
+    }
+    let overlap = 0;
+    for (const w of tok.words) {
+      if (prev.words.has(w)) overlap++;
+    }
+    if (overlap >= 2 || (tok.amt && tok.amt === prev.amt && overlap >= 1)) {
+      return true;
+    }
+  }
+  seenFunding.push({ ck, words: tok.words, amt: tok.amt });
+  return false;
+}
+
     const today = new Date().toISOString().slice(0, 10);
     const seen = new Set();
     const seenFunding = [];
@@ -625,10 +653,7 @@ module.exports = async (req, res) => {
       const ck = r.company.toLowerCase().replace(/[^a-z0-9]/g, "");
       if (!ck) continue;
       if (r.type === "funding") {
-        if (seenFunding.some((prev) => prev === ck || (prev.length >= 5 && ck.includes(prev)) || (ck.length >= 5 && prev.includes(ck)))) {
-          continue;
-        }
-        seenFunding.push(ck);
+        if (isDupFunding(r, ck, seenFunding)) continue;
       } else {
         const rk = r.headline.slice(0, 40).toLowerCase().replace(/[^a-z0-9]/g, "");
         const key = `hiring|${ck}|${rk}`;
